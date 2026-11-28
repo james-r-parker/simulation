@@ -286,7 +286,11 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 ### Learn a lesson from random brains
 
-`npm run probe:learn` (`--lessons food-ahead,...` (default all seven drills), `--generations <n>` (200), `--seeds <n>` (8 populations), `--population <n>` (64), `--trials <n>` (4 per brain per generation), `--config <file.json>`, `--workers <n>`, `--out <path>`; evolves random brains directly on each lesson's win share and prints the best final win share, how many populations reached 0.9 and in how many generations; writes no genome; logs `LearnGeneration` to `.sim/logs/learn-<seeds>x<generations>.jsonl`)
+`npm run probe:learn` (`--lessons food-ahead,...` (default every drill, fourteen), `--generations <n>` (200), `--seeds <n>` (8 populations), `--population <n>` (64), `--trials <n>` (4 per brain per generation), `--config <file.json>`, `--workers <n>`, `--out <path>`; evolves random brains directly on each lesson's win share and prints the best final win share, how many populations reached 0.9 and in how many generations; writes no genome; logs `LearnGeneration` to `.sim/logs/learn-<seeds>x<generations>.jsonl`)
+
+### Tabulate the four bars of every lesson
+
+`node scripts/lesson-table.mjs` (`--trials <n>` (64), `--seed <n>` (1), `--learn <file>` (the `npm run probe:learn --out` table), `--champions-json <file>` (a `npm run drill --json` file; the best win share per drill), `--out <path>`; plays every drill with its oracle (`oracleSubject`), the `input-reader` reference and 4 pooled random brains, and prints one row per lesson with the win share and its Wilson low bound, the learn probe's reading and the best champion; a detector, never fitness; writes no genome)
 
 ### Drill genomes on fixed skill scenarios
 

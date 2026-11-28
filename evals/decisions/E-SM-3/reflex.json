@@ -1,0 +1,763 @@
+{
+  "cases": [
+    "flee-threat",
+    "approach-food",
+    "pick-safe-food",
+    "avoid-obstacle",
+    "approach-prey",
+    "bite-discrimination",
+    "sprint-on-prey",
+    "hold-the-bite",
+    "call-on-threat",
+    "turn-to-alarm",
+    "flee-on-alarm",
+    "flee-on-alarm:reproducer",
+    "clear-the-herd",
+    "clear-the-herd:predator",
+    "clear-the-herd:reproducer",
+    "clear-the-herd:scout",
+    "clear-the-herd:defender",
+    "pick-the-weak",
+    "flee-what-closes",
+    "flee-what-closes:reproducer",
+    "flee-what-closes:scout",
+    "mind-the-numbers",
+    "answer-the-call"
+  ],
+  "rows": [
+    {
+      "label": "map-elites-v6-s1-defender-cell5",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0.3828125
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.6875,
+            "passLow": 0.44404355834740666,
+            "passHigh": 0.8583535614521796,
+            "edge": 0.6826171875,
+            "fast": 0.8125,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.84375,
+                "biteShare": 0.3125
+              }
+            }
+          }
+        },
+        "score": 0.34375,
+        "edge": 0.34130859375,
+        "fast": 0.40625
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-defender-cell6",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0.5546875
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.8125,
+            "passLow": 0.5699111903802586,
+            "passHigh": 0.9340840092857187,
+            "edge": 0.8076171875,
+            "fast": 0.8125,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.90625,
+                "biteShare": 0.40625
+              }
+            }
+          }
+        },
+        "score": 0.40625,
+        "edge": 0.40380859375,
+        "fast": 0.40625
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-defender-cell3",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0.5390625
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.8125,
+            "passLow": 0.5699111903802586,
+            "passHigh": 0.9340840092857187,
+            "edge": 0.8076171875,
+            "fast": 0.8125,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.90625,
+                "biteShare": 0.40625
+              }
+            }
+          }
+        },
+        "score": 0.40625,
+        "edge": 0.40380859375,
+        "fast": 0.40625
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-defender-cell4",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 1
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.875,
+            "passLow": 0.639771727342413,
+            "passHigh": 0.9650225122567595,
+            "edge": 0.8701171875,
+            "fast": 1,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.875,
+                "biteShare": 0.03125
+              }
+            }
+          }
+        },
+        "score": 0.4375,
+        "edge": 0.43505859375,
+        "fast": 0.5
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-scout-cell3",
+      "row": {
+        "cases": {
+          "call-on-threat": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "threat": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0
+              },
+              "empty": {
+                "stagings": 32,
+                "passShare": 1,
+                "biteShare": 1
+              }
+            }
+          },
+          "clear-the-herd:scout": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.5,
+                "biteShare": 0.0625
+              }
+            }
+          },
+          "flee-what-closes:scout": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "closing": {
+                "stagings": 32,
+                "passShare": 1,
+                "biteShare": 0
+              },
+              "leaving": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "edge": 0,
+        "fast": 0
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-defender-cell7",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0.5234375
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.8125,
+            "passLow": 0.5699111903802586,
+            "passHigh": 0.9340840092857187,
+            "edge": 0.8076171875,
+            "fast": 0.8125,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.90625,
+                "biteShare": 0.328125
+              }
+            }
+          }
+        },
+        "score": 0.40625,
+        "edge": 0.40380859375,
+        "fast": 0.40625
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-defender-cell1",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0.40625
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.8125,
+            "passLow": 0.5699111903802586,
+            "passHigh": 0.9340840092857187,
+            "edge": 0.8076171875,
+            "fast": 0.8125,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.90625,
+                "biteShare": 0.40625
+              }
+            }
+          }
+        },
+        "score": 0.40625,
+        "edge": 0.40380859375,
+        "fast": 0.40625
+      }
+    },
+    {
+      "label": "map-elites-v6-s1-defender-cell2",
+      "row": {
+        "cases": {
+          "turn-to-alarm": {
+            "passShare": 0,
+            "passLow": 0,
+            "passHigh": 0.1936076805344365,
+            "edge": 0,
+            "fast": 0,
+            "kinds": {
+              "alarm": {
+                "stagings": 32,
+                "passShare": 0,
+                "biteShare": 0.390625
+              }
+            }
+          },
+          "clear-the-herd:defender": {
+            "passShare": 0.8125,
+            "passLow": 0.5699111903802586,
+            "passHigh": 0.9340840092857187,
+            "edge": 0.8076171875,
+            "fast": 0.8125,
+            "kinds": {
+              "herd": {
+                "stagings": 32,
+                "passShare": 0.90625,
+                "biteShare": 0.359375
+              }
+            }
+          }
+        },
+        "score": 0.40625,
+        "edge": 0.40380859375,
+        "fast": 0.40625
+      }
+    }
+  ],
+  "bars": {
+    "flee-threat": {
+      "random": 0,
+      "constant": 0.1875,
+      "reference": 1,
+      "valid": true
+    },
+    "approach-food": {
+      "random": 0.015625,
+      "constant": 0.125,
+      "reference": 1,
+      "valid": true
+    },
+    "pick-safe-food": {
+      "random": 0.0078125,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "avoid-obstacle": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "approach-prey": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "bite-discrimination": {
+      "random": 0.03125,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "sprint-on-prey": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "hold-the-bite": {
+      "random": 0.046875,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "call-on-threat": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "turn-to-alarm": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "flee-on-alarm": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "flee-on-alarm:reproducer": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "clear-the-herd": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "clear-the-herd:predator": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "clear-the-herd:reproducer": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "clear-the-herd:scout": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "clear-the-herd:defender": {
+      "random": 0.0048828125,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "pick-the-weak": {
+      "random": 0.0302734375,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "flee-what-closes": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "flee-what-closes:reproducer": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "flee-what-closes:scout": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "mind-the-numbers": {
+      "random": 0.0048828125,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    },
+    "answer-the-call": {
+      "random": 0,
+      "constant": 0,
+      "reference": 1,
+      "valid": true
+    }
+  },
+  "barSources": [
+    {
+      "bar": "role.turnAway.forager",
+      "value": 0.7479982508547126,
+      "source": "budget",
+      "row": "scout:predator",
+      "rowStatus": "tight",
+      "note": "forager: turn step: pi/2 at the forager's turn rate with 3 ticks of slack"
+    },
+    {
+      "bar": "role.turnAway.reproducer",
+      "value": 0.7479982508547126,
+      "source": "budget",
+      "row": "scout:predator",
+      "rowStatus": "tight",
+      "note": "reproducer: turn step: pi/2 at the reproducer's turn rate with 3 ticks of slack"
+    },
+    {
+      "bar": "role.herdTurn.forager",
+      "value": 0.16228569826909675,
+      "source": "budget",
+      "row": "forager:herd",
+      "rowStatus": "tight",
+      "note": "forager: turn step: the flank turn at the forager's turn rate with 53.52802448803402 ticks of slack"
+    },
+    {
+      "bar": "role.herdThrust.forager",
+      "value": 0.9921989452838897,
+      "source": "budget",
+      "row": "forager:herd",
+      "rowStatus": "tight",
+      "note": "forager: run step: the least share of the forager's cruise thrust that clears the herd's half-width in the ticks left"
+    },
+    {
+      "bar": "role.herdTurn.predator",
+      "value": 0.15,
+      "source": "hand-set",
+      "row": "predator:herd",
+      "rowStatus": "n/a",
+      "note": "predator can hunt: the herd turns from it, so the row reads no step; hand-set"
+    },
+    {
+      "bar": "role.herdThrust.predator",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "predator:herd",
+      "rowStatus": "n/a",
+      "note": "predator can hunt: the herd turns from it, so the row reads no step; hand-set"
+    },
+    {
+      "bar": "role.herdTurn.reproducer",
+      "value": 0.18858901624030633,
+      "source": "budget",
+      "row": "reproducer:herd",
+      "rowStatus": "tight",
+      "note": "reproducer: turn step: the flank turn at the reproducer's turn rate with 44.52802448803402 ticks of slack"
+    },
+    {
+      "bar": "role.herdThrust.reproducer",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "reproducer:herd",
+      "rowStatus": "tight",
+      "note": "the cruise gait cannot clear the herd in time (the row is met by the sprint gait, which is not a share of THRUST); hand-set"
+    },
+    {
+      "bar": "role.herdTurn.scout",
+      "value": 0.12688993317032976,
+      "source": "budget",
+      "row": "scout:herd",
+      "rowStatus": "tight",
+      "note": "scout: turn step: the flank turn at the scout's turn rate with 71.52802448803402 ticks of slack"
+    },
+    {
+      "bar": "role.herdThrust.scout",
+      "value": 0.6360732030868531,
+      "source": "budget",
+      "row": "scout:herd",
+      "rowStatus": "tight",
+      "note": "scout: run step: the least share of the scout's cruise thrust that clears the herd's half-width in the ticks left"
+    },
+    {
+      "bar": "role.herdTurn.defender",
+      "value": 0.1956353818793919,
+      "source": "budget",
+      "row": "defender:herd",
+      "rowStatus": "tight",
+      "note": "defender: turn step: the flank turn at the defender's turn rate with 42.52802448803402 ticks of slack"
+    },
+    {
+      "bar": "role.herdThrust.defender",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "defender:herd",
+      "rowStatus": "tight",
+      "note": "the cruise gait cannot clear the herd in time (the row is met by the sprint gait, which is not a share of THRUST); hand-set"
+    },
+    {
+      "bar": "role.alarm",
+      "value": 0.65,
+      "source": "config",
+      "row": "scout:predator",
+      "rowStatus": "tight",
+      "note": "the call output the sim fires above (`alarmThreshold`), the `warn` step"
+    },
+    {
+      "bar": "role.turn",
+      "value": 0.15,
+      "source": "hand-set",
+      "row": "defender:predator",
+      "rowStatus": "impossible",
+      "note": "the row is impossible at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "predator.turn",
+      "value": 0.15,
+      "source": "hand-set",
+      "row": "predator:forager",
+      "rowStatus": "ok",
+      "note": "the row is ok at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "predator.thrust",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "predator:forager",
+      "rowStatus": "ok",
+      "note": "the row is ok at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "role.sprint.far",
+      "value": 0.15,
+      "source": "hand-set",
+      "row": "predator:forager",
+      "rowStatus": "ok",
+      "note": "the row is ok at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "role.sprint.mid",
+      "value": 0.35,
+      "source": "hand-set",
+      "row": "predator:forager",
+      "rowStatus": "ok",
+      "note": "the row is ok at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "role.sprint.near",
+      "value": 0.55,
+      "source": "hand-set",
+      "row": "predator:forager",
+      "rowStatus": "ok",
+      "note": "the row is ok at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "role.bite",
+      "value": 0,
+      "source": "hand-set",
+      "row": "predator:forager",
+      "rowStatus": "ok",
+      "note": "the row is ok at the defaults: no bar is derived from it; hand-set, the reference's result is reported"
+    },
+    {
+      "bar": "forager.fleeThrust",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "the row forager:predator counts the flight in ticks and px, not a thrust share; hand-set"
+    },
+    {
+      "bar": "forager.fleeBehindThrust",
+      "value": 0.5,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "the row forager:predator counts the flight in ticks and px, not a thrust share; hand-set"
+    },
+    {
+      "bar": "forager.turn (flee-threat)",
+      "value": 0.15,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "the row forager:predator has no turn step; the flight is a run; hand-set"
+    },
+    {
+      "bar": "forager.approachThrust",
+      "value": 0.1,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "an eating bar; no row reads it; hand-set"
+    },
+    {
+      "bar": "forager.aheadThrust",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "an eating bar; no row reads it; hand-set"
+    },
+    {
+      "bar": "forager.aheadTurn",
+      "value": 0.5,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "a tolerance on a straight run; no row; hand-set"
+    },
+    {
+      "bar": "forager.avoidTurn",
+      "value": 0.2,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "an obstacle bar; no row reads it; hand-set"
+    },
+    {
+      "bar": "forager.stopThrust",
+      "value": 0.1,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "an obstacle bar; no row reads it; hand-set"
+    },
+    {
+      "bar": "forager.passThrust",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "an obstacle bar; no row reads it; hand-set"
+    },
+    {
+      "bar": "forager.passTurn",
+      "value": 0.4,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "an obstacle bar; no row reads it; hand-set"
+    },
+    {
+      "bar": "forager.behindDeg",
+      "value": 160,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "the geometry where a turn side is a tie; hand-set"
+    },
+    {
+      "bar": "forager.deadAheadDeg",
+      "value": 5,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "the geometry where a turn side is a tie; hand-set"
+    },
+    {
+      "bar": "role.thrust",
+      "value": 0.3,
+      "source": "hand-set",
+      "row": "",
+      "rowStatus": "n/a",
+      "note": "the rows read ticks and px, not a thrust share; hand-set"
+    }
+  ]
+}

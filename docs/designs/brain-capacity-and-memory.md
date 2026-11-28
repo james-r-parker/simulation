@@ -19,6 +19,8 @@ size, layout or input change is adopted only when a named scene is impossible, o
 senses and memory the blob already has. Every experiment names the scene it serves (the Scene column of the table
 below), and its verdict cites that scene's detector from [natural-selection.md](natural-selection.md).
 
+The lesson table of [senses-and-motor.md](senses-and-motor.md) (`E-SM-3`) says which lessons are too hard to train: the kill drills are unreached from random brains although an input reader wins them, so a "too hard to train" reading is handed here with that table, and the first reading is a gradient (a stage), not a bigger brain.
+
 The project goal is worlds that are interesting to watch. The brain is the ceiling on what a blob can do, so the
 read-out is behaviour, not weights:
 
