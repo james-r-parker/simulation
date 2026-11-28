@@ -3,7 +3,6 @@
 import { OUTPUT_COUNT, OUTPUT_INDEX } from './brain-layout.js';
 import { causeList, causeMap } from './events.js';
 import { GROUP, LANE_ID, costFactors, liveIn } from './effects.js';
-import { specParams } from './spec-params.js';
 import { baseSizeOf, hearingRatioOf, noseRatioOf, visionRatioOf } from './traits.js';
 import { stepTemperature } from './temperature.js';
 import { TIMER_CAP } from './world.js';
@@ -185,7 +184,7 @@ const nominal = new Float64Array(3);
 export function tickCost(world, slot) {
     costFactors(world, slot); // each effect level is read once for the six lanes below
     const c = world.config;
-    const sp = specParams(c, world.spec[slot]);
+    const spec = world.spec[slot];
     const vx = world.vx[slot];
     const vy = world.vy[slot];
     const speed = Math.sqrt(vx * vx + vy * vy);
@@ -198,8 +197,9 @@ export function tickCost(world, slot) {
         (liveIn(world, slot, COST, SIZE_ENERGY_LOSS_LANE) * world.size[slot] +
             visionLoss(world, slot) +
             senseLoss(world, slot)) *
-            sp.passiveLossMultiplier;
-    const turn = liveIn(world, slot, COST, TURN_COST_LANE) * Math.abs(world.turnRate[slot]) * sp.moveCostMultiplier;
+            world.passiveLossBySpec[spec];
+    const turn =
+        liveIn(world, slot, COST, TURN_COST_LANE) * Math.abs(world.turnRate[slot]) * world.moveCostBySpec[spec];
     const base = (standing + liveIn(world, slot, COST, MOVEMENT_COST_LANE) * (speed * speed) + turn) * drain;
     let cost = base;
     // fair-chase: the cost of the sprint delivered, times the sprint-store factor (1 with the store off).
@@ -210,7 +210,7 @@ export function tickCost(world, slot) {
     cost += sprint;
     const upkeep = c.specMutationRate > 0 ? world.lanes.huntUpkeep[slot] : 0;
     cost += upkeep;
-    if (sp.canHunt) {
+    if (world.huntBySpec[spec] === 1) {
         // The hunter ledger (hunter-ledger.js): standing is the passive terms and the upkeep, movement the rest of the base.
         nominal[0] = standing * drain + upkeep;
         nominal[1] = base - standing * drain;
