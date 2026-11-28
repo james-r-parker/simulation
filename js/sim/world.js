@@ -277,6 +277,8 @@ function specTables(config) {
         meatFoodBySpec: specTable(config, 'meatFoodValue'),
         turnBySpec: specTable(config, 'turnMultiplier'),
         sprintBySpec: specTable(config, 'sprintBoost'),
+        passiveLossBySpec: specTable(config, 'passiveLossMultiplier'),
+        moveCostBySpec: specTable(config, 'moveCostMultiplier'),
     };
 }
 
