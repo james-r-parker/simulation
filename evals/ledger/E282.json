@@ -1,0 +1,21 @@
+{
+  "stream": "coordinator",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "date": "2026-11-28",
+  "branch": "batch/2026-11-28-fair-chase-3",
+  "targets": [],
+  "verdicts": {},
+  "effect": "no-difference",
+  "outcome": "falsified",
+  "plan": "senses-and-motor.md",
+  "id": "E282",
+  "task": "T11",
+  "hypothesis": "senses-and-motor Phase 3 (plan id E-SM-3): food-ahead is reached from random brains, prey-ahead mostly is not, and the oracle wins prey-ahead on over 0.8, so the gap to the memoryless reference is the senses or the reference, not the body.",
+  "prediction": "food-ahead reached on 8 of 8 populations inside 50 generations; prey-ahead reached on under half; the oracle wins prey-ahead on over 0.8 of trials. Falsified when any clause fails.",
+  "before": "not applicable: probes on the live defaults, no arms",
+  "after": "npm run probe:learn -- --workers 12 (14 drills, 8 populations x 200 generations); node scripts/lesson-table.mjs --trials 64 (seed 1); npm run reflex -- --count 8; config 88e1498c0c3acbc6, commit 418115f7",
+  "note": "Two of three clauses held: food-ahead 8/8 at generation 1, prey-ahead 0/8. Oracle wins prey-ahead 0.34 (reader 0.80, memoryless 0.22): falsified, the hunt oracles are lower bounds. Kill drills unreached while the reader wins 0.80 to 0.97 and random brains 0.00: no gradient for selection. Champion bar empty: every champion on disk is pooled-v5.",
+  "reports": ["evals/decisions/E-SM-3/results.md"]
+}
