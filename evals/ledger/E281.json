@@ -1,0 +1,21 @@
+{
+  "stream": "coordinator",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "date": "2026-11-28",
+  "branch": "batch/2026-11-28-fair-chase-3",
+  "targets": [],
+  "verdicts": {},
+  "effect": "no-difference",
+  "outcome": "falsified",
+  "plan": "senses-and-motor.md",
+  "id": "E281",
+  "task": "T10",
+  "hypothesis": "senses-and-motor Phase 3 (plan id E-SM-2): the alarm, hunt-call, smoke and refuge inputs are dead or unused in the live world, BITE chatters more than THRUST, and the food hits swap slots on over a tenth of ticks.",
+  "prediction": "Alarm, hunt-call, smoke and refuge inputs dead or unused; BITE chatters more than THRUST changes sign; food hits swap slots on more than 0.1 of ticks. Falsified when any clause fails.",
+  "before": "not applicable: a census of the live defaults, no arms",
+  "after": "npm run audit:signals -- --seeds 16 --ticks 200000 --workers 12, policy map-elites-v6, config 88e1498c0c3acbc6, commit 418115f7",
+  "note": "Held in part: 19 of 106 inputs dead, 0 unused (use 0.85 to 1.33); alarm, hunt call and smoke dead because ALARM, SMOKE and HUNT never fire; refuge alive; BITE chatter 0.23 vs THRUST 0.34 per 100 agent-ticks (falsified); food swap 0.096 (falsified, narrowly).",
+  "reports": ["evals/decisions/E-SM-2/results.md"]
+}

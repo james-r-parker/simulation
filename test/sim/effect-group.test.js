@@ -131,8 +131,33 @@ describe('the group reads', () => {
         for (const lane of lanes) {
             world.laneArrays[lane][slot] *= 3;
         }
-        expect(lanes.map((lane) => liveIn(world, slot, GROUP.COST, lane))).toEqual(folded);
-        expect(Array.from(world.effectGroups[GROUP.COST].live)).toEqual(folded);
+        // Every cost level is 0 here, so the lanes are their bases and `liveIn` reads them where they are now.
+        expect(world.effectGroups[GROUP.COST].any).toBe(0);
+        expect(lanes.map((lane) => liveIn(world, slot, GROUP.COST, lane))).toEqual(folded.map((v) => v * 3));
+    });
+
+    it('reads the lane bases without a fold when every level is 0, and the folded row once a level is not', () => {
+        /** @type {any[]} a rule of a fixture effect: `1 + 1 x level` on `maxTurn` */
+        const laneRules = [];
+        laneRules[LANE_ID.maxTurn] = [{ effect: 0, per: { kind: 0, value: 1 }, levels: null, by: -1, power: false }];
+        const effectGroups = compileGroups([{ name: 'calm' }], laneRules);
+        const laneArrays = [];
+        laneArrays[LANE_ID.maxTurn] = Float64Array.of(2);
+        laneArrays[LANE_ID.maxThrust] = Float64Array.of(5);
+        const world = { effectGroups, laneArrays, temperature: null };
+        const at = (/** @type {number} */ level) => () => {
+            LEVEL[0] = level;
+        };
+        foldGroup(at(0), world, 0, GROUP.MOTION);
+        effectGroups[GROUP.MOTION].live.fill(-1);
+        expect(effectGroups[GROUP.MOTION].any).toBe(0);
+        expect(liveIn(world, 0, GROUP.MOTION, LANE_ID.maxTurn)).toBe(2);
+        expect(liveIn(world, 0, GROUP.MOTION, LANE_ID.maxThrust)).toBe(5);
+        foldGroup(at(0.5), world, 0, GROUP.MOTION);
+        laneArrays[LANE_ID.maxTurn][0] = 100;
+        expect(effectGroups[GROUP.MOTION].any).toBe(1);
+        expect(liveIn(world, 0, GROUP.MOTION, LANE_ID.maxTurn)).toBe(2 * 1.5);
+        expect(liveIn(world, 0, GROUP.MOTION, LANE_ID.maxThrust)).toBe(5);
     });
 
     it('reads a group with no temperature effect without the band read, and folds its lanes from the levels', () => {

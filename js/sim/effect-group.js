@@ -43,7 +43,10 @@ for (const lanes of GROUP_LANES) {
  * @property {Float64Array} levels each effect's level as the last `foldGroup` left it, by effect index
  * @property {Int32Array} lanes the group's lanes (`GROUP_LANES`)
  * @property {Array<{effect: number}[]>} rules each lane's active rules, in the order of `lanes`
- * @property {Float64Array} live each lane with the group's effects applied, as the last `foldGroup` left it
+ * @property {Float64Array} live each lane with the group's effects applied, as the last `foldGroup` left it; stale while
+ *   `any` is 0
+ * @property {number} any 1 when the last `foldGroup` read a level that is not 0, else 0: with 0 `liveIn` reads the lane's
+ *   base at the slot and no lane was copied or folded
  */
 
 /**
@@ -65,6 +68,7 @@ export function compileGroups(list, laneRules) {
             lanes: Int32Array.from(lanes),
             rules: lanes.map((lane) => laneRules[lane] ?? []),
             live: new Float64Array(lanes.length),
+            any: 0,
         };
     });
 }
@@ -119,7 +123,7 @@ function foldRules(world, slot, levels, rules) {
 /**
  * Folds every lane of a group for the slot in one pass, into the group's `live` row: each effect level the group's rules
  * name is read once, then each lane starts at its value at the slot and is multiplied by its rules in registry order. With
- * every level 0 each lane is its value, since a rule at level 0 multiplies by exactly 1.
+ * every level 0 nothing is copied: each lane is its base, since a rule at level 0 multiplies by exactly 1, and `liveIn` reads it.
  * @param {(world: any, slot: number, effect: number) => void} dispatch the system's level dispatch
  * @param {any} world the world
  * @param {number} slot the agent slot
@@ -129,25 +133,29 @@ function foldRules(world, slot, levels, rules) {
 export function foldGroup(dispatch, world, slot, code) {
     const group = /** @type {Group} */ (world.effectGroups[code]);
     const any = readLevels(dispatch, world, slot, group);
+    group.any = any;
+    if (any === 0) {
+        return;
+    }
     const { lanes, rules, live, levels } = group;
     const arrays = world.laneArrays;
     for (let k = 0; k < lanes.length; k++) {
         RESULT[0] = arrays[lanes[k]][slot];
-        if (any !== 0) {
-            foldRules(world, slot, levels, rules[k]);
-        }
+        foldRules(world, slot, levels, rules[k]);
         live[k] = RESULT[0];
     }
 }
 
 /**
  * @param {any} world the world
- * @param {number} _slot the agent slot, whose group `foldGroup` folded last
+ * @param {number} slot the agent slot, whose group `foldGroup` folded last
  * @param {number} code the `GROUP` code the lane belongs to
  * @param {number} lane a lane's index, one of the group's lanes
  * @returns {number} the lane at the slot with the group's effects applied, as the last fold left it: the bits `liveOf`
  *   gives
  */
-export function liveIn(world, _slot, code, lane) {
-    return world.effectGroups[code].live[LANE_AT[lane]];
+export function liveIn(world, slot, code, lane) {
+    const group = world.effectGroups[code];
+    // With every level 0 each lane is its base: read only the lanes a caller asks for, not a copy of all of them.
+    return group.any === 0 ? world.laneArrays[lane][slot] : group.live[LANE_AT[lane]];
 }
