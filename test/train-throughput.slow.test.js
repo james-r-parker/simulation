@@ -90,7 +90,7 @@ async function run(name, workers) {
 
 /** What the run wrote before T27 to T32 (recorded on the unchanged code). */
 const PINNED = {
-    archives: '0ed8de0a1300912ab4f6873177e6b23217222526d4464d018fbc769018c145e2', // the archive files without their rulesHash stamp (the stamp moves with every rules change)
+    archives: '7f92dd5f81d579e225daa7e2e972df95ff68589a7f980e67d85c0300f1b55c13', // the archive files without their rulesHash stamp (the stamp moves with every rules change)
     curve: 'fb859a89820b24718c6522eb186ac90292a16ea10d640b0588223c99cfc4cc47', // moved with the step 5 defaults (the sprint store, the shove and the status effects are on) after the smoke decoy
 };
 

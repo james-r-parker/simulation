@@ -91,8 +91,6 @@ export const FEATURE_RULES = {
     traitMutationSigma: num(0),
     traitGeneClamp: { type: 'num', gt: 0, max: 8 },
     turnInertia: { type: 'num', min: 0, lt: 1 },
-    speedTurnDrag: num(0, 8),
-    reverseThrustShare: { type: 'num', gt: 0, max: 1 },
     sizeTurn: num(0, 4),
     speedHeat: num(0, 4),
     heatSpeedCap: { type: 'num', gt: 0, max: 4 },

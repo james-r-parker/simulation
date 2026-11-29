@@ -44,9 +44,6 @@ function thrustFrom(world, i) {
     if (outputs[o + OUTPUT_INDEX.SPRINT] > 0) {
         thrust *= 1 + config.sprintMultiplier * world.sprintBySpec[world.spec[i]] * world.sprintFactor[i];
     }
-    if (thrust < 0 && config.reverseThrustShare !== 1) {
-        thrust *= config.reverseThrustShare; // chase-physics: backing up is weaker than going on
-    }
     if (world.restTimer !== undefined && world.restTimer[i] > 0) {
         world.restTimer[i] -= 1; // realistic-keepers T2: a hunter lies up after a kill
     }
@@ -54,20 +51,16 @@ function thrustFrom(world, i) {
 }
 
 /**
- * The turn an agent makes this tick: its output times its `maxTurn` lane, shrunk by its speed (`speedTurnDrag`), then
- * blended with last tick's turn (`turnInertia`). With both keys at their neutral defaults this is the snap heading.
+ * The turn an agent makes this tick: its output times its `maxTurn` lane with its effects applied, blended with last
+ * tick's turn by `turnInertia` (chase-physics: a body cannot flip its heading in one tick; 0 is the snap heading).
  * @param {import('./world.js').World} world the world
  * @param {number} i the agent slot
  * @returns {number} the turn rate, radians a tick
  */
 function turnOf(world, i) {
-    const { config, vx, vy, turnRate } = world;
-    let turn = world.outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
-    if (config.speedTurnDrag !== 0) {
-        turn /= 1 + (config.speedTurnDrag * Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i])) / world.lanes.maxVelocity[i];
-    }
-    const inertia = config.turnInertia;
-    return inertia === 0 ? turn : inertia * turnRate[i] + (1 - inertia) * turn;
+    const turn = world.outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
+    const inertia = world.config.turnInertia;
+    return inertia === 0 ? turn : inertia * world.turnRate[i] + (1 - inertia) * turn;
 }
 
 /**
