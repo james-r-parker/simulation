@@ -30,7 +30,19 @@ function makeWorld() {
         y: new Float64Array(N),
         inputs: new Float32Array(N * RAW),
         layout: { rawInputCount: RAW },
-        config: { rayCount: RAYS },
+        size: new Float64Array(N).fill(5),
+        genomeId: Uint32Array.of(1, 2, 3),
+        parentA: new Uint32Array(N),
+        parentB: new Uint32Array(N),
+        lanes: { huntSizeRatio: new Float64Array(N).fill(1.2), visionRange: new Float64Array(N).fill(1000) },
+        patchX: new Float64Array(0),
+        patchY: new Float64Array(0),
+        patchAlive: new Uint8Array(0),
+        config: {
+            rayCount: RAYS,
+            foodPatchRadius: 100,
+            specialisations: { forager: { index: 0, canHunt: false }, predator: { index: 1, canHunt: true } },
+        },
     };
 }
 
