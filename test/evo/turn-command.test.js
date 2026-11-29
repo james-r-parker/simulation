@@ -67,3 +67,12 @@ describe('carriedTurn', () => {
         expect(lag.outputs[OUTPUT_INDEX.TURN]).toBeLessThan(0.6);
     });
 });
+
+describe('carriedTurn with no live turn rate', () => {
+    it('carries nothing when the body cannot turn (a zero lane), so the wanted turn is only rescaled', () => {
+        const w = world(0.5);
+        w.lanes.maxTurn[0] = 0;
+        w.turnRate[0] = 0.04;
+        expect(carriedTurn(w, 0, 0.3)).toBeCloseTo(0.6, 12);
+    });
+});

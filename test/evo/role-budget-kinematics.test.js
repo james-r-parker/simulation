@@ -170,3 +170,9 @@ describe('turnCircle against stepBody as a naive reference', () => {
         }
     });
 });
+
+describe('swingTicks past the loop bound', () => {
+    it('reads the bound for an angle a turn rate this small never reaches', () => {
+        expect(swingTicks(1e9, 0.01, 0.5)).toBe(100000);
+    });
+});
