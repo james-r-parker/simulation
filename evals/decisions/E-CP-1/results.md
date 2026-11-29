@@ -9,7 +9,7 @@ Written in `docs/designs/chase-physics.md` on 2026-11-15, before any run, and le
 on more than 0.8 of trials inside half of view, jitter is above 0.25, and reverse-thrust escapes are under a tenth, so
 the reverse lever does not open.
 
-Two of three clauses falsified, one held. No lever opens.
+The prediction held on reverse and failed on the other two; read as premise clauses, none is met. No lever opens.
 
 ## Why no new 16 x 400000 run
 
@@ -27,7 +27,7 @@ Kinematics metrics, 32 seeds x 200000 (`E280-escort-distance/defaults-floor-on.j
 | ---------------------------- | ------ | ------------------------------------------- |
 | `eval.chase_turn_jitter`     | 0.2175 | per-seed 0.171 to 0.279; 4 of 32 above 0.25 |
 | `eval.chase_overshoot_share` | 0.3069 |                                             |
-| `eval.chase_cover_use_share` | 0.0021 | near 0: patch-rim cover is unbuilt          |
+| `eval.chase_cover_use_share` | 0.0021 | refuge rings only, rarely crossed           |
 | `eval.chase_catch_share`     | 0.2430 |                                             |
 | `eval.chase_giveup_share`    | 0.4056 |                                             |
 | `eval.chase_escape_share`    | 0.3514 |                                             |
@@ -49,7 +49,7 @@ Catch share by start distance (mean over the 8 bearings; the evader's escape sha
 
 A fair band (catch share 0.2 to 0.8) exists against every body but the predator itself (a predator never catches a
 predator: 0 everywhere). Against the forager it spans 0.2 to 1.0 of view. The break matters only inside 0.4 of view
-(catch 0.72 to 0.56 and 0.88 to 0.47 against a straight runner); from 0.6 on, breaking or not gives the same catch share,
+(catch 0.72 to 0.56 and 0.88 to 0.47 against a straight runner, so the break buys +0.16 and +0.41 of escape there). The defender body reads escape 0.78 at 0.2 and 0.84 at 0.4, one clearing 0.8; its band stays fair at 0.2, 0.6 and 0.8; from 0.6 on, breaking or not gives the same catch share,
 so the evader's turn inside the hunter is not what decides a chase at range. The grid is decided by bearing: the
 evader behind the hunter (-180, -135 and 135 degrees) is not caught from 0.6 on (the view, not the turn).
 
@@ -57,7 +57,7 @@ Prey reverse thrust (scratch reading, not a registered detector; script not comm
 defaults, floor not forced, the nearest agent within a 60 degree cone ahead of each hunter taken as its prey. 13660
 chases of 5 ticks or more were read; 151 (1.1 percent) had that agent on `THRUST` below 0 for more than half the chase.
 The chase tally over the same worlds: 3888 caught, 4852 escaped, 6110 gave up (14850). Dividing the 151 by the escaped
-chases bounds the share of escapes on reverse thrust at 3.1 percent (1.4 percent of all not-caught chases), under a
+chases bounds the share of escapes on reverse thrust at about 3.1 to 3.3 percent (chases counted after tick 20000, 13912 read against the 14850 tallied) (1.4 percent of all not-caught chases), under a
 tenth. Over every chase tick the agent was on reverse 6.2 percent (mean of seeds) and a median of 2.7 percent.
 
 ## Outcome to task

@@ -1,11 +1,11 @@
 # Chase physics and terrain
 
-**Status:** Implemented - Phase 1 is built: the three kinematics detectors (#449), the E-CP-1 baseline and the premise read (E287). All three premise clauses fell, so Phase 2 is closed; Phase 3 (terrain drag) waits for patch-rim cover ([habitat-cover.md](habitat-cover.md) Phase 2) and is not built here.
+**Status:** Implemented - Phase 1 is built: the three kinematics detectors (#449), the E-CP-1 baseline and the premise read (E287). No premise clause was met, so Phase 2 is not opened; Phase 3 (terrain drag) waits for patch-rim cover ([habitat-cover.md](habitat-cover.md) Phase 2) and is not built here.
 **Depends on:** [senses-and-motor.md](senses-and-motor.md), [sprint-burst.md](sprint-burst.md), [fair-chase.md](fair-chase.md)
 
 Today `actAll` in `js/sim/physics.js` sets heading change straight from `TURN` each tick with zero angular inertia, and `THRUST < 0` pushes backward at full `maxThrust`. Every patch of open ground also has identical drag. Velocity already has inertia: `damping` 0.95 keeps 95% of it each tick and `maxVelocity` caps it at 8. What has none is the heading: at `maxTurn` 0.2 rad a tick a body turns 180 degrees in 16 ticks at any speed, so its turning circle at full speed is about 40 px, inside a bite's reach. A fleeing prey can therefore turn inside a hunter at any speed, a fast hunter can turn as tightly as a slow one, and open flats play identically to rocky or vegetated ground. Whether that closes the chase's fair band is measured before anything is built (T1a).
 
-This doc introduces real kinematics (angular momentum, speed-coupled turn radius, weaker reverse thrust) and terrain drag zones (dense cover/reeds around patch rims and rock rings) so pursuit and evasion look and behave like physical bodies moving through a landscape.
+This doc designs (not built; see Phase 2) real kinematics (angular momentum, speed-coupled turn radius, weaker reverse thrust) and terrain drag zones (dense cover/reeds around patch rims and rock rings) so pursuit and evasion look and behave like physical bodies moving through a landscape.
 
 Scenes served: **A real chase** (banking, overshooting, cutting inside a turn), **Abort** (peeling off after an overshoot), **Refuge**, **Place is part of the animal**, and **Same spec, different custom** (agile ambushers in dense cover vs. fast coursers on open flats) ([principles.md](../principles.md)).
 
@@ -28,11 +28,11 @@ Scenes served: **A real chase** (banking, overshooting, cutting inside a turn), 
 
 All computed by the eval observer; none is a reward.
 
-| Metric                       | Direction      | Reads                                                                                                        |
-| ---------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `eval.chase_overshoot_share` | watch          | Share of resolved chases where the hunter's minimum range occurred before a missed lunge and range re-opened |
-| `eval.chase_cover_use_share` | watch (higher) | Share of prey-evaded chases that crossed a terrain cover zone                                                |
-| `eval.chase_turn_jitter`     | lower          | Mean tick-to-tick sign reversals of `turnRate` inside active chases                                          |
+| Metric                       | Direction      | Reads                                                                                        |
+| ---------------------------- | -------------- | -------------------------------------------------------------------------------------------- |
+| `eval.chase_overshoot_share` | watch          | Share of resolved chases not caught where range later exceeded 1.25 x its minimum plus 10 px |
+| `eval.chase_cover_use_share` | watch (higher) | Share of prey-evaded chases that crossed a terrain cover zone                                |
+| `eval.chase_turn_jitter`     | lower          | Mean tick-to-tick sign reversals of `turnRate` inside active chases                          |
 
 ## Phases
 
@@ -42,7 +42,7 @@ All computed by the eval observer; none is a reward.
 
 The baseline is the shared run of [detector-baseline.md](detector-baseline.md), read once for every plan that has its prediction written.
 
-Add `js/evo/scene-kinematics.js` with the three kinematics detectors and run a 16-seed baseline (`E-CP-1`, 400,000 ticks, floor on) plus `npm run audit:chase` from `senses-and-motor.md` to record the pre-inertia catch envelope.
+Add `js/evo/scene-kinematics.js` with the three kinematics detectors and read the baseline (`E-CP-1`, the 32-seed 200,000-tick floor-on E280 run) plus `npm run audit:chase` from `senses-and-motor.md` to record the pre-inertia catch envelope.
 
 #### Chunks
 
@@ -50,9 +50,9 @@ Add `js/evo/scene-kinematics.js` with the three kinematics detectors and run a 1
 | ----- | ------------- | ---------------------------------------------------------------------------------------- |
 | A     | T1 to T3, T1a | `scene-kinematics.js`, registry entries, tests, `E-CP-1` baseline and conformance review |
 
-### Phase 2 - Turning inertia, speed-coupled turns and asymmetric reverse (closed, E287)
+### Phase 2 - Turning inertia, speed-coupled turns and asymmetric reverse (not opened, E287)
 
-Not built: the premise table of Phase 1 opened none of its levers ([E-CP-1 verdict](#the-premise-is-measured-first)). The design below is kept in case a later reading reopens one.
+Not built and everything from T4 to T13 stays pending: the premise table of Phase 1 opened none of its levers (the design is deferred, not refused: it is cheap and realistic, and reopens when a clause is met) ([E-CP-1 verdict](#the-premise-is-measured-first)). The design below is kept in case a later reading reopens one.
 
 **Targets:** eval.chase_catch_share, eval.chase_escape_share, eval.hunt_abort_rate
 
@@ -118,7 +118,7 @@ Baseline (`evals/power/defaults-floor-on-E276.json`, 128 seeds, 200000 ticks), t
 
 Verdict (`E-CP-1`, detector clause read on E276; detector-baseline.md T9, 2026-11-26): the jitter clause is falsified: `eval.chase_turn_jitter` is 0.2218 (range 0.1628 to 0.3783), not above 0.25, so the angular-inertia lever does not open on the baseline. The oracle-evader and reverse-thrust clauses are not read by the shared run: they need `npm run audit:chase` and the share of escapes on reverse thrust, which stay with T1a (read below). `eval.chase_overshoot_share` (0.2911) and `eval.chase_cover_use_share` (0.0025) have no prediction; the cover reading is near 0, as the plan's note that patch-rim cover is unbuilt implies.
 
-T1a read (`E-CP-1`, 2026-11-29, ledger E287, [results](../../evals/decisions/E-CP-1/results.md)): no lever opens. The oracle evader escapes on 0.44 to 0.53 of trials from inside half of view (catch share 0.56 and 0.47 against a forager at 0.2 and 0.4 of view; not above 0.8), and from 0.6 of view on it escapes no more often than one that never breaks (the catch shares are equal), so turning inside the hunter does not decide a chase at range. Jitter on the 32-seed live-defaults run is 0.2175 (4 of 32 seeds above 0.25; not above 0.25). A scratch reading puts the prey on reverse thrust for most of the chase in 1.1 percent of chases, at most 3.1 percent of escapes (under a tenth). A fair band exists against every body but the predator, 0.2 to 1.0 of view against a forager. The baseline detectors come from `evals/decisions/E280-escort-distance/defaults-floor-on.json` (32 seeds x 200000, season 12 defaults, floor on), which covers the plan's 16 x 400000 run: runs are 200000 ticks here and the batch's `perf(sim)` commits keep `worldHash`. Nature agrees with the plan's mechanism (a cheetah's circle grows with speed, a gazelle jinks late), and nothing here refuses it; it has no scene to move.
+T1a read (`E-CP-1`, 2026-11-29, ledger E287, [results](../../evals/decisions/E-CP-1/results.md)): no lever opens. The oracle evader escapes on 0.44 to 0.66 of trials from inside half of view for a forager, reproducer or scout (0.44 and 0.53 for a forager; the defender reads 0.78 and 0.84, so one body clears 0.8 at 0.4 of view while its band stays fair at 0.2, 0.6 and 0.8; the bar is not met for the bodies that matter), and from 0.6 of view on it escapes no more often than one that never breaks (the catch shares are equal), so turning inside the hunter does not decide a chase at range. Jitter on the 32-seed live-defaults run is 0.2175 (4 of 32 seeds above 0.25; not above 0.25). A scratch reading puts the prey on reverse thrust for most of the chase in 1.1 percent of chases, at most 3.1 percent of escapes (under a tenth). A fair band exists against every body but the predator, 0.2 to 1.0 of view against a forager. The baseline detectors come from `evals/decisions/E280-escort-distance/defaults-floor-on.json` (32 seeds x 200000, season 12 defaults, floor on), which covers the plan's 16 x 400000 run: runs are 200000 ticks here and the batch's `perf(sim)` commits keep `worldHash`. Nature agrees with the plan's mechanism (a cheetah's circle grows with speed, a gazelle jinks late), and nothing here refuses it; it has no scene to move.
 
 ### One lever per arm
 
@@ -149,16 +149,16 @@ Every staged tool was tuned on the snap heading. With the switch on, T4a re-runs
 
 ## Decisions
 
-| Decision                                                                                           | Why                                                                                                                                                                               | Who                                 |
-| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| The premise is measured before Phase 2                                                             | Velocity already carries momentum; only the heading is free, and no run shows that closes the fair band                                                                           | Delegated (plan review, 2026-11-15) |
-| No baseline prediction is claimed for `eval.chase_overshoot_share` or `eval.chase_cover_use_share` | These descriptive detectors have no predeclared mechanism; the shared baseline reads their power and liveness only                                                                | Coordinator, 2026-11-17             |
-| Each mechanism has its own arm                                                                     | One switch over three levers gives a verdict that names none of them                                                                                                              | Delegated (plan review, 2026-11-15) |
-| Jitter is a mechanism check, not a target                                                          | It falls by construction; a number that only moves a number does not belong ([principles.md](../principles.md))                                                                   | Delegated (plan review, 2026-11-15) |
-| Phase 3 waits for patch-rim cover, or uses refuge rings only                                       | The zone it drags in is built by [habitat-cover.md](habitat-cover.md) Phase 2; a second cover geometry is not added here                                                          | Delegated (plan review, 2026-11-15) |
-| No brain input is added for cover drag                                                             | A body feels drag through its own velocity inputs; a new input needs a scene metric to move                                                                                       | Planner, from principles.md         |
-| Phase 2 is closed on the E-CP-1 premise read (2026-11-29)                                          | All three clauses fell (escape 0.44 to 0.53, jitter 0.2175, reverse at most 3.1 percent of escapes); a slower step needs a scene metric to move, and the fair band exists already | Coordinator, 2026-11-29             |
-| The kernel change is built by Opus, and the JS reference is the test                               | `move_agent` is in `wasm/src/physics.rs` (user, 2026-11-07)                                                                                                                       | Planner, from the user's rule       |
+| Decision                                                                                                                        | Why                                                                                                                                                                               | Who                                 |
+| ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| The premise is measured before Phase 2                                                                                          | Velocity already carries momentum; only the heading is free, and no run shows that closes the fair band                                                                           | Delegated (plan review, 2026-11-15) |
+| No baseline prediction is claimed for `eval.chase_overshoot_share` or `eval.chase_cover_use_share`                              | These descriptive detectors have no predeclared mechanism; the shared baseline reads their power and liveness only                                                                | Coordinator, 2026-11-17             |
+| Each mechanism has its own arm                                                                                                  | One switch over three levers gives a verdict that names none of them                                                                                                              | Delegated (plan review, 2026-11-15) |
+| Jitter is a mechanism check, not a target                                                                                       | It falls by construction; a number that only moves a number does not belong ([principles.md](../principles.md))                                                                   | Delegated (plan review, 2026-11-15) |
+| Phase 3 waits for patch-rim cover, or uses refuge rings only                                                                    | The zone it drags in is built by [habitat-cover.md](habitat-cover.md) Phase 2; a second cover geometry is not added here                                                          | Delegated (plan review, 2026-11-15) |
+| No brain input is added for cover drag                                                                                          | A body feels drag through its own velocity inputs; a new input needs a scene metric to move                                                                                       | Planner, from principles.md         |
+| Phase 2 is not opened on the E-CP-1 premise read (deferred, not deleted; reopen if a later reading meets a clause) (2026-11-29) | All three clauses fell (escape 0.44 to 0.53, jitter 0.2175, reverse at most 3.1 percent of escapes); a slower step needs a scene metric to move, and the fair band exists already | Coordinator, 2026-11-29             |
+| The kernel change is built by Opus, and the JS reference is the test                                                            | `move_agent` is in `wasm/src/physics.rs` (user, 2026-11-07)                                                                                                                       | Planner, from the user's rule       |
 
 ## Experiments
 
@@ -171,19 +171,19 @@ Every staged tool was tuned on the snap heading. With the switch on, T4a re-runs
 
 ## Delivery requirements
 
-| Concern                 | Names                                                                                                                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Architecture            | `actAll` and `integrate` in `js/sim/physics.js`, `move_agent` in `wasm/src/physics.rs`, `js/sim/config-defaults.js` / `config-rules.js`, and `js/evo/scene-kinematics.js` + `js/evo/metric-registry/`. No brain-layout, worker or UI change |
-| Unit tests              | `test/sim/physics-kinematics.test.js` (angular inertia lag, tighter turn at low speed, reverse thrust scaled by `reverseThrustShare`, terrain drag inside cover zone); Rust `#[test]` parity in `wasm/src/physics.rs`                       |
-| Headless e2e            | `test/sim/golden.json` and `BUSY_EFFECT_HASH` unchanged in Phase 1 and re-pinned at each phase switch with WASM fixtures and `npm run browser:hash`; `eval-smoke` passes                                                                    |
-| Performance budget      | `bench.step_ms@500` within `bench-check` margin; Phase 2 adds two multiply-adds per alive agent in `actAll`; Phase 3 one zone lookup/drag multiply in `move_agent`                                                                          |
-| Evolution metrics       | Phase 1: `E-CP-1` (16 seeds). Phases 2–3: 16-seed screens (`E-CP-2`, `E-CP-4`) and 64-seed `eval:compare --keep-rule` (`E-CP-3`, `E-CP-5`)                                                                                                  |
-| Determinism             | Deterministic arithmetic in `actAll` and `move_agent`; no new RNG stream                                                                                                                                                                    |
-| Config and persistence  | New keys: `kinematicsEnabled` (boolean switch with `scripts/flag-ledger.json` entry, deleted at Phase 2 switch), `turnInertia`, `speedTurnDrag`, `reverseThrustShare`, `coverDrag`. Saved genomes and `BRAIN_LAYOUT_NAME` unchanged         |
-| Logging and diagnostics | No per-tick log event; `npm run audit:chase` prints the updated catch envelope; `npm run replay` reproduces deterministically                                                                                                               |
-| Browser compatibility   | Verified with `npm run browser:hash` after each WASM/physics switch                                                                                                                                                                         |
-| Docs                    | [metrics.md](metrics.md) regenerated; [sim-notes.md](sim-notes.md) entry per phase verdict                                                                                                                                                  |
-| Verification            | `scripts/check.sh` green per chunk PR; `node scripts/check-wasm.mjs` passes; arena clip shows banking chases                                                                                                                                |
+| Concern                 | Names                                                                                                                                                                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture            | `actAll` and `integrate` in `js/sim/physics.js`, `move_agent` in `wasm/src/physics.rs`, `js/sim/config-defaults.js` / `config-rules.js`, and `js/evo/scene-kinematics.js` + `js/evo/metric-registry/`. No brain-layout, worker or UI change  |
+| Unit tests              | `test/sim/physics-kinematics.test.js` (angular inertia lag, tighter turn at low speed, reverse thrust scaled by `reverseThrustShare`, terrain drag inside cover zone); Rust `#[test]` parity in `wasm/src/physics.rs`                        |
+| Headless e2e            | `test/sim/golden.json` and `BUSY_EFFECT_HASH` unchanged in Phase 1 and re-pinned at each phase switch with WASM fixtures and `npm run browser:hash`; `eval-smoke` passes                                                                     |
+| Performance budget      | `bench.step_ms@500` within `bench-check` margin; Phase 2 adds two multiply-adds per alive agent in `actAll`; Phase 3 one zone lookup/drag multiply in `move_agent`                                                                           |
+| Evolution metrics       | Phase 1: `E-CP-1` (32 seeds x 200,000 ticks, E280 run). `E-CP-2` to `E-CP-5` not run (Phase 2 not opened, Phase 3 unscheduled). Phases 2–3: 16-seed screens (`E-CP-2`, `E-CP-4`) and 64-seed `eval:compare --keep-rule` (`E-CP-3`, `E-CP-5`) |
+| Determinism             | Deterministic arithmetic in `actAll` and `move_agent`; no new RNG stream                                                                                                                                                                     |
+| Config and persistence  | New keys: `kinematicsEnabled` (boolean switch with `scripts/flag-ledger.json` entry, deleted at Phase 2 switch), `turnInertia`, `speedTurnDrag`, `reverseThrustShare`, `coverDrag`. Saved genomes and `BRAIN_LAYOUT_NAME` unchanged          |
+| Logging and diagnostics | No per-tick log event; `npm run audit:chase` prints the updated catch envelope; `npm run replay` reproduces deterministically                                                                                                                |
+| Browser compatibility   | Verified with `npm run browser:hash` after each WASM/physics switch                                                                                                                                                                          |
+| Docs                    | [metrics.md](metrics.md) regenerated; `evals/decisions/E-CP-1/results.md` for the Phase 1 verdict; a [sim-notes.md](sim-notes.md) entry only for a surprise                                                                                  |
+| Verification            | `scripts/check.sh` green per chunk PR; `node scripts/check-wasm.mjs` passes; arena clip shows banking chases                                                                                                                                 |
 
 ## Task breakdown
 
@@ -194,7 +194,7 @@ Every staged tool was tuned on the snap heading. With the switch on, T4a re-runs
 | T1  | Built (#449). Add `js/evo/scene-kinematics.js` (`eval.chase_overshoot_share`, `eval.chase_cover_use_share`, `eval.chase_turn_jitter`) on the shared chase record (`js/evo/chase-outcome.js`: overshoot and cover use are its flags), registry + `liveness.js` entries and `test/evo/scene-kinematics.test.js` | [judgement]  | -           |
 | T2  | Built (E287). Run `E-CP-1` (read on the 32-seed 200,000-tick E280 run, not 16 x 400,000) and `npm run audit:chase` baseline; recorded in `evals/decisions/E-CP-1/results.md` (a notes entry only for a surprise: none)                                                                                        | [mechanical] | T1          |
 | T1a | Built (E287: no lever opens). Read the premise: the body table and catch grid of `audit:chase`, the baseline detectors and the share of escapes on reverse thrust; write which Phase 2 levers open, or close the doc                                                                                          | [judgement]  | T2          |
-| T3  | Conformance review of Phase 1 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                                                                                                           | [judgement]  | T1, T2, T1a |
+| T3  | Built (2026-11-29, fresh agent; its corrections applied). Conformance review of Phase 1 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                                                 | [judgement]  | T1, T2, T1a |
 
 ### Phase 2 - Turning inertia, speed-coupled turns and asymmetric reverse
 
