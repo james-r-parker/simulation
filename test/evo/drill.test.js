@@ -94,7 +94,10 @@ describe('instinctBrains', () => {
         expect(instinct).toHaveLength(RANDOM_BRAINS);
         expect(instinct[0].weights).not.toEqual(random[0].weights);
         const layout = brainLayout(createConfig({}));
-        const changed = instinct[0].weights.reduce((n, w, i) => n + (w === random[0].weights[i] ? 0 : 1), 0);
+        const changed = Array.from(/** @type {Float32Array} */ (instinct[0].weights)).reduce(
+            (n, w, i) => n + (w === /** @type {Float32Array} */ (random[0].weights)[i] ? 0 : 1),
+            0,
+        );
         expect(changed).toBeGreaterThan(5);
         expect(changed).toBeLessThan(layout.weightCount / 4);
     });
