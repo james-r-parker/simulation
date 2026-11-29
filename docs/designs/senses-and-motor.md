@@ -1,6 +1,6 @@
 # Senses and motor
 
-**Status:** In progress - Phases 1, 2, 3 and 5 are built (interface checks, E185; census and lesson probes, E-SM-2 and E-SM-3; hunter eyes, E186). Phase 4 started: the T13 records E-SM-4a (kill drills learnable from the live instinct prior, E283), E-SM-4b (call outputs born silent) and E-SM-5 (hunter search, E284) are written; T14 is not built.
+**Status:** In progress - Phases 1, 2, 3 and 5 are built (interface checks, E185; census and lesson probes, E-SM-2 and E-SM-3; hunter eyes, E186). Phase 4 started: the T13 records E-SM-4a (kill drills learnable from the live instinct prior, E283), E-SM-4b (call outputs born silent) and E-SM-5 (hunter search, E284) are written; T14 judged the silent-call rows R1 to R3 (E286: refused, switches deleted).
 **Validated:** f5ebac76 (2026-11-15)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 4 - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
 **Depends on:** [training.md](training.md)
@@ -242,6 +242,8 @@ Rows for T14 (candidates only; none is built in T13):
 | R1  | A non-hunter innate `threat` strength into `ALARM` skip term in `applyInstinct`, silent bias kept; `instinctAlarm` 0 off (a non-hunter at a threat in view reaches the threshold only when the threat is close) | ALARM fire share, alarm input nonzero share, the keep rule on 64 seeds                       |
 | R2  | A hunter innate `prey` strength into `HUNT` skip term, silent bias kept; `instinctHuntCall` 0 off                                                                                                               | HUNT fire share, hunt-call input nonzero share, the keep rule on 64 seeds                    |
 | R3  | A call bias just under threshold (for example -0.6 instead of -2, tanh -0.54 against 0.65) so one mutation step crosses it; `silentBias` -2 default                                                             | Fire share, chatter per 100 agent-ticks (a chatterer reads WORSE), the keep rule on 64 seeds |
+
+Verdicts for R1 to R3 (E286, `evals/decisions/E286-innate-calls/results.md`): R1 (`instinctAlarm` 4) and R2 (`instinctHuntCall` 4) each lit their call (16 seeds: ALARM fire share 0.003 with no chatter, the alarm inputs alive; `eval.hunt_call_lift` non-null on 16 of 16 seeds) and each read no harm on the keep rule, but on 64 matched seeds each read WORSE on a guard of the arm table: R2 on `spec <= 70%` (40/64 against 53/64, p 0.011) and `pop < max` (p 0.011), R1 on `pop < max` (46/64 against 56/64, -14/+4, p 0.031); both together read WORSE on `spec <= 70%` (42/64, p 0.035). Hunters fell in every arm (predator births, chases under 1000 ticks). Both refused, the switches and the provisional season 13 deleted. R3 was not built: the calls fire, so a bias nearer the threshold is not needed. The dead call inputs stay with [alarm-calls.md](alarm-calls.md) and [prey-guilds.md](prey-guilds.md); a later try needs a different shape (a cost that rises with the call, or calls from hunters that carry a kin) and a reason the guards would not fall.
 
 Done when each confirmed finding has a verdict: adopted with its switch deleted, refused with its code deleted, or handed to the plan that owns the mechanism.
 

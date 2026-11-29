@@ -89,3 +89,24 @@ the defaults stay at 0. The hunter numbers all fall together. A theory, not yet 
 `evals/screens/innate-calls-split.grid.json`: `control`, `alarm` (instinctAlarm 4 only) and `hunt` (instinctHuntCall 4 only), the
 same 64 seeds and 200000 ticks. Prediction, written before the run: alarm alone carries the `spec <= 70%` WORSE and the fall in
 predators; hunt alone reads no harm on the guards. Falsified if `hunt` alone reads WORSE on `spec <= 70%` or `alarm` alone does not.
+
+### Split screen (64 seeds, `evals/screens/results/innate-calls-split/`)
+
+| Arm       | verdict | keep rule                  | `spec <= 70%`                 | `pop < max`                   |
+| --------- | ------- | -------------------------- | ----------------------------- | ----------------------------- |
+| `control` | PASS    | =                          | 53/64                         | 56/64                         |
+| `alarm`   | FAIL    | no harm (detects 25 seeds) | 47/64, -14/+8, p 0.29         | 46/64, -14/+4, p 0.031, WORSE |
+| `hunt`    | FAIL    | no harm (detects 28 seeds) | 40/64, -18/+5, p 0.011, WORSE | 43/64, -18/+5, p 0.011, WORSE |
+
+The prediction (alarm alone carries the spec WORSE; hunt alone reads no harm) is falsified the other way round: hunt alone carries
+the `spec <= 70%` WORSE, and alarm's FAIL is a different guard. The criterion behind `alarm`'s FAIL is `pop < max`: a WORSE against
+the reference (paired, -14/+4), not a fixed bar that control also misses (control reads 56/64). Predators fell in both
+arms (predators 0.50 and 0.55 against 0.54; predator births 597 and 627 against 702, chases under 1000 ticks 2641 and 2791
+against 2952, hunters p50 2 and 1 against 3).
+
+## Verdict
+
+Refused. Each arm lit its call and read no harm on the keep rule, but each reads WORSE against control on a guard of the arm
+table on 64 matched seeds, and the loss is in the hunters. Nothing is cheapened and nothing is rescued, so the guards govern.
+`instinctAlarm`, `instinctHuntCall`, their tests and the provisional season 13 are deleted (commit `b35dbf26`); the defaults never
+changed. A later attempt needs a different shape and a reason the guards would not fall.
