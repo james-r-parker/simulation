@@ -1,0 +1,16 @@
+lesson          oracle       reader       random       instinct     learn probe (best, populations at 0.9)  champion
+food-ahead      1.00 [0.94]  1.00 [0.94]  0.08 [0.05]  0.29 [0.23]  1.00, 8 of 8 (gen 1)                    -
+food-behind     1.00 [0.94]  1.00 [0.94]  0.00 [0.00]  0.36 [0.31]  -                                       -
+two-foods       0.94 [0.85]  0.69 [0.57]  0.04 [0.02]  0.22 [0.18]  -                                       -
+prey-ahead      0.34 [0.24]  0.80 [0.68]  0.00 [0.00]  0.00 [0.00]  0.97, 7 of 8 (gen 22)                   -
+prey-too-big    1.00 [0.94]  1.00 [0.94]  1.00 [0.99]  1.00 [0.99]  -                                       -
+hunter-closing  0.78 [0.67]  0.53 [0.41]  0.01 [0.00]  0.01 [0.00]  -                                       -
+rock-refuge     0.00 [0.00]  0.00 [0.00]  0.00 [0.00]  0.00 [0.00]  -                                       -
+prey-crossing   0.52 [0.40]  0.95 [0.87]  0.00 [0.00]  0.00 [0.00]  0.97, 5 of 8 (gen 30)                   -
+hunter-flank    0.75 [0.63]  0.55 [0.43]  0.00 [0.00]  0.00 [0.00]  -                                       -
+kin-spared      0.33 [0.23]  0.00 [0.00]  0.00 [0.00]  0.00 [0.00]  0.00, 0 of 8 (never)                    -
+pack-converge   0.69 [0.57]  0.97 [0.89]  0.00 [0.00]  0.02 [0.01]  1.00, 7 of 8 (gen 8)                    -
+prey-adrift     1.00 [0.94]  0.70 [0.58]  0.00 [0.00]  0.59 [0.52]  -                                       -
+prey-weak       0.80 [0.68]  0.83 [0.72]  0.00 [0.00]  0.00 [0.00]  1.00, 8 of 8 (gen 17)                   -
+prey-mid        0.63 [0.50]  0.80 [0.68]  0.00 [0.00]  0.00 [0.00]  1.00, 7 of 8 (gen 19)                   -
+(64 trials per cell, seed 1; random and instinct = 4 brains pooled each; [x] is the Wilson low bound)

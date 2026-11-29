@@ -2,6 +2,8 @@
 // `--threshold=<fraction>` changes the 10%. `--noise=<k>` widens each metric's limit to `k` times its measured noise
 // (the larger relative standard deviation of the base and head runs) when that is above the threshold, so a noisy
 // shared runner does not fail the nightly (docs/designs/quality-gates-and-test-tiers.md).
+// `--head-config=<file>` runs the head's bench with `--config <file>` (config overrides, for example every effect number at 0);
+// the base runs its own defaults.
 // `--self` benches HEAD against a second checkout of itself, so the change it prints is noise alone (never fails).
 // Exit codes: 0 within the limit, 1 regression or error, 3 skipped (the reason is on stdout as `skipped: ...`).
 import { execFileSync } from 'node:child_process';
@@ -63,12 +65,19 @@ function parseNumber(arg) {
 
 /**
  * @param {string[]} argv command-line arguments after the script name
- * @returns {{base: string | null, sizes: string, skipCheck: boolean, runs: number, threshold: number, noise: number, self: boolean}} parsed
+ * @returns {{base: string | null, sizes: string, skipCheck: boolean, runs: number, threshold: number, noise: number, self: boolean, headConfig: string | null}} parsed
  * options; `base` null means the default
  */
 export function parseArgs(argv) {
-    /** @type {{base: string | null, sizes: string, runs: number, threshold: number, noise: number}} */
-    const values = { base: null, sizes: DEFAULT_SIZES, runs: DEFAULT_RUNS, threshold: TOLERANCE, noise: 0 };
+    /** @type {{base: string | null, sizes: string, runs: number, threshold: number, noise: number, headConfig: string | null}} */
+    const values = {
+        base: null,
+        sizes: DEFAULT_SIZES,
+        runs: DEFAULT_RUNS,
+        threshold: TOLERANCE,
+        noise: 0,
+        headConfig: null,
+    };
     const flags = new Set(['--skip-check', '--self']);
     /** @type {Record<string, (arg: string) => void>} */
     const valued = {
@@ -77,6 +86,7 @@ export function parseArgs(argv) {
         '--runs=': (arg) => (values.runs = parseRuns(arg)),
         '--threshold=': (arg) => (values.threshold = parseNumber(arg)),
         '--noise=': (arg) => (values.noise = parseNumber(arg)),
+        '--head-config=': (arg) => (values.headConfig = arg.slice('--head-config='.length) || null),
     };
     const seen = new Set();
     for (let i = 0; i < argv.length; i++) {
@@ -93,17 +103,17 @@ export function parseArgs(argv) {
             seen.add(arg);
         } else {
             throw new Error(
-                `unknown argument: ${arg} (expected --base <ref>, --sizes=500, --runs=5, --threshold=0.1, --noise=3, --self or --skip-check)`,
+                `unknown argument: ${arg} (expected --base <ref>, --sizes=500, --runs=5, --threshold=0.1, --noise=3, --head-config=<file.json>, --self or --skip-check)`,
             );
         }
     }
     const self = seen.has('--self');
     const skipCheck = seen.has('--skip-check');
-    const { base, sizes, runs, threshold, noise } = values;
+    const { base, sizes, runs, threshold, noise, headConfig } = values;
     if (self && base) {
         throw new Error('--self compares HEAD with itself; it takes no --base');
     }
-    return { base, sizes, skipCheck, runs, threshold, noise, self };
+    return { base, sizes, skipCheck, runs, threshold, noise, self, headConfig };
 }
 
 /**
@@ -244,10 +254,20 @@ function resolveBase(ref, nowSeconds, cwd) {
 /**
  * @param {string} cwd the tree to benchmark
  * @param {string} sizes the --sizes value
+ * @param {string | null} [config] a config-overrides file for `--config`, or null for the defaults
  * @returns {Record<string, number>} one bench run's flat metrics
  */
-function runBench(cwd, sizes) {
-    const out = execFileSync('npm', ['run', '--silent', 'bench', '--', '--json', `--sizes=${sizes}`], {
+function runBench(cwd, sizes, config = null) {
+    const args = [
+        'run',
+        '--silent',
+        'bench',
+        '--',
+        '--json',
+        `--sizes=${sizes}`,
+        ...(config ? ['--config', config] : []),
+    ];
+    const out = execFileSync('npm', args, {
         cwd,
         env: ENV,
         encoding: 'utf8',
@@ -306,7 +326,7 @@ function withWorktree(baseSha, work, cwd) {
  * @returns {number} the process exit code
  */
 export function main(argv, cwd = process.cwd()) {
-    const { base, sizes, skipCheck, runs, threshold, noise, self } = parseArgs(argv);
+    const { base, sizes, skipCheck, runs, threshold, noise, self, headConfig } = parseArgs(argv);
     const baseSha = self ? git(['rev-parse', 'HEAD'], cwd) : resolveBase(base, Math.floor(Date.now() / 1000), cwd);
     if (baseSha === null) {
         console.log('skipped: no base (origin/main is missing or has no commit old enough)');
@@ -332,7 +352,7 @@ export function main(argv, cwd = process.cwd()) {
         (dir) => {
             for (let i = 0; i < runs; i++) {
                 baseRuns.push(runBench(dir, sizes));
-                headRuns.push(runBench(cwd, sizes));
+                headRuns.push(runBench(cwd, sizes, headConfig));
             }
         },
         cwd,

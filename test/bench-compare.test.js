@@ -100,6 +100,7 @@ describe('parseArgs', () => {
             threshold: 0.1,
             noise: 0,
             self: false,
+            headConfig: null,
         });
     });
 
@@ -112,6 +113,7 @@ describe('parseArgs', () => {
             threshold: 0.1,
             noise: 0,
             self: false,
+            headConfig: null,
         });
     });
 
@@ -120,6 +122,12 @@ describe('parseArgs', () => {
         expect(() => parseArgs(['--nope'])).toThrow(/unknown argument/);
         expect(() => parseArgs(['--runs=0'])).toThrow(/--runs/);
         expect(parseArgs(['--runs=2']).runs).toBe(2);
+    });
+
+    it('takes --head-config for the head run only', () => {
+        expect(parseArgs(['--head-config=bench/configs/neutral-effects.json']).headConfig).toBe(
+            'bench/configs/neutral-effects.json',
+        );
     });
 });
 

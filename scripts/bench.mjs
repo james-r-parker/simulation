@@ -2,6 +2,7 @@
 // Two passes over one world, so the phase split cannot distort the step number: the step pass times `step` itself;
 // the phase pass then calls STEP_PHASES[i].run in step's order (clearEvents first, tick incremented last, so the
 // world and the event ring advance exactly as `step` advances them) and times each call.
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createObserver, observerPhases } from '../js/evo/observer.js';
 import { cloneWithNoisePolicy } from '../js/sim/birth-policy.js';
@@ -45,7 +46,7 @@ export const LEAN_VARIANT = Object.freeze({ suffix: 'lean', overrides: Object.fr
 
 const TRACKED_SIZE = 500;
 
-const USAGE = 'usage: bench [--json] [--sizes=100,250,500] [--policy <name>]';
+const USAGE = 'usage: bench [--json] [--sizes=100,250,500] [--policy <name>] [--config <file.json>]';
 
 /**
  * @param {string} arg a `--sizes=...` argument
@@ -81,11 +82,40 @@ function parsePolicy(name) {
 }
 
 /**
+ * @param {string | undefined} path the path given to `--config`
+ * @returns {string} the path
+ * @throws {Error} when it is missing
+ */
+function parseConfigPath(path) {
+    if (path === undefined || path === '') {
+        throw new Error(`--config needs a JSON file of config overrides\n${USAGE}`);
+    }
+    return path;
+}
+
+/**
+ * @param {string | undefined} path a `--config` file, or undefined
+ * @returns {Record<string, any>} its config overrides (empty without a file)
+ * @throws {Error} when the file is not a JSON object
+ */
+export function loadOverrides(path) {
+    if (path === undefined) {
+        return {};
+    }
+    const parsed = JSON.parse(readFileSync(path, 'utf8'));
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error(`--config ${path} must hold a JSON object of config overrides`);
+    }
+    return parsed;
+}
+
+/**
  * @param {string[]} argv command-line arguments after the script name
- * @returns {{sizes: number[], json: boolean, policy?: string}} parsed options; `policy` is set only with `--policy`
+ * @returns {{sizes: number[], json: boolean, policy?: string, config?: string}} parsed options; `policy` is set only with
+ *   `--policy` and `config` (a JSON file of config overrides on today's defaults) only with `--config`
  */
 export function parseArgs(argv) {
-    /** @type {{sizes: number[], json: boolean, policy?: string}} */
+    /** @type {{sizes: number[], json: boolean, policy?: string, config?: string}} */
     const opts = { sizes: DEFAULT_SIZES, json: false };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
@@ -97,8 +127,12 @@ export function parseArgs(argv) {
             opts.policy = parsePolicy(argv[++i]);
         } else if (arg.startsWith('--policy=')) {
             opts.policy = parsePolicy(arg.slice('--policy='.length));
+        } else if (arg === '--config' || arg.startsWith('--config=')) {
+            opts.config = parseConfigPath(arg === '--config' ? argv[++i] : arg.slice('--config='.length));
         } else {
-            throw new Error(`unknown argument: ${arg} (expected --json, --sizes=100,250,500 or --policy <name>)`);
+            throw new Error(
+                `unknown argument: ${arg} (expected --json, --sizes=100,250,500, --policy <name> or --config <file.json>)`,
+            );
         }
     }
     return opts;
@@ -235,10 +269,11 @@ export function benchConfig(size, overrides = {}) {
  * @param {{suffix?: string, overrides?: Record<string, any>, lean?: boolean}} [variant] a tracked variant: the key
  *   suffix, the overrides on today's defaults and whether the observer is lean; the defaults alone when omitted. A
  *   policy run adds `bench.observe_ms@<n>`, the median `feedPolicy` time per tick
+ * @param {Record<string, any>} [overrides] overrides under every row, the variant's on top (`--config`)
  * @returns {Record<string, number>} the metrics for that size
  */
-export function benchSize(size, policyName, variant) {
-    const config = benchConfig(size, variant?.overrides);
+export function benchSize(size, policyName, variant, overrides = {}) {
+    const config = benchConfig(size, { ...overrides, ...variant?.overrides });
     const { brain, advance, observe } = createSubject(config, policyName, variant?.lean === true);
     const world = createWorld(config, brain);
     observe(world);
@@ -284,14 +319,15 @@ export function recordMetrics(metrics, all) {
  * @returns {Promise<void>}
  */
 export async function main(argv, { trackedSize = TRACKED_SIZE } = {}) {
-    const { sizes, json, policy } = parseArgs(argv);
+    const { sizes, json, policy, config } = parseArgs(argv);
+    const overrides = loadOverrides(config);
     /** @type {Record<string, number>} */
     const all = {};
     for (const size of sizes) {
-        Object.assign(all, benchSize(size, policy));
+        Object.assign(all, benchSize(size, policy, undefined, overrides));
         if (size === trackedSize) {
             for (const variant of policy === undefined ? TRACKED_VARIANTS : [...TRACKED_VARIANTS, LEAN_VARIANT]) {
-                Object.assign(all, benchSize(size, policy, variant));
+                Object.assign(all, benchSize(size, policy, variant, overrides));
             }
         }
     }

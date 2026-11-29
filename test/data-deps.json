@@ -42,6 +42,7 @@
         "scripts/bench-check.mjs"
     ],
     "test/bench-compare.test.js": [
+        "bench/configs/neutral-effects.json",
         "package-lock.json",
         "package.json"
     ],
@@ -52,6 +53,9 @@
         "vitest.config.js",
         "wasm",
         "wasm/blob-kernels.wasm"
+    ],
+    "test/bench.test.js": [
+        "bench/configs/neutral-effects.json"
     ],
     "test/build-base.slow.test.js": [
         "index.html"
@@ -181,6 +185,9 @@
     ],
     "test/effect-dispatch.test.js": [
         "js/sim/effect-dispatch.js"
+    ],
+    "test/effect-group-readers.test.js": [
+        "js/sim/effect-group-readers.js"
     ],
     "test/eslint-scope.test.js": [
         "js/sim/step.js"
