@@ -6,7 +6,7 @@
 import { OUTPUT_COUNT, OUTPUT_INDEX } from '../sim/brain-layout.js';
 import { HEARD_STRIDE } from '../sim/agent-arrays.js';
 import { detCos, detSin } from '../sim/det-math.js';
-import { carriedTurn, liveTurn } from './turn-command.js';
+import { carriedTurn } from './turn-command.js';
 
 const PI = Math.PI;
 const TWO_PI = 2 * PI;
@@ -55,11 +55,7 @@ export function steer(world, slot, aim) {
     if (dot < 0) {
         return Math.sign(cross) || 1;
     }
-    if (!world.config.turnInertia) {
-        return Math.max(-1, Math.min(1, cross / rate));
-    }
-    // under turnInertia the output is a share of the live turn rate (the fat factor under the base lane), so the wanted turn is too
-    return carriedTurn(world, slot, cross / liveTurn(world, slot));
+    return Math.max(-1, Math.min(1, carriedTurn(world, slot, cross / rate)));
 }
 
 /**
