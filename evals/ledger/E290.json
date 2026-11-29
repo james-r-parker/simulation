@@ -1,0 +1,21 @@
+{
+  "id": "E290",
+  "plan": "chase-physics.md",
+  "task": "T4a",
+  "date": "2026-11-29",
+  "branch": "eval/chase-physics-p1",
+  "hypothesis": "The staged tools (drill references, reflex gates, the learn probe) were tuned on the snap heading; with turnInertia 0.5 they still read the same and the two learning lessons are still reached.",
+  "prediction": "Written before the learn probe was read: each scripted drill reference within 0.05 of its control, every reflex reference valid, and probe:learn reaches food-ahead and prey-ahead on as many of 8 populations as the control, possibly in more generations.",
+  "targets": [],
+  "before": "evals/decisions/E290-chase-inertia-staged/control.config.json (snap heading)",
+  "after": "evals/decisions/E290-chase-inertia-staged/inertia.config.json (turnInertia 0.5)",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Drill references within 0.03 and reflex gates identical (all valid); probe:learn still running (t4a-learn-control, t4a-learn-inertia).",
+  "stream": "chase-physics",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "no-verdict",
+  "reports": ["evals/decisions/E290-chase-inertia-staged/results.md"]
+}
