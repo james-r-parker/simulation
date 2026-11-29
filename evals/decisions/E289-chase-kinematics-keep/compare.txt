@@ -1,0 +1,494 @@
+
+> blob-evolution-simulation@11.0.0 eval:compare
+> node scripts/eval-compare.mjs /home/j1mb0jay/code/simulation/.claude/worktrees/eval-chase-physics-p1/evals/decisions/E289-chase-kinematics-keep/control.json /home/j1mb0jay/code/simulation/.claude/worktrees/eval-chase-physics-p1/evals/decisions/E289-chase-kinematics-keep/inertia.json --keep-rule --allow-config-diff turnInertia,speedTurnDrag,reverseThrustShare
+
+{"level":"info","event":"CompareUnverified","metric":"eval.alarm_rate","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_families.east","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_families.west","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_family_effective.east","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_lineage_effective.east","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_lineage_effective.west","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_lineages_alive.east","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.basin_lineages_alive.west","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.bite_idle","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.bite_idle_pooled","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.bite_off_kin_view","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.bite_wish_with_kin_in_jaws","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.bite_wish_with_prey_in_jaws","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.boom_bust_count","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.cap_share","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.chase_sprint_lift","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.defender_repel_per_1k","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.deliberate_food_trend","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.density_intake_slope","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.density_starve_slope","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.floor_episodes","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.freeze_survival_gain","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.idle_signals_per_1k","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.kin_nearby_threat_gain","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.lineage_dominance","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.lineage_turnover","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.predator_births","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.predator_presence","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.predators_at_end","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.predators_at_end_terminal_window","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.prey_extinctions","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.prey_summer_min","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.spec_dominance","status":"unverified"}
+{"level":"info","event":"CompareUnverified","metric":"eval.strike_miss_energy_ratio","status":"unverified"}
+Headlines
+metric                              before    after      diff       effect  95% interval            verdict
+eval.births_per_1k                  0.2194    0.2051     -0.01432   -6.5%   [-0.02623, -0.002682]   worse
+eval.carcass_hunter_share_pooled    0.8992    0.8848     -0.01438   -1.6%   [-0.03575, 0.005699]    -
+eval.condition_gait_shift           0.1107    0.09995    -0.0107    -9.7%   [-0.0139, -0.007739]    -
+eval.fed_median_lifespan            3942      4057       115.7      +2.9%   [-54.65, 282.9]         no-difference
+eval.food_energy_per_1k             404.8     389.8      -15.03     -3.7%   [-30.89, 0.2662]        no-difference
+eval.food_energy_per_1k@20k         367.3     365.5      -1.798     -0.5%   [-16.8, 12.91]          no-difference
+eval.herd_animals                   43.25     42.77      -0.4774    -1.1%   [-0.9834, -0.001473]    -
+eval.herd_grazed_share              0.4389    0.4355     -0.003392  -0.8%   [-0.0306, 0.02098]      -
+eval.hunt_abort_rate                0.3999    0.4026     0.002633   +0.7%   [-0.008937, 0.0144]     -
+eval.hunter_catches_per_1k          1.295     1.299      0.00418    +0.3%   [-0.1102, 0.1184]       no-difference
+eval.hunter_catches_per_1k_settled  1.4       1.451      0.05081    +3.6%   [-0.08009, 0.1956]      no-difference
+eval.offspring_per_life             1.46      1.494      0.03415    +2.3%   [0.00605, 0.06191]      -
+eval.pack_kills_per_eaten_death     0.1025    0.09517    -0.007344  -7.2%   [-0.01538, 0.001505]    no-difference
+eval.patch_leave_depleted           0.3975    0.4039     0.006412   +1.6%   [-0.01927, 0.03294]     no-difference
+eval.refuge_prey_use_under_threat   -0.00227  -0.001762  0.0005075  +22.4%  [-0.0003279, 0.001242]  -
+eval.seasonal_diet_shift            0.5208    0.5218     0.0009736  +0.2%   [-0.01384, 0.02167]     -
+eval.spec_effective                 3.343     3.337      -0.006322  -0.2%   [-0.1928, 0.1811]       no-difference
+guard alive: no-harm, 12 seeds harmed vs 12 recovered (exact p 1), smallest loss detected 25 seeds
+guard under80: no-harm, 13 seeds harmed vs 7 recovered (exact p 0.263), smallest loss detected 18 seeds
+guard held: no-harm, 2 seeds harmed vs 5 recovered (exact p 0.453), smallest loss detected 15 seeds
+guard eval.hunter_catches_per_1k_settled: no-harm, diff 0.0508, interval [-0.0801, 0.196], smallest loss detected 0.138
+adoption bar: hunters alive 41/64 [33.2, 47.8] (need 0.75), seeds under 80: 17/64 [11.1, 24.6] vs reference 11/64 [6.32, 18.1], not met
+keep rule: no harm detected at this size
+
+Other metrics
+metric                                               before       after        diff          effect    95% interval                 verdict
+eval.alarm_calls_with_threat_per_1k                  4.412e-7     0            -4.412e-7     -100.0%   [-4.412e-7, 2.369e-7]        -
+eval.alarm_hearers_per_call                          3            8            -             -         -                            -              null in a seed
+eval.alarm_hunter_hearers_per_call                   1            0            -             -         -                            -              null in a seed
+eval.alarm_lift                                      0.1758       0            -             -         -                            -              null in a seed
+eval.alarm_rate                                      9.514e-7     4.45e-7      -5.064e-7     -53.2%    [-0.000002339, 8.03e-7]      unverified
+eval.alarm_response                                  -0.0356      -            -             -         -                            -              null in a seed
+eval.ambush_kill_share                               0.001156     0.0007665    -0.0003893    -33.7%    [-0.001044, 0.0001397]       no-difference
+eval.archive_lineage_share                           0.03656      0.01312      -0.02344      -64.1%    [-0.1319, 0.005777]          -
+eval.basin_cluster_divergence                        0.3722       0.4913       -             -         -                            -              null in a seed
+eval.basin_divergence                                0.4527       0.5353       -             -         -                            -              null in a seed
+eval.basin_families                                  1.366        1.297        -             -         -                            -              null in a seed
+eval.basin_families.east                             1.256        1.174        -0.08241      -6.6%     [-0.3169, 0.1175]            unverified
+eval.basin_families.west                             1.432        1.419        -0.01287      -0.9%     [-0.266, 0.2302]             unverified
+eval.basin_family_effective                          1.119        1.024        -             -         -                            -              null in a seed
+eval.basin_family_effective.east                     1.049        0.9512       -0.09809      -9.3%     [-0.2618, 0.04672]           unverified
+eval.basin_family_effective.west                     1.154        1.097        -0.05718      -5.0%     [-0.2424, 0.1121]            no-difference
+eval.basin_lineage_effective                         1.081        1            -             -         -                            -              null in a seed
+eval.basin_lineage_effective.east                    1.01         0.9321       -0.07803      -7.7%     [-0.2099, 0.06288]           unverified
+eval.basin_lineage_effective.west                    1.119        1.069        -0.04981      -4.5%     [-0.2328, 0.1184]            unverified
+eval.basin_lineages_alive                            1.244        1.17         -             -         -                            -              null in a seed
+eval.basin_lineages_alive.east                       1.149        1.069        -0.08058      -7.0%     [-0.2571, 0.1079]            unverified
+eval.basin_lineages_alive.west                       1.3          1.272        -0.02788      -2.1%     [-0.2603, 0.2046]            unverified
+eval.basin_pop_cv                                    0.7579       0.964        0.2061        +27.2%    [0.03005, 0.5867]            -
+eval.basin_recolonisations                           0.375        0.3281       -0.04688      -12.5%    [-0.3104, 0.2246]            -
+eval.basin_spec_divergence                           0.5332       0.5793       -             -         -                            -              null in a seed
+eval.behaviour_coverage                              0.1694       0.1608       -0.008594     -5.1%     [-0.0174, 0.00001196]        no-difference
+eval.birth_source_share.floor                        0.001049     0.000723     -0.0003263    -31.1%    [-0.002129, 0.000591]        -
+eval.birth_source_share.immigrant                    0            0            0             -         [0, 0]                       -
+eval.birth_source_share.mate                         0.4809       0.5185       0.03764       +7.8%     [0.008254, 0.06744]          -
+eval.birth_source_share.split                        0.5181       0.4808       -0.03731      -7.2%     [-0.06727, -0.00758]         -
+eval.bite_idle                                       0.6292       0.6491       0.01993       +3.2%     [-0.0256, 0.06813]           unverified
+eval.bite_idle_pooled                                0.6204       0.6456       0.02526       +4.1%     [-0.03666, 0.08451]          unverified
+eval.bite_off_kin_view                               0.695        0.7132       0.01825       +2.6%     [-0.02774, 0.06971]          unverified
+eval.bite_off_other_view                             0.7166       0.7156       -             -         -                            -              null in a seed
+eval.bite_on_prey_view                               0.9879       0.9892       0.001254      +0.1%     [-0.002706, 0.004808]        no-difference
+eval.bite_wish_with_kin_in_jaws                      0.6116       0.6492       0.03764       +6.2%     [-0.02461, 0.1026]           unverified
+eval.bite_wish_with_other_in_jaws                    0.7389       0.7518       -             -         -                            -              null in a seed
+eval.bite_wish_with_prey_in_jaws                     0.9963       0.9987       0.002359      +0.2%     [-0.0004993, 0.01969]        unverified
+eval.body_plan_coverage                              0.1862       0.1863       -1.084e-18    -0.0%     [-0.01524, 0.01454]          no-difference
+eval.boom_bust_count                                 2.172        1.656        -0.5156       -23.7%    [-0.9381, -0.1099]           unverified
+eval.born_share                                      0.999        0.9993       0.0003263     +0.0%     [-0.000591, 0.002129]        -
+eval.call_opportunity_kin                            4.48         5.038        0.5578        +12.5%    [-0.2796, 1.421]             -
+eval.call_opportunity_neighbours                     4.876        5.43         0.5546        +11.4%    [-0.2796, 1.434]             -
+eval.cap_share                                       0.07902      0.1143       0.03526       +44.6%    [0.003033, 0.07306]          unverified
+eval.carcass_hunter_share                            0.8395       0.7982       -0.04128      -4.9%     [-0.0929, 0.007309]          -
+eval.carcass_loss_share.eaten                        0.6015       0.5833       -0.01815      -3.0%     [-0.06405, 0.02601]          -
+eval.carcass_loss_share.faded                        0.3346       0.3597       0.02507       +7.5%     [-0.02253, 0.07505]          -
+eval.carcass_loss_share.lost                         0.06363      0.05681      -0.006816     -10.7%    [-0.02933, 0.0072]           -
+eval.carcass_lost_per_1k                             114.4        90.73        -23.66        -20.7%    [-52.43, 3.533]              -
+eval.carcass_meal_share                              0.182        0.1841       0.00216       +1.2%     [-0.02138, 0.02184]          -
+eval.champion_elo                                    -            -            -             -         -                            -              null in a seed
+eval.champion_win_rate                               -            -            -             -         -                            -              null in a seed
+eval.chance_food_energy_per_1k                       258.8        249.1        -9.711        -3.8%     [-22.59, 2.345]              -
+eval.chase_catch_share                               0.2564       0.2451       -0.01131      -4.4%     [-0.02685, 0.002778]         -
+eval.chase_cover_use_share                           0.001927     0.002241     0.0003137     +16.3%    [-0.0004442, 0.001238]       -
+eval.chase_escape_share                              0.3384       0.3476       0.009258      +2.7%     [-0.007841, 0.0287]          -
+eval.chase_failed_energy                             -70.6        -61.28       9.321         +13.2%    [2.667, 15.09]               -
+eval.chase_giveup_share                              0.4052       0.4073       0.002054      +0.5%     [-0.009341, 0.01382]         -
+eval.chase_lost_share                                0.1347       0.1229       -0.01175      -8.7%     [-0.0208, -0.002435]         -
+eval.chase_net_energy                                52.79        50.77        -2.02         -3.8%     [-13.6, 7.491]               -
+eval.chase_outrun_share                              0.1584       0.164        0.00561       +3.5%     [-0.003894, 0.01437]         -
+eval.chase_overshoot_share                           0.29         0.3094       0.01941       +6.7%     [-0.00009021, 0.04163]       -
+eval.chase_quit_share                                0.1121       0.1203       0.008192      +7.3%     [0.001813, 0.01522]          -
+eval.chase_reacquire_share                           0.36         0.3348       -0.02516      -7.0%     [-0.04267, -0.007491]        worse
+eval.chase_shaken_share                              0.6314       0.6345       0.00312       +0.5%     [-0.01199, 0.01807]          -
+eval.chase_sprint_lift                               1.382        1.28         -0.1024       -7.4%     [-0.3236, 0.1314]            unverified
+eval.chase_ticks_p50                                 46.8         47.23        0.4375        +0.9%     [-0.3095, 1.185]             -
+eval.chase_ticks_p90                                 109.2        110.2        1             +0.9%     [-2.761, 4.415]              -
+eval.chase_turn_jitter                               0.2238       0.127        -0.0968       -43.2%    [-0.1057, -0.08918]          better
+eval.child_survival                                  0.9047       0.9143       0.009561      +1.1%     [-0.0004412, 0.02035]        -
+eval.childshare_by_condition                         0.0003357    0.0003407    0.00000498    +1.5%     [-0.0004443, 0.0006534]      -
+eval.circling_share                                  0.01092      0.008518     -0.0024       -22.0%    [-0.004826, -0.000261]       no-difference
+eval.cold_margin_use_under_threat                    -0.01        -0.009605    0.0003967     +4.0%     [-0.02109, 0.02231]          -
+eval.cold_stress_share                               0.01886      0.0193       0.0004313     +2.3%     [-0.002131, 0.002831]        no-difference
+eval.collision_death_share                           0.1985       0.2008       0.002373      +1.2%     [-0.02099, 0.02979]          no-difference
+eval.coverage                                        0.1586       0.1473       -0.01128      -7.1%     [-0.02265, -0.0002317]       no-difference
+eval.defender_bite_break_share                       0.09079      0.1086       0.01781       +19.6%    [-0.008897, 0.04716]         no-difference
+eval.defender_escort_distance                        1057         977.3        -79.5         -7.5%     [-562.7, 299.3]              -
+eval.defender_escort_ratio                           12.05        11.25        -0.8075       -6.7%     [-6.317, 3.59]               -
+eval.defender_repel_per_1k                           0.07452      0.06031      -0.01421      -19.1%    [-0.04529, 0.01057]          unverified
+eval.deliberate_food_energy_per_1k                   146          140.7        -5.315        -3.6%     [-11.67, 2.092]              -
+eval.deliberate_food_share                           0.3607       0.3616       0.0008939     +0.2%     [-0.01354, 0.01501]          no-difference
+eval.deliberate_food_trend                           0.01168      0.03781      0.02613       +223.7%   [0.004322, 0.04578]          unverified
+eval.density_intake_slope                            -0.09838     -0.1453      -0.0469       -47.7%    [-0.1102, 0.02053]           unverified
+eval.density_starve_slope                            -0.2143      -0.2954      -0.08115      -37.9%    [-0.1886, 0.0007436]         unverified
+eval.disease_deaths_share                            0.01927      0.02096      0.001692      +8.8%     [-0.002732, 0.006476]        -
+eval.disease_frequency_slope                         0.03034      0.0323       0.001959      +6.5%     [-0.005331, 0.009043]        -
+eval.diversity                                       0.07293      0.06969      -0.003241     -4.4%     [-0.008559, 0.002279]        no-difference
+eval.dung_food_share                                 0.2305       0.225        -0.005496     -2.4%     [-0.02249, 0.01203]          -
+eval.edge_birth_death_ratio                          1.137        1.233        -             -         -                            -              null in a seed
+eval.edge_deaths_per_prey                            0.2157       0.2036       -             -         -                            -              null in a seed
+eval.edge_eaten_per_prey                             0.03239      0.02581      -             -         -                            -              null in a seed
+eval.edge_hunters_per_prey                           0.05405      0.0527       -             -         -                            -              null in a seed
+eval.edge_intake_ratio                               1.11         1.102        -             -         -                            -              null in a seed
+eval.edge_mate_births_per_prey                       0.09899      0.1081       -             -         -                            -              null in a seed
+eval.edge_ref_eaten_per_prey                         0.0501       0.04231      -             -         -                            -              null in a seed
+eval.edge_ref_mate_births_per_prey                   0.1119       0.1135       -             -         -                            -              null in a seed
+eval.edge_ref_split_births_per_prey                  0.1097       0.1046       -             -         -                            -              null in a seed
+eval.edge_ref_starve_per_prey                        0.1082       0.1122       -             -         -                            -              null in a seed
+eval.edge_split_births_per_prey                      0.1459       0.131        -             -         -                            -              null in a seed
+eval.edge_split_blocked_share.energy                 0.3152       0.3014       -             -         -                            -              null in a seed
+eval.edge_split_blocked_share.merit                  0.06635      0.06504      -             -         -                            -              null in a seed
+eval.edge_split_blocked_share.other                  0.0003778    0.0004813    -             -         -                            -              null in a seed
+eval.edge_split_blocked_share.proof                  0.01314      0.01314      -             -         -                            -              null in a seed
+eval.edge_split_blocked_share.seen                   0.6048       0.6198       -             -         -                            -              null in a seed
+eval.edge_starve_per_prey                            0.1244       0.1213       -             -         -                            -              null in a seed
+eval.effect_share.alert                              3.566e-8     0            -3.566e-8     -100.0%   [-3.566e-8, 1.915e-8]        -
+eval.effect_share.answered                           0            0            0             -         [0, 0]                       -
+eval.effect_share.chilled                            0.08863      0.08888      0.0002563     +0.3%     [-0.008307, 0.007988]        -
+eval.effect_share.hoarse                             3.38e-8      2.659e-8     -7.205e-9     -21.3%    [-9.037e-8, 6.366e-8]        -
+eval.effect_share.huddled                            0            0            0             -         [0, 0]                       -
+eval.effect_share.panicked                           0            0            0             -         [0, 0]                       -
+eval.effect_share.rallied                            0            0            0             -         [0, 0]                       -
+eval.effect_share.shaken                             0            0            0             -         [0, 0]                       -
+eval.effect_share.staggered                          0.0004364    0.0004105    -0.00002586   -5.9%     [-0.0001864, 0.0001631]      -
+eval.effect_share.wounded                            0            0            0             -         [0, 0]                       -
+eval.energy_over_split                               1.161        1.154        -0.00624      -0.5%     [-0.06119, 0.04779]          -
+eval.escape_share                                    0.3264       0.3698       0.0434        +13.3%    [0.01093, 0.07881]           -
+eval.established_share                               0.2893       0.2916       0.002266      +0.8%     [-0.005597, 0.01091]         -
+eval.evasion_response_share                          0.09172      0.09878      0.007055      +7.7%     [-0.006994, 0.01986]         -
+eval.evasion_trend                                   -0.0235      -0.03598     -             -         -                            -              null in a seed
+eval.fat_speed_ratio                                 0.989        0.9858       -0.003271     -0.3%     [-0.02607, 0.02595]          -
+eval.fitness_lrs_corr                                0.8371       0.8358       -0.001231     -0.1%     [-0.005754, 0.003227]        -
+eval.flee_sprint_lift                                1.073        1.127        -             -         -                            -              null in a seed
+eval.floor_episodes                                  0.1563       0.07813      -0.07813      -50.0%    [-0.3594, 0.03942]           unverified
+eval.flora_hue_spread                                0.00901      0.009629     0.0006194     +6.9%     [-0.0014, 0.002633]          -
+eval.flora_patch_death_rate                          0            0            0             -         [0, 0]                       -
+eval.flora_patch_pool_full_share                     0.4271       0.5159       0.08882       +20.8%    [-0.03238, 0.2067]           -
+eval.flora_seed_bank_occupancy_share                 0            0            0             -         [0, 0]                       -
+eval.food_contact_bite_share                         0.09751      0.08035      -0.01717      -17.6%    [-0.04446, 0.004565]         -
+eval.food_contact_bite_share_pooled                  0.04551      0.04737      0.001856      +4.1%     [-0.01059, 0.01329]          -
+eval.food_species_share.berry                        0.05761      0.0653       0.007695      +13.4%    [-0.006018, 0.03766]         -
+eval.food_species_share.flower                       0.1361       0.1409       0.00488       +3.6%     [-0.02035, 0.02972]          -
+eval.food_species_share.fungus                       0.2495       0.2442       -0.005232     -2.1%     [-0.02309, 0.01333]          -
+eval.food_species_share.grass                        0.5392       0.534        -0.005214     -1.0%     [-0.0324, 0.01597]           -
+eval.food_species_share.nut                          0.01749      0.01538      -0.002109     -12.1%    [-0.004351, 0.00008933]      -
+eval.food_species_share.toxiccap                     0.0001444    0.0001242    -0.00002021   -14.0%    [-0.00004464, 0.000002015]   -
+eval.food_standing_share                             0.9719       0.9695       -0.002462     -0.3%     [-0.009863, 0.004921]        -
+eval.forager_range_per_1k                            441.4        444.5        3.125         +0.7%     [-14.46, 22.21]              -
+eval.forager_travel_per_1k                           1745         1702         -42.97        -2.5%     [-145.5, 37.7]               -
+eval.freeze_survival_gain                            0.0002345    0.0003438    0.0001093     +46.6%    [-0.001119, 0.00153]         unverified
+eval.freeze_under_threat                             -0.1146      -0.1142      0.0004101     +0.4%     [-0.00816, 0.009623]         -
+eval.full_contact_bite_share                         0.07057      0.05795      -0.01261      -17.9%    [-0.03583, 0.006688]         no-difference
+eval.gap_crossers                                    50.24        53.05        2.818         +5.6%     [-11.92, 18.43]              -
+eval.gap_never_share                                 0.6281       0.6081       -0.02002      -3.2%     [-0.08662, 0.04757]          -
+eval.gap_never_share_pooled                          0.7781       0.7266       -0.05145      -6.6%     [-0.2055, 0.06444]           -
+eval.gene_edge_share                                 0            0            0             -         [0, 0]                       -
+eval.gene_sd.agileOrFast                             -            -            -             -         -                            -              null in a seed
+eval.gene_sd.burn                                    -            -            -             -         -                            -              null in a seed
+eval.gene_sd.childShare                              0.01926      0.02042      0.001158      +6.0%     [-0.002716, 0.004569]        -
+eval.gene_sd.clearOrSmoke                            -            -            -             -         -                            -              null in a seed
+eval.gene_sd.eyesOrEars                              -            -            -             -         -                            -              null in a seed
+eval.gene_sd.fat                                     -            -            -             -         -                            -              null in a seed
+eval.gene_sd.gut                                     -            -            -             -         -                            -              null in a seed
+eval.gene_sd.hearing                                 -            -            -             -         -                            -              null in a seed
+eval.gene_sd.heatBand                                -            -            -             -         -                            -              null in a seed
+eval.gene_sd.nerve                                   -            -            -             -         -                            -              null in a seed
+eval.gene_sd.nose                                    -            -            -             -         -                            -              null in a seed
+eval.gene_sd.size                                    0.02188      0.01923      -0.002649     -12.1%    [-0.006065, 0.0006139]       -
+eval.gene_sd.smokeSight                              -            -            -             -         -                            -              null in a seed
+eval.gene_sd.speed                                   -            -            -             -         -                            -              null in a seed
+eval.gene_sd.sprintStore                             -            -            -             -         -                            -              null in a seed
+eval.gene_sd.vision                                  0.01936      0.01963      0.0002712     +1.4%     [-0.003435, 0.004237]        -
+eval.gene_sd.wideOrFar                               -            -            -             -         -                            -              null in a seed
+eval.gene_spread.agileOrFast                         -            -            -             -         -                            -              null in a seed
+eval.gene_spread.burn                                -            -            -             -         -                            -              null in a seed
+eval.gene_spread.childShare                          0.005723     0.006072     0.0003492     +6.1%     [-0.0007924, 0.001356]       -
+eval.gene_spread.clearOrSmoke                        -            -            -             -         -                            -              null in a seed
+eval.gene_spread.eyesOrEars                          -            -            -             -         -                            -              null in a seed
+eval.gene_spread.fat                                 -            -            -             -         -                            -              null in a seed
+eval.gene_spread.gut                                 -            -            -             -         -                            -              null in a seed
+eval.gene_spread.hearing                             -            -            -             -         -                            -              null in a seed
+eval.gene_spread.heatBand                            -            -            -             -         -                            -              null in a seed
+eval.gene_spread.learn                               0.01947      0.02181      0.00234       +12.0%    [-0.0006414, 0.005389]       -
+eval.gene_spread.nerve                               -            -            -             -         -                            -              null in a seed
+eval.gene_spread.nose                                -            -            -             -         -                            -              null in a seed
+eval.gene_spread.size                                0.006487     0.005716     -0.0007712    -11.9%    [-0.001765, 0.0001876]       -
+eval.gene_spread.smokeSight                          -            -            -             -         -                            -              null in a seed
+eval.gene_spread.speed                               -            -            -             -         -                            -              null in a seed
+eval.gene_spread.sprintStore                         -            -            -             -         -                            -              null in a seed
+eval.gene_spread.vision                              0.005757     0.005824     0.00006663    +1.2%     [-0.001025, 0.001211]        -
+eval.gene_spread.wideOrFar                           -            -            -             -         -                            -              null in a seed
+eval.generation_depth_p90                            63.73        63.31        -0.4203       -0.7%     [-4.244, 3.79]               -
+eval.graze_speed_ratio                               0.818        0.8112       -0.006809     -0.8%     [-0.03812, 0.02175]          -
+eval.graze_time_share                                0.6441       0.6507       0.006589      +1.0%     [-0.02242, 0.04152]          -
+eval.guild_share.defender                            0.3285       0.3066       -0.02185      -6.7%     [-0.07733, 0.03512]          -
+eval.guild_share.forager                             0.2084       0.2237       0.01527       +7.3%     [-0.04163, 0.06972]          -
+eval.guild_share.reproducer                          0.1539       0.1554       0.001483      +1.0%     [-0.04497, 0.04324]          -
+eval.guild_share.scout                               0.2725       0.286        0.0135        +5.0%     [-0.04524, 0.07235]          -
+eval.guild_survival.defender                         0.06378      0.06902      0.005235      +8.2%     [0.0004002, 0.009891]        -
+eval.guild_survival.forager                          0.06542      0.06632      0.0008972     +1.4%     [-0.003678, 0.004951]        -
+eval.guild_survival.reproducer                       0.06605      0.06593      -0.00012      -0.2%     [-0.01507, 0.006661]         -
+eval.guild_survival.scout                            0.06369      0.0693       0.005612      +8.8%     [0.00142, 0.009752]          -
+eval.heat_stress_share                               0.1728       0.1796       0.006764      +3.9%     [-0.009148, 0.02295]         -
+eval.hebb_drift                                      0.05825      0.06175      0.003496      +6.0%     [-0.002514, 0.007706]        -
+eval.hebb_drift_clamped_share                        0            0            0             -         [0, 0]                       -
+eval.herd_carcass_meal_share                         0.02223      0.03244      0.01021       +45.9%    [-0.002989, 0.0334]          -
+eval.herd_carcass_share.defender                     0.001107     0.001085     -0.0000223    -2.0%     [-0.0002444, 0.000219]       -
+eval.herd_carcass_share.forager                      0.001129     0.001127     -0.000002117  -0.2%     [-0.0003445, 0.0003103]      -
+eval.herd_carcass_share.predator                     0.02201      0.0213       -0.000708     -3.2%     [-0.009016, 0.009689]        -
+eval.herd_carcass_share.reproducer                   0.0008251    0.0009994    0.0001743     +21.1%    [-0.0001016, 0.0004535]      -
+eval.herd_carcass_share.scout                        0.0009353    0.0009803    0.00004501    +4.8%     [-0.0001425, 0.0002561]      -
+eval.herd_dodge_share                                0.898        0.9049       0.006884      +0.8%     [-0.01422, 0.03039]          -
+eval.herd_follow_share                               4.416        3.196        -             -         -                            -              null in a seed
+eval.herd_gap_crossings                              10.39        6.168        -4.219        -40.6%    [-18.77, 1.18]               -
+eval.herd_recolonisations                            0            0            0             -         [0, 0]                       -
+eval.herd_season_shift                               0.4712       0.4413       -0.02995      -6.4%     [-0.08297, 0.02142]          -
+eval.herd_seeded_patches                             0.008553     0.00625      -0.002303     -26.9%    [-0.005783, 0.0004452]       -
+eval.herd_stampede_rate                              29.3         26.35        -2.959        -10.1%    [-11.29, 5.34]               -
+eval.hidden_persistence                              0.874        0.8714       -0.002644     -0.3%     [-0.006734, 0.00196]         -
+eval.hoarse_call_share                               0            0            -             -         -                            -              null in a seed
+eval.huddle_cold_gain                                -            -            -             -         -                            -              null in a seed
+eval.hunt_call_answer                                -            -            -             -         -                            -              null in a seed
+eval.hunt_call_lift                                  -            -            -             -         -                            -              null in a seed
+eval.hunter_birth_source_share.floor                 0.004801     0.004496     -0.0003055    -6.4%     [-0.006917, 0.00476]         -
+eval.hunter_birth_source_share.initial               0.06104      0.08061      0.01957       +32.1%    [-0.009598, 0.04505]         -
+eval.hunter_birth_source_share.mate-hunter-parent    0.004826     0.004882     0.0000559     +1.2%     [-0.001746, 0.002262]        -
+eval.hunter_birth_source_share.spec-flip             0.07427      0.09682      0.02255       +30.4%    [0.0009092, 0.05126]         -
+eval.hunter_birth_source_share.split-hunter-parent   0.8551       0.8132       -0.04187      -4.9%     [-0.08477, 0.003364]         -
+eval.hunter_blind_long_share                         0.4926       0.4433       -0.04934      -10.0%    [-0.1044, -0.002193]         -
+eval.hunter_blind_stretch_p50                        964.7        808.6        -156.1        -16.2%    [-437.3, 51.78]              -
+eval.hunter_blind_stretch_p90                        4132         4075         -56.47        -1.4%     [-1100, 756.1]               -
+eval.hunter_carrion_idle_share                       0.008447     0.0105       0.002056      +24.3%    [0.000536, 0.004682]         no-difference
+eval.hunter_chases_by_age.1k-2k                      1142         1037         -105.3        -9.2%     [-395.4, 224.4]              -
+eval.hunter_chases_by_age.over2k                     1322         1462         -             -         -                            -              null in a seed
+eval.hunter_chases_by_age.under1k                    2952         2649         -303.5        -10.3%    [-944.6, 418]                -
+eval.hunter_conversion_by_dose                       -0.002083    -0.002139    -             -         -                            -              null in a seed
+eval.hunter_conversion_gain                          -0.02287     -0.0308      -             -         -                            -              null in a seed
+eval.hunter_conversion_gain_hunters                  40.65        38.77        -             -         -                            -              null in a seed
+eval.hunter_conversion_matched.1k-2k                 0.2617       0.2471       -             -         -                            -              null in a seed
+eval.hunter_conversion_matched.over2k                0.239        0.221        -             -         -                            -              null in a seed
+eval.hunter_conversion_matched.under1k               0.2853       0.275        -             -         -                            -              null in a seed
+eval.hunter_death_share.collision                    0.1133       0.1053       -0.008032     -7.1%     [-0.02745, 0.007845]         -
+eval.hunter_death_share.disease                      0.008054     0.0074       -0.0006542    -8.1%     [-0.00294, 0.002433]         -
+eval.hunter_death_share.eaten                        0.1249       0.1172       -0.007686     -6.2%     [-0.02564, 0.009301]         -
+eval.hunter_death_share.other                        0            0            0             -         [0, 0]                       -
+eval.hunter_death_share.starved                      0.7491       0.7651       0.01597       +2.1%     [-0.005835, 0.03811]         -
+eval.hunter_death_share.trampled                     0.004649     0.005049     0.0004        +8.6%     [-0.000998, 0.001694]        -
+eval.hunter_defender_bite_ratio                      1.505        1.468        -0.03681      -2.4%     [-0.2335, 0.1517]            -
+eval.hunter_first_kill_age                           227.4        230          2.672         +1.2%     [-13.92, 19.66]              -
+eval.hunter_first_kill_km_median                     623.1        611          -             -         -                            -              null in a seed
+eval.hunter_first_kill_rmst                          1858         1825         -33.31        -1.8%     [-222.5, 148.4]              no-difference
+eval.hunter_global_extinctions                       13.05        12.25        -0.7969       -6.1%     [-2.674, 1.492]              -
+eval.hunter_income_share.bite                        0.6855       0.7052       0.01968       +2.9%     [0.005445, 0.03598]          -
+eval.hunter_income_share.carcass                     0.1548       0.1496       -0.005137     -3.3%     [-0.01184, 0.001075]         -
+eval.hunter_income_share.herd                        0.005172     0.005831     0.0006587     +12.7%    [-0.001192, 0.004178]        -
+eval.hunter_income_share.kill                        0.1545       0.1393       -0.0152       -9.8%     [-0.0257, -0.006597]         -
+eval.hunter_independent_kill_share                   0.9218       0.9195       -0.002332     -0.3%     [-0.01021, 0.004876]         no-difference
+eval.hunter_juvenile_death_share                     0.8479       0.8477       -0.0001802    -0.0%     [-0.0188, 0.02053]           no-difference
+eval.hunter_juvenile_death_share_settled             0.8481       0.8512       0.003074      +0.4%     [-0.01856, 0.02775]          no-difference
+eval.hunter_kill_conversion_by_age.1k-2k             0.2314       0.2462       0.01478       +6.4%     [-0.006722, 0.06056]         no-difference
+eval.hunter_kill_conversion_by_age.over2k            0.2019       0.1856       -             -         -                            -              null in a seed
+eval.hunter_kill_conversion_by_age.under1k           0.2819       0.2768       -0.005092     -1.8%     [-0.01894, 0.00758]          -
+eval.hunter_kill_conversion_hungry.1k-2k             0.2642       0.2772       0.01299       +4.9%     [-0.01117, 0.05575]          -
+eval.hunter_kill_rate_by_age.adult                   0.2757       0.3647       -             -         -                            -              null in a seed
+eval.hunter_kill_rate_by_age.juvenile                0.9519       0.9021       -0.0498       -5.2%     [-0.1204, 0.02373]           -
+eval.hunter_kill_rate_by_age.young                   0.3886       0.3512       -0.0374       -9.6%     [-0.1032, 0.03724]           -
+eval.hunter_kill_rate_by_source.floor                0.1166       0.07375      -             -         -                            -              null in a seed
+eval.hunter_kill_rate_by_source.initial              0.1432       0.1314       -0.01177      -8.2%     [-0.02831, 0.008512]         -
+eval.hunter_kill_rate_by_source.mate-hunter-parent   0.4003       0.3338       -             -         -                            -              null in a seed
+eval.hunter_kill_rate_by_source.spec-flip            1.383        1.203        -0.1806       -13.1%    [-0.286, -0.07204]           -
+eval.hunter_kill_rate_by_source.split-hunter-parent  0.8824       0.8411       -0.04124      -4.7%     [-0.1285, 0.05487]           -
+eval.hunter_kills_per_life_mean                      1.348        1.271        -0.07721      -5.7%     [-0.1581, 0.01054]           -
+eval.hunter_kills_per_life_mean_settled              1.437        1.388        -0.04918      -3.4%     [-0.129, 0.03242]            -
+eval.hunter_kills_per_life_p50                       0.5234       0.4141       -0.1094       -20.9%    [-0.2638, 0.05247]           -
+eval.hunter_lineage_extinctions                      9.781        7.703        -2.078        -21.2%    [-5.239, 0.6337]             -
+eval.hunter_median_lifespan                          1147         1115         -32.64        -2.8%     [-117.9, 42.47]              -
+eval.hunter_plant_linger_share                       0.07757      0.08103      0.003456      +4.5%     [-0.004877, 0.01175]         -
+eval.hunter_prey_view_share                          0.3973       0.4451       0.04778       +12.0%    [0.004193, 0.09675]          -
+eval.hunter_range_per_1k                             758.6        752.3        -6.25         -0.8%     [-55.84, 42.04]              -
+eval.hunter_recoil_per_life                          303.9        317.3        13.41         +4.4%     [-23.39, 53.74]              -
+eval.hunter_reflex_column_same_kill_rate             1.432        1.065        -             -         -                            -              null in a seed
+eval.hunter_reflex_column_split_kill_rate            1.36         1.288        -0.07192      -5.3%     [-0.2748, 0.1511]            -
+eval.hunter_reflex_column_split_share                0.5257       0.5173       -0.008428     -1.6%     [-0.0507, 0.03384]           -
+eval.hunter_size_choice                              0.1332       0.1879       -             -         -                            -              null in a seed
+eval.hunter_slow_choice                              0.2383       0.2394       -             -         -                            -              null in a seed
+eval.hunter_starve_age_median                        1222         1131         -91.04        -7.4%     [-226, 21.13]                -
+eval.hunter_territory_blocked_share                  0.3352       0.2791       -             -         -                            -              null in a seed
+eval.hunter_ticks_last_quarter                       334200       282700       -51540        -15.4%    [-181300, 72320]             -
+eval.hunter_travel_per_1k                            2723         2661         -62.03        -2.3%     [-265.8, 130]                -
+eval.hunter_zero_kill_carcass_share                  0.05268      0.06675      0.01407       +26.7%    [0.005341, 0.02744]          -
+eval.hunter_zero_kill_share                          0.4825       0.4875       0.005054      +1.0%     [-0.01, 0.02228]             -
+eval.idle_signals_per_1k                             5.608e-7     4.45e-7      -1.158e-7     -20.6%    [-0.000001496, 0.000001067]  unverified
+eval.input_active_share                              0.3015       0.3015       0.00003252    +0.0%     [-0.002436, 0.002404]        -
+eval.input_active_share.prey                         0.009859     0.008389     -0.00147      -14.9%    [-0.004026, 0.0006944]       -
+eval.input_active_share.threat                       0.0156       0.01396      -0.001633     -10.5%    [-0.005734, 0.00191]         -
+eval.instinct_drift                                  1.169        1.159        -0.01045      -0.9%     [-0.05863, 0.04317]          -
+eval.juvenile_parent_distance                        809.4        783.4        -             -         -                            -              null in a seed
+eval.juvenile_parent_pull                            1.24         1.24         -             -         -                            -              null in a seed
+eval.juvenile_sibling_distance                       999          967.6        -             -         -                            -              null in a seed
+eval.kin_nearby_threat_gain                          0.04036      0.254        0.2136        +529.3%   [-0.4562, 0.9101]            unverified
+eval.kin_within_call_radius                          4.5          8            -             -         -                            -              null in a seed
+eval.knockout_unit_share                             0            0            0             -         [0, 0]                       -
+eval.knockout_unit_share.hunter                      0            0            0             -         [0, 0]                       -
+eval.leak_at_floor_share                             0            0            0             -         [0, 0]                       -
+eval.leak_flee_corr                                  -0.008479    0.001882     -             -         -                            -              null in a seed
+eval.leak_forage_corr                                0.003832     -0.01475     -0.01858      -484.9%   [-0.04736, 0.009582]         -
+eval.leak_hunt_corr                                  0.002527     0.007941     -             -         -                            -              null in a seed
+eval.leak_lineage_spread                             0.0007739    0.0008646    -             -         -                            -              null in a seed
+eval.leak_rate_mean                                  0.51         0.5098       -0.0002475    -0.0%     [-0.0006825, 0.0001593]      -
+eval.leak_slow_share                                 0            0            0             -         [0, 0]                       -
+eval.lineage_dominance                               0.6409       0.6865       0.04555       +7.1%     [-0.01188, 0.1022]           unverified
+eval.lineage_effective                               2.522        2.339        -0.183        -7.3%     [-0.5697, 0.09897]           -
+eval.lineage_lifespan_p50                            1925         2418         -             -         -                            -              null in a seed
+eval.lineage_persistence                             0.7371       0.7991       0.06198       +8.4%     [-0.001405, 0.1263]          -
+eval.lineage_turnover                                2.262        2.048        -0.2138       -9.5%     [-0.726, 0.2976]             unverified
+eval.lineages_alive                                  2.645        2.559        -0.08581      -3.2%     [-0.3462, 0.1667]            no-difference
+eval.mate_hunter_lean                                -0.006819    -0.006224    0.0005941     +8.7%     [-0.001606, 0.0028]          -
+eval.mate_parent_delib_share                         0.3704       0.3738       0.003389      +0.9%     [-0.01116, 0.01784]          -
+eval.mate_rank_gap                                   0.02846      0.03009      0.001631      +5.7%     [-0.002616, 0.005303]        -
+eval.mating_share                                    0.4826       0.5196       0.03702       +7.7%     [0.007842, 0.06641]          -
+eval.mating_share_pooled                             0.4839       0.5221       0.03818       +7.9%     [0.007214, 0.06772]          -
+eval.mean_energy_share                               0.4728       0.4776       0.004784      +1.0%     [-0.01494, 0.02441]          -
+eval.mean_fitness.defender                           1457         1471         14.18         +1.0%     [-47.49, 79.35]              no-difference
+eval.mean_fitness.forager                            1471         1550         79.68         +5.4%     [-2.591, 180]                no-difference
+eval.mean_fitness.predator                           2038         1946         -91.35        -4.5%     [-243.3, 66.9]               no-difference
+eval.mean_fitness.reproducer                         1482         1461         -21.91        -1.5%     [-108.3, 71.71]              no-difference
+eval.mean_fitness.scout                              1500         1606         106.6         +7.1%     [18.58, 197.5]               better
+eval.median_lifespan                                 3287         3385         98.59         +3.0%     [-12.24, 209.1]              no-difference
+eval.memory_out_flat_share                           0.00007573   0.00005056   -0.00002517   -33.2%    [-0.0001003, 0.0000585]      -
+eval.memory_out_noisy_share                          0.000006166  0            -0.000006166  -100.0%   [-0.00001593, -7.314e-7]     -
+eval.memory_out_signal_share                         0.9999       0.9999       0.00003133    +0.0%     [-0.00005277, 0.000107]      -
+eval.merit_fitness_corr                              0.9476       0.9446       -0.003003     -0.3%     [-0.006416, 0.0005738]       no-difference
+eval.merit_mate_gain                                 0.3352       0.3242       -0.01097      -3.3%     [-0.03057, 0.00979]          no-difference
+eval.merit_mean                                      1456         1507         51.39         +3.5%     [12.26, 91.43]               -
+eval.merit_p90                                       3402         3549         146.8         +4.3%     [63.11, 229.8]               -
+eval.migration_index                                 0.05402      0.05616      0.002141      +4.0%     [-0.004609, 0.009269]        no-difference
+eval.mother_wait_by_condition                        391.5        458.2        66.62         +17.0%    [-20.37, 202.4]              -
+eval.motion_coverage                                 0.225        0.2039       -0.02109      -9.4%     [-0.03153, -0.01149]         -
+eval.niche_replacement                               0.9314       0.9281       -0.003234     -0.3%     [-0.02, 0.01457]             -
+eval.opportunity_for_selection                       2.199        2.195        -0.004115     -0.2%     [-0.05917, 0.05146]          -
+eval.output_saturation                               0.2103       0.2153       0.00497       +2.4%     [0.001155, 0.009634]         no-difference
+eval.p90_fitness.defender                            3951         3970         19.63         +0.5%     [-135.9, 182.9]              no-difference
+eval.p90_fitness.forager                             4029         4217         188.1         +4.7%     [3.139, 410.2]               no-difference
+eval.p90_fitness.predator                            5927         5544         -383.8        -6.5%     [-802.3, 51.92]              no-difference
+eval.p90_fitness.reproducer                          4138         4173         34.92         +0.8%     [-184.8, 264.6]              no-difference
+eval.p90_fitness.scout                               4013         4321         308.7         +7.7%     [89.51, 528.3]               better
+eval.pack_convergence                                0.3677       0.3224       -             -         -                            -              null in a seed
+eval.pack_lift                                       1.63         1.544        -             -         -                            -              null in a seed
+eval.pack_prey_size_ratio                            1            1.001        -             -         -                            -              null in a seed
+eval.patch_stay_depleted                             0.6025       0.5961       -0.006412     -1.1%     [-0.03301, 0.01923]          no-difference
+eval.pollination_rate                                0.05822      0.05814      -0.00008224   -0.1%     [-0.009601, 0.009562]        -
+eval.population_mean                                 188.5        202.2        13.71         +7.3%     [-9.307, 38.69]              -
+eval.pred_prey_lag_corr                              0.004129     -0.003802    -             -         -                            -              null in a seed
+eval.predation_per_1k                                0.04345      0.03473      -0.008719     -20.1%    [-0.0184, -0.0004355]        -
+eval.predator_births                                 701.5        597.1        -104.5        -14.9%    [-254.9, 50.05]              unverified
+eval.predator_end_local_share                        1            0.9756       -             -         -                            -              null in a seed
+eval.predator_presence                               0.5361       0.5141       -0.02201      -4.1%     [-0.09413, 0.04377]          unverified
+eval.predator_share_cv                               1.825        2.02         0.1954        +10.7%    [-0.06776, 0.4603]           -
+eval.predators_at_end                                9.297        8.141        -1.156        -12.4%    [-5.9, 3.415]                unverified
+eval.predators_at_end_terminal_window                4.188        4.132        -0.05642      -1.3%     [-1.795, 1.833]              unverified
+eval.prey_cover_distance                             1959         2007         48.05         +2.5%     [-78.35, 154]                -
+eval.prey_extinctions                                10.19        9.594        -0.5938       -5.8%     [-2.224, 1.334]              unverified
+eval.prey_in_patch_share                             0.3936       0.3987       0.005183      +1.3%     [-0.0139, 0.02375]           -
+eval.prey_selectivity.defender                       0.9995       1.008        0.008265      +0.8%     [-0.2701, 0.2344]            -
+eval.prey_selectivity.forager                        1.304        1.594        0.2902        +22.3%    [-0.1538, 0.9463]            -
+eval.prey_selectivity.reproducer                     1.579        1.708        0.1292        +8.2%     [-0.2974, 0.7684]            -
+eval.prey_selectivity.scout                          1.584        1.176        -0.4078       -25.7%    [-1.352, 0.09099]            -
+eval.prey_summer_min                                 79.34        95.14        15.8          +19.9%    [-5.996, 40.23]              unverified
+eval.prey_types_at_end                               3.641        3.422        -0.2188       -6.0%     [-0.4745, 0.04254]           no-difference
+eval.prey_within_dash_share                          0.1237       0.1113       -0.01239      -10.0%    [-0.02694, 0.003985]         -
+eval.proven_share                                    0.5361       0.5352       -0.000846     -0.2%     [-0.01216, 0.01109]          -
+eval.pursuit_bite_share                              0.6046       0.5457       -0.05896      -9.8%     [-0.07948, -0.03926]         -
+eval.pursuit_kill_share                              0.6536       0.6018       -0.0518       -7.9%     [-0.06937, -0.03413]         worse
+eval.pursuit_kill_share_settled                      0.6544       0.6007       -0.05368      -8.2%     [-0.07157, -0.03589]         worse
+eval.pursuit_trend                                   -0.03128     -0.01503     -             -         -                            -              null in a seed
+eval.qd_score                                        629.8        547.1        -82.63        -13.1%    [-134.9, -33.92]             worse
+eval.rally_bite_share                                -            -            -             -         -                            -              null in a seed
+eval.rare_input_saturation_jump                      0.000004428  0.000009551  0.000005123   +115.7%   [-0.000001315, 0.00001306]   -
+eval.recruit_censored_share                          0.005224     0.004163     -0.00106      -20.3%    [-0.005069, 0.003014]        -
+eval.recruit_cohort                                  703.8        598          -105.8        -15.0%    [-256.1, 48.15]              -
+eval.recruit_first_kill_share                        0.709        0.7176       0.008621      +1.2%     [-0.02237, 0.03826]          -
+eval.recruit_lineage_share                           0.331        0.3339       0.002968      +0.9%     [-0.02184, 0.02598]          -
+eval.recruit_matured_hunters                         487.7        412.1        -75.56        -15.5%    [-184.8, 38.51]              -
+eval.recruit_matured_share                           0.6826       0.6655       -0.01711      -2.5%     [-0.04021, 0.006238]         -
+eval.recruit_replaced_share.floor                    0.07792      0.03399      -             -         -                            -              null in a seed
+eval.recruit_replaced_share.mate-hunter-parent       0.2587       0.238        -             -         -                            -              null in a seed
+eval.recruit_replaced_share.spec-flip                0.7428       0.6899       -0.05285      -7.1%     [-0.0967, -0.01014]          -
+eval.recruit_replaced_share.split-hunter-parent      0.5975       0.607        0.009491      +1.6%     [-0.02816, 0.04098]          -
+eval.refuge_bite_deficit                             0.05099      0.05475      -             -         -                            -              null in a seed
+eval.refuge_crowding                                 1.529        1.478        -             -         -                            -              null in a seed
+eval.refuge_dwell_ticks                              85.48        89.15        -             -         -                            -              null in a seed
+eval.refuge_eligible_share                           0.6607       0.6547       -0.006067     -0.9%     [-0.03346, 0.02144]          -
+eval.refuge_episode_entry                            -0.0009985   -0.001034    -0.00003551   -3.6%     [-0.0004571, 0.0003542]      -
+eval.refuge_exit_fed                                 0.5075       0.524        -             -         -                            -              null in a seed
+eval.refuge_use_under_threat                         -0.001892    -0.001625    0.0002676     +14.1%    [-0.001206, 0.00113]         -
+eval.reproducer_recovery_rate                        0.1299       0.1436       -             -         -                            -              null in a seed
+eval.reward_events_per_1k.bite                       10.56        10.83        0.2649        +2.5%     [-1.03, 1.549]               -
+eval.reward_events_per_1k.kill                       1.299        1.304        0.00455       +0.4%     [-0.1102, 0.1194]            -
+eval.reward_events_per_1k.scavenge                   1.517        1.561        0.04429       +2.9%     [-0.1151, 0.207]             -
+eval.scavenge_approach_share                         0.02009      0.01809      -0.001998     -9.9%     [-0.006301, 0.001515]        no-difference
+eval.scout_alarm_lead_share                          -            -            -             -         -                            -              null in a seed
+eval.season_map_distance                             0.3925       0.4205       0.02799       +7.1%     [0.0003916, 0.05563]         -
+eval.sex_balance                                     0.05489      0.05746      0.002578      +4.7%     [-0.003093, 0.008637]        -
+eval.sick_share                                      0.005728     0.004838     -0.0008905    -15.5%    [-0.001915, -5.38e-7]        -
+eval.sigma_mean                                      0.05047      0.05008      -0.0003911    -0.8%     [-0.0008087, 0.00006028]     -
+eval.skill_heritability                              0.2775       0.2672       -0.01021      -3.7%     [-0.02787, 0.009659]         -
+eval.skill_trend                                     -0.001358    0.01756      0.01891       +1392.6%  [-0.006432, 0.04441]         -
+eval.smoke_escapes                                   -            -            -             -         -                            -              null in a seed
+eval.smoke_precision                                 -            -            -             -         -                            -              null in a seed
+eval.social_return                                   0.1095       0.01608      -             -         -                            -              null in a seed
+eval.spec_dominance                                  0.5004       0.5022       0.001844      +0.4%     [-0.03897, 0.03967]          unverified
+eval.spec_turnover                                   19.89        17.87        -2.023        -10.2%    [-3.879, 0.08713]            -
+eval.split_bumper_share                              0.00001317   0.00001215   -0.000001024  -7.8%     [-0.0000195, 0.00002745]     -
+eval.split_gated_share                               0.9992       0.9992       0.00001808    +0.0%     [-0.0001846, 0.0002152]      -
+eval.split_parent_delib_share                        0.4877       0.4802       -0.007452     -1.5%     [-0.0174, 0.003007]          -
+eval.sprint_cost_share                               0.01767      0.02009      0.002416      +13.7%    [-0.0002381, 0.004996]       -
+eval.sprint_share.hunter                             0.1066       0.1348       0.02824       +26.5%    [0.005828, 0.05219]          -
+eval.sprint_share.prey                               0.1405       0.1534       0.0129        +9.2%     [-0.006711, 0.03123]         -
+eval.strain_family_focus                             0.9966       0.9984       0.00178       +0.2%     [-0.0006897, 0.01005]        -
+eval.strains_per_100k                                94.71        95.38        0.6719        +0.7%     [-1.866, 2.919]              -
+eval.strike_miss_energy_ratio                        0.4225       0.4303       0.007762      +1.8%     [-0.05227, 0.04037]          unverified
+eval.style_lineage_share                             0.00473      0.01067      -             -         -                            -              null in a seed
+eval.style_separation                                0.04276      0.03839      -0.004368     -10.2%    [-0.01642, 0.008429]         -
+eval.toxic_avoidance                                 0.7973       0.8305       0.03321       +4.2%     [-0.01993, 0.08831]          -
+eval.toxic_death_share                               0.02051      0.01871      -0.001802     -8.8%     [-0.00541, 0.002157]         -
+eval.trait_spread                                    0.01041      0.01014      -0.000262     -2.5%     [-0.001487, 0.001132]        no-difference
+eval.trample_unavoidable_share                       0.902        0.9074       0.005353      +0.6%     [-0.01563, 0.02484]          -
+eval.trampled_share                                  0.02889      0.03072      0.001833      +6.3%     [-0.001524, 0.004695]        -
+eval.undefended_bite_share                           0.8199       0.8135       -0.006325     -0.8%     [-0.02862, 0.01489]          no-difference
+eval.unseen_bite_share                               0.09081      0.09107      0.0002615     +0.3%     [-0.01661, 0.01909]          -
+eval.weight_clamp_share                              0            0            0             -         [0, 0]                       -
+eval.weight_drift_silent                             0.9105       0.9108       0.0003877     +0.0%     [-0.007396, 0.00758]         -
+eval.winter_band_shift                               0.03651      0.04859      0.01208       +33.1%    [0.0005364, 0.02393]         -
+eval.winter_basin_density                            1.13         1.115        -0.01541      -1.4%     [-0.1711, 0.1984]            -
+eval.winter_patch_proximity                          -0.2651      -0.2862      -0.02113      -8.0%     [-0.04426, 0.0003255]        -
+eval.winter_pop_ratio                                1.08         1.033        -0.04651      -4.3%     [-0.1478, 0.05238]           -
+eval.winter_shelter_distance                         -79.59       -84.6        -5.007        -6.3%     [-51.99, 47.84]              -

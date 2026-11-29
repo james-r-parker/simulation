@@ -7,15 +7,21 @@
   "hypothesis": "The keep rule on the inertia arm (turnInertia 0.5, the other two keys neutral) against the snap-heading control, 64 matched floor-on seeds x 200000: a realistic mechanism stays unless a guard reads WORSE.",
   "prediction": "Written before the run: no guard reads WORSE; eval.chase_turn_jitter falls by a third or more (a mechanism check, never a Done bar); catch, escape and abort shares stay inside the compare margin; eval.hunter_catches_per_1k stays inside its interval (the 16-seed screen read 1.285 against 1.249).",
   "targets": ["eval.chase_catch_share", "eval.chase_escape_share", "eval.hunt_abort_rate"],
-  "before": "evals/decisions/E289-chase-kinematics-keep/control.json",
-  "after": "evals/decisions/E289-chase-kinematics-keep/inertia.json",
-  "verdicts": {},
+  "before": "evals/decisions/E289-chase-kinematics-keep/control.json (64 seeds x 200000, neutral keys)",
+  "after": "evals/decisions/E289-chase-kinematics-keep/inertia.json (turnInertia 0.5)",
+  "verdicts": {
+    "guard.keep_rule": "no-difference",
+    "eval.chase_turn_jitter": "better",
+    "eval.hunter_catches_per_1k": "no-difference",
+    "eval.births_per_1k": "worse",
+    "eval.pursuit_kill_share": "worse"
+  },
   "effect": "no-difference",
-  "note": "Run in flight (cp3-control, cp3-inertia).",
+  "note": "Prediction held: keep rule no harm detected on 64 matched seeds; jitter 0.224 to 0.127 (-43%); catch, escape, abort and hunter catches per 1k inside their intervals. Off the guards: births_per_1k -6.5% and pursuit_kill_share -7.9% read worse, qd_score -13%; recorded for the adoption review.",
   "stream": "chase-physics",
-  "kind": "characterisation",
+  "kind": "compare",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",
-  "outcome": "no-verdict",
+  "outcome": "finding",
   "reports": ["evals/decisions/E289-chase-kinematics-keep/results.md"]
 }
