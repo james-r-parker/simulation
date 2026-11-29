@@ -25,6 +25,7 @@ function walkerOf(world, { slot, p }) {
         ch: detCos(angle),
         sh: detSin(angle),
         angle,
+        turnRate: world.turnRate[slot], // the turn the body carries into the tick (`turnInertia`)
     };
 }
 

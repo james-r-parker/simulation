@@ -26,8 +26,20 @@ function pair({ gap, bearing, hunterAngle = 0, preyAngle = bearing, hv = 0 }) {
     ]);
     world.vx[0] = hv * Math.cos(hunterAngle);
     world.vy[0] = hv * Math.sin(hunterAngle);
-    const h = createBody(hunterP, { x: 0, y: 0, angle: hunterAngle, speed: hv });
-    const p = createBody(preyP, { x: gap * Math.cos(bearing), y: gap * Math.sin(bearing), angle: preyAngle });
+    // The world stores positions, headings and velocities in float32; the bodies start from the same rounded state, so
+    // the two steer from one state (the command is divided by the share of turn it sets, which amplifies a rounding).
+    const f = Math.fround;
+    const h = createBody(hunterP, {
+        x: 0,
+        y: 0,
+        angle: f(hunterAngle),
+        speed: f(hv * Math.cos(hunterAngle)) / Math.cos(hunterAngle),
+    });
+    const p = createBody(preyP, {
+        x: f(ARENA_CENTRE.x + gap * Math.cos(bearing)) - f(ARENA_CENTRE.x),
+        y: f(ARENA_CENTRE.y + gap * Math.sin(bearing)) - f(ARENA_CENTRE.y),
+        angle: f(preyAngle),
+    });
     return { world, h, p };
 }
 

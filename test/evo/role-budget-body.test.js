@@ -41,11 +41,11 @@ describe('createBody', () => {
 
 describe('stepBody against the sim', () => {
     /** Runs the sim's own act, integrate and cost phases on one body with the outputs held, and the body alongside. */
-    function race(/** @type {any} */ name, /** @type {any} */ out, /** @type {any} */ ticks) {
-        const { world } = stageArena(config, [
+    function race(/** @type {any} */ name, /** @type {any} */ out, /** @type {any} */ ticks, cfg = config) {
+        const { world } = stageArena(cfg, [
             { spec: roleParams(config, name).spec === 'forager' ? 0 : 1, ...ARENA_CENTRE, angle: 0 },
         ]);
-        const b = createBody(roleParams(config, name, {}, { age: 'juvenile' }), { ...at });
+        const b = createBody(roleParams(cfg, name, {}, { age: 'juvenile' }), { ...at });
         const o = { turn: out.turn, sprint: out.sprint };
         for (let t = 0; t < ticks; t++) {
             world.outputs[OUTPUT_INDEX.THRUST] = 1;
@@ -76,6 +76,17 @@ describe('stepBody against the sim', () => {
         const { world, b } = race('predator', { turn: 1, sprint: 0 }, 60);
         expect(speedOf(b)).toBeCloseTo(Math.hypot(world.vx[0], world.vy[0]), 2);
         expect(b.energy).toBeCloseTo(world.energy[0], 2);
+    });
+
+    it('carries the turn share as the sim does under turnInertia: the heading, the turn and the pay over 60 ticks of a held turn', () => {
+        for (const inertia of [0.25, 0.5]) {
+            const cfg = arenaConfig({ sprintStoreEnabled: true, sprintDrain: 0.01, turnInertia: inertia });
+            const { world, b } = race('predator', { turn: 1, sprint: 0 }, 60, cfg);
+            expect(b.turnRate).toBeCloseTo(world.turnRate[0], 5);
+            expect(b.angle).toBeCloseTo(world.angle[0], 4);
+            expect(speedOf(b)).toBeCloseTo(Math.hypot(world.vx[0], world.vy[0]), 2);
+            expect(b.energy).toBeCloseTo(world.energy[0], 2);
+        }
     });
 });
 

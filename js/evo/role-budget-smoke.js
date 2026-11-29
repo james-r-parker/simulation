@@ -276,7 +276,9 @@ export function defenderSmokeGeometry([hunter, caller, defender], model) {
     const length = model.gap ?? viewReach(caller, Math.PI) + hunter.size;
     const spot = length - (caller.size + defender.size);
     const walk = defenderWalk([hunter, caller, defender], model, { length, spot });
-    const facing = walk.turned ? Math.ceil(swingTicks(spread(walk.angle), defender.turnRate.start)) : 0;
+    const facing = walk.turned
+        ? Math.ceil(swingTicks(spread(walk.angle), defender.turnRate.start, defender.turnRate.inertia))
+        : 0;
     const cloud = { x: walk.x - (defender.size + defender.smoke.radius), y: walk.y, r: defender.smoke.radius };
     const releaseTick = 2 * model.reactionTicks + 1 + walk.ticks + facing;
     const creep = hunterXs(hunter, { speed: hunter.cap.cruise });

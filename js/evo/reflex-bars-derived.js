@@ -71,7 +71,11 @@ export function turnAwayBars(config, model, scoutRow) {
             return source(bar, HAND_SET.role.turn, { row: row.name, rowStatus: row.status, note });
         }
         const margin = /** @type {number} */ (row.cells.turn.margin);
-        const swing = swingTicks(FORAGER_TURN, roleParams(config, spec).turnRate.start);
+        const swing = swingTicks(
+            FORAGER_TURN,
+            roleParams(config, spec).turnRate.start,
+            roleParams(config, spec).turnRate.inertia,
+        );
         turnAway[spec] = turnShare(swing, margin);
         const note = `turn step: pi/2 at the ${spec}'s turn rate with ${margin} ticks of slack`;
         return { ...derivedFrom(bar, spec, row, note), value: turnAway[spec] };

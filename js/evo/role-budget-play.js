@@ -66,7 +66,9 @@ function steerXY(b, ax, ay) {
     if (dot < 0) {
         return Math.sign(cross) || 1;
     }
-    return Math.max(-1, Math.min(1, cross / b.p.turnRate.max));
+    // The body carries `turnInertia` of last tick's turn (`steer` of chase-oracles.js): command what is left to reach the rate.
+    const { inertia } = b.p.turnRate;
+    return Math.max(-1, Math.min(1, (cross - inertia * b.turnRate) / ((1 - inertia) * b.p.turnRate.max)));
 }
 
 /**
