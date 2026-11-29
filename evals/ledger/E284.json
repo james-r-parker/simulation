@@ -1,0 +1,21 @@
+{
+  "id": "E284",
+  "plan": "senses-and-motor.md",
+  "task": "T13",
+  "date": "2026-11-29",
+  "branch": "eval/hunter-search",
+  "hypothesis": "The user's guess: hunters are very often out of sight of prey and do not travel far, which is why they catch about 1.4 per 1000 hunter-ticks. Read by eval.hunter_prey_view_share, eval.hunter_prey_gap_p50 and p90, and eval.hunter_travel_per_1k and eval.hunter_range_per_1k against the forager's.",
+  "prediction": "Hunter prey-view share in 0.25 to 0.55; gap p50 under 200 ticks; hunter travel per 1k at least 0.8x the forager's; hunter range per 1k at least 0.5x its travel. The guess holds if view share is under 0.2, gap p50 over 300 ticks, or hunter range per 1k under half the forager's.",
+  "targets": [],
+  "before": "no reading of prey in view or ground covered",
+  "after": "npm run eval -- --seeds 32 --ticks 200000 --policy map-elites-v6 --workers 12 --out evals/decisions/E284-hunter-search/defaults-floor-on.json",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Three of four predictions held; range over travel fell short (0.28, not 0.5). The user's guess did not hold: median view share 0.415, gap p50 1.5 ticks (flicker-dominated, see results), hunter travel 2730 px per 1k (1.7x forager) and range 780 px (1.78x forager). Hunters are not short on sight or travel; the catch rate is lost after prey is in view.",
+  "stream": "coordinator",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "finding",
+  "reports": ["evals/decisions/E284-hunter-search/results.md"]
+}
