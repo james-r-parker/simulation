@@ -106,27 +106,39 @@ export const SCENES_ECOLOGY_4 = {
         expectedFlat: 'not yet measured: the live reading is recorded in E284',
         arithmetic: 'test/evo/scene-search.test.js',
     }),
-    'eval.hunter_prey_gap_p50': entry('scenes-ecology', {
+    'eval.hunter_blind_stretch_p50': entry('scenes-ecology', {
         module: 'js/evo/scene-search.js',
         meaning:
-            'How long, in ticks, a hunter typically goes without prey in sight between two sightings: lower means prey comes back into view sooner.',
-        counts: 'Median, over the unseen runs of alive canHunt agents that closed with a later sighting after burn-in, of the run length in ticks, from a 1 tick histogram capped at 3000 (the cap for a longer run). A run open at death or at the end is not counted.',
+            'How long, in ticks, the blind stretch a typical blind hunter tick sits in lasts (a stretch is a run of ticks with no prey on any ray): lower means prey comes back into view sooner.',
+        counts: 'Median, over the alive canHunt ticks after burn-in with no prey on any ray, of the length of the blind stretch the tick belongs to (time-weighted: a stretch of L ticks counts L times), from a 1 tick histogram capped at 3000 (the cap for a longer stretch). A stretch open at death or at the end is closed there.',
         unit: 'ticks',
         direction: 'watch',
         intended: 'lower',
-        nullWhen: ['no hunter sighting of prey ended and began again after burn-in'],
+        nullWhen: ['no alive hunter tick without prey in view after burn-in'],
         expectedFlat: 'not yet measured: the live reading is recorded in E284',
         arithmetic: 'test/evo/scene-search.test.js',
     }),
-    'eval.hunter_prey_gap_p90': entry('scenes-ecology', {
+    'eval.hunter_blind_stretch_p90': entry('scenes-ecology', {
         module: 'js/evo/scene-search.js',
         meaning:
-            'The long tail of the gap between prey sightings, in ticks: lower means hunters rarely go long without sight of prey.',
-        counts: 'The 0.9 quantile of the same unseen runs as eval.hunter_prey_gap_p50, from the same 1 tick histogram capped at 3000.',
+            'The long tail of the blind stretch a hunter tick sits in, in ticks: lower means hunters rarely go long without sight of prey.',
+        counts: 'The 0.9 quantile of the same time-weighted blind stretches as eval.hunter_blind_stretch_p50, from the same 1 tick histogram capped at 3000.',
         unit: 'ticks',
         direction: 'watch',
         intended: 'lower',
-        nullWhen: ['no hunter sighting of prey ended and began again after burn-in'],
+        nullWhen: ['no alive hunter tick without prey in view after burn-in'],
+        expectedFlat: 'not yet measured: the live reading is recorded in E284',
+        arithmetic: 'test/evo/scene-search.test.js',
+    }),
+    'eval.hunter_blind_long_share': entry('scenes-ecology', {
+        module: 'js/evo/scene-search.js',
+        meaning:
+            'How much hunter time is spent in a long blind stretch: lower means fewer ticks lost to long stretches with no prey in view.',
+        counts: 'Alive canHunt ticks after burn-in inside a blind stretch of 100 ticks or more (a stretch open at death or at the end counts as closed there), over all alive canHunt ticks.',
+        unit: 'share',
+        direction: 'watch',
+        intended: 'lower',
+        nullWhen: ['no alive hunter after burn-in'],
         expectedFlat: 'not yet measured: the live reading is recorded in E284',
         arithmetic: 'test/evo/scene-search.test.js',
     }),

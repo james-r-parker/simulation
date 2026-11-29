@@ -5,6 +5,7 @@ import {
     createSearchScene,
     GAP_CAP,
     histogramQuantile,
+    LONG_STRETCH,
     PATH_BIN,
     searchDetector,
     searchMetrics,
@@ -71,35 +72,72 @@ describe('scene-search: the prey view', () => {
         expect(METRICS(scene)['eval.hunter_prey_view_share'].value).toBeCloseTo(0.4, 12);
     });
 
-    it('reads the ticks between two sightings as a gap, and ignores the run before the first and after the last', () => {
+    it('weights each blind tick by its stretch: stretches of 1, 1, 1 and 97 ticks read p50 97 where counting stretches reads 1', () => {
         const world = makeWorld();
         const scene = createSearchScene({ maxAgents: N });
         step(scene, world);
-        // unseen 4 (ignored), seen 2, unseen 3, seen 1, unseen 1, seen 1, unseen 2 (open, ignored)
-        const pattern = [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0];
-        for (const seen of pattern) {
-            setPrey(world, 0, 1, seen === 1);
+        // the run before the first sighting counts (here 1); sightings are single ticks between the blind stretches
+        for (const blind of [1, 1, 1, 97]) {
+            for (let t = 0; t < blind; t++) {
+                setPrey(world, 0, 1, false);
+                step(scene, world);
+            }
+            setPrey(world, 0, 1, true);
             step(scene, world);
         }
-        // gaps 3, 1: sorted [1, 3]; p50 is the lower middle (1), p90 the largest (3); bins of 1 read at the centre
-        expect(METRICS(scene)['eval.hunter_prey_gap_p50'].value).toBe(1.5);
-        expect(METRICS(scene)['eval.hunter_prey_gap_p90'].value).toBe(3.5);
+        const m = METRICS(scene);
+        expect(m['eval.hunter_blind_stretch_p50'].value).toBe(97.5);
+        expect(m['eval.hunter_blind_stretch_p90'].value).toBe(97.5);
+        // 97 of 100 blind ticks, over 104 hunter ticks, none in a stretch of 100 or more
+        expect(m['eval.hunter_blind_long_share'].value).toBe(0);
     });
 
-    it('reads a gap past the cap as the cap, and nothing without two sightings', () => {
+    it('reads the share of hunter ticks inside a stretch of 100 ticks or more, from a naive reference', () => {
         const world = makeWorld();
         const scene = createSearchScene({ maxAgents: N });
         step(scene, world);
-        expect(METRICS(scene)['eval.hunter_prey_gap_p50']).toMatchObject({ value: null });
+        const stretches = [3, 100, 99, 250];
+        for (const blind of stretches) {
+            for (let t = 0; t < blind; t++) {
+                setPrey(world, 0, 1, false);
+                step(scene, world);
+            }
+            setPrey(world, 0, 1, true);
+            step(scene, world);
+        }
+        const total = stretches.reduce((a, b) => a + b, 0) + stretches.length;
+        const long = stretches.filter((l) => l >= LONG_STRETCH).reduce((a, b) => a + b, 0);
+        expect(METRICS(scene)['eval.hunter_blind_long_share'].value).toBeCloseTo(long / total, 12);
+    });
+
+    it('closes a stretch still open at the end of the run, and one open when the hunter dies, rather than dropping it', () => {
+        const world = makeWorld();
+        const scene = createSearchScene({ maxAgents: N });
+        step(scene, world);
+        for (let t = 0; t < 150; t++) {
+            step(scene, world);
+        }
+        // open at the end: one stretch of 150
+        expect(METRICS(scene)['eval.hunter_blind_stretch_p50'].value).toBe(150.5);
+        expect(scene.gap.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0)).toBe(0);
+        searchDetector.onSlotFree?.(scene, 0); // the hunter dies: the stretch is filed
+        expect(scene.gap[150]).toBe(150);
+        expect(METRICS(scene)['eval.hunter_blind_stretch_p50'].value).toBe(150.5);
+        expect(METRICS(scene)['eval.hunter_blind_long_share'].value).toBe(1);
+    });
+
+    it('reads a stretch past the cap as the cap, and nothing without a blind hunter tick', () => {
+        const world = makeWorld();
+        const scene = createSearchScene({ maxAgents: N });
+        step(scene, world);
         setPrey(world, 0, 0);
         step(scene, world);
+        expect(METRICS(scene)['eval.hunter_blind_stretch_p50']).toMatchObject({ value: null });
         setPrey(world, 0, 0, false);
         for (let t = 0; t < GAP_CAP + 5; t++) {
             step(scene, world);
         }
-        setPrey(world, 0, 0);
-        step(scene, world);
-        expect(METRICS(scene)['eval.hunter_prey_gap_p50'].value).toBe(GAP_CAP + 0.5);
+        expect(METRICS(scene)['eval.hunter_blind_stretch_p50'].value).toBe(GAP_CAP + 0.5);
     });
 });
 
@@ -173,7 +211,7 @@ describe('scene-search: the lifecycle', () => {
         expect(scene.hunterTicks).toBe(0);
     });
 
-    it('drops a part window and the sighting state when a slot is freed or changes group', () => {
+    it('drops a part stretch and the sighting state when a slot is freed or changes group', () => {
         const world = makeWorld();
         const scene = createSearchScene({ maxAgents: N });
         step(scene, world);
@@ -189,7 +227,8 @@ describe('scene-search: the lifecycle', () => {
         setPrey(world, 0, 0);
         step(scene, world);
         expect(scene.path[0]).toBe(0);
-        expect(METRICS(scene)['eval.hunter_prey_gap_p50']).toMatchObject({ value: null });
+        // the one blind tick before the slot was freed was filed then, as a stretch of 1; nothing carries over from the old occupant
+        expect(METRICS(scene)['eval.hunter_blind_stretch_p50'].value).toBe(1.5);
         world.spec[0] = 0; // a flip to forager restarts it
         step(scene, world);
         expect(scene.group[0]).toBe(2);

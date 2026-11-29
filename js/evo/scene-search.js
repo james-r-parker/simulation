@@ -4,9 +4,13 @@
 //
 // - the prey view: whether any ray carries a prey hit (`world.inputs`, the `CH_PREY` value of a ray row, the same raw input the
 //   brain's prey channel pools). A hunter's ticks and the ticks with prey in view give `eval.hunter_prey_view_share`; the ticks
-//   between the end of one sighting and the start of the next (the unseen run, closed only when a later sighting opens, so a
-//   run still open at death or at the end is not counted) go into a 1-tick histogram capped at `GAP_CAP`: `eval.hunter_prey_gap_p50`
-//   and `eval.hunter_prey_gap_p90`, the centre of the bin the quantile falls in (the cap for an overflow).
+//   the rest are blind. A blind stretch is a run of consecutive hunter ticks with no prey on any ray; it closes when prey comes
+//   into view, when the hunter dies, its slot is freed or it changes group, or at the end of the run (an open stretch is closed
+//   there, in `searchMetrics`: dropping it would bias long stretches out). The stretch's length L enters a 1-tick histogram with
+//   weight L (time-weighted, so each blind tick reads the length of the stretch it sits in, and one-tick ray flicker does not
+//   dominate), capped at `GAP_CAP` (a longer stretch lands in the overflow bin and reads as the cap): `eval.hunter_blind_stretch_p50`
+//   and `_p90`, the centre of the bin the quantile falls in. `eval.hunter_blind_long_share` is the share of hunter ticks inside a
+//   stretch of `LONG_STRETCH` ticks or more. The stretch before a hunter's first sighting counts, from the tick it is tracked.
 // - the path: a stretch of `STRETCH` alive ticks per agent. The path is the sum of per-tick centre moves, the range the straight
 //   distance from the stretch's first position to its last (the sim's plane does not wrap: walls bounce, `physics.js`, so no
 //   wrap handling), so a circler reads a low range against a high path. Each completed stretch files one reading, in 10 px bins
@@ -24,8 +28,10 @@ import { addReading, histogram } from './scene-escort.js';
 
 /** Alive ticks per path stretch (the "per 1k" of the metric names). */
 export const STRETCH = 1000;
-/** The gap histogram's cap in ticks (1 tick bins); a longer gap lands in the overflow bin and reads as the cap. */
+/** The blind-stretch histogram's cap in ticks (1 tick bins); a longer stretch lands in the overflow bin and reads as the cap. */
 export const GAP_CAP = 3000;
+/** A blind stretch of this many ticks or more is long. */
+export const LONG_STRETCH = 100;
 /** The path and range histograms' bin width and cap in px; a reading at or above the cap lands in the overflow bin. */
 export const PATH_BIN = 10;
 export const PATH_CAP = 20000;
@@ -33,6 +39,7 @@ export const PATH_CAP = 20000;
 const HUNTING = 1;
 const GRAZING = 2;
 const NO_HUNTER = 'no alive hunter after burn-in';
+const NO_BLIND = 'no alive hunter tick without prey in view after burn-in';
 const NO_STRETCH = ['hunter', 'forager'].map((g) => `no alive ${g} completed a 1000 tick stretch after burn-in`);
 
 /** @param {number} dx @param {number} dy @returns {number} the length of the vector (`Math.hypot` is not bit-exact across engines) */
@@ -65,7 +72,7 @@ export function histogramQuantile(counts, bin, q) {
 /**
  * @param {Readonly<Record<string, any>>} config the world's config (`maxAgents`)
  * @returns {Record<string, any>} an empty search scene: per slot the group, last and stretch-start positions, stretch path and
- *   count and the sighting state; per group the path and range histograms; the hunters' gap histogram and view counts
+ *   count and the sighting state; per group the path and range histograms; the hunters' time-weighted blind-stretch histogram, the ticks in long stretches and the view counts
  */
 export function createSearchScene(config) {
     const n = config.maxAgents;
@@ -77,11 +84,11 @@ export function createSearchScene(config) {
         startY: new Float64Array(n),
         path: new Float64Array(n),
         count: new Uint16Array(n),
-        had: new Uint8Array(n),
         unseen: new Uint32Array(n),
         travel: [histogram(PATH_BIN, PATH_CAP), histogram(PATH_BIN, PATH_CAP)],
         range: [histogram(PATH_BIN, PATH_CAP), histogram(PATH_BIN, PATH_CAP)],
         gap: histogram(1, GAP_CAP),
+        longTicks: 0,
         hunterTicks: 0,
         viewTicks: 0,
     };
@@ -116,6 +123,22 @@ function preyInView(world, slot) {
 }
 
 /**
+ * Files a closed blind stretch of `length` ticks, weighted by its length.
+ * @param {Record<string, any>} scene the search scene
+ * @param {number} length the stretch's length in ticks (0 files nothing)
+ * @returns {void}
+ */
+function closeStretch(scene, length) {
+    if (length === 0) {
+        return;
+    }
+    scene.gap[Math.min(scene.gap.length - 1, length)] += length;
+    if (length >= LONG_STRETCH) {
+        scene.longTicks += length;
+    }
+}
+
+/**
  * Forgets a slot and starts it afresh at its position now (or leaves it untracked when it has no group).
  * @param {Record<string, any>} scene the search scene
  * @param {number} slot the slot
@@ -124,10 +147,12 @@ function preyInView(world, slot) {
  * @returns {void}
  */
 function restart(scene, slot, group, world) {
+    if (scene.group[slot] === HUNTING) {
+        closeStretch(scene, scene.unseen[slot]);
+    }
     scene.group[slot] = group;
     scene.path[slot] = 0;
     scene.count[slot] = 0;
-    scene.had[slot] = 0;
     scene.unseen[slot] = 0;
     if (world !== null) {
         scene.prevX[slot] = scene.startX[slot] = world.x[slot];
@@ -136,7 +161,7 @@ function restart(scene, slot, group, world) {
 }
 
 /**
- * Counts one hunter tick of prey view and closes or extends the unseen run.
+ * Counts one hunter tick of prey view and closes or extends the blind stretch.
  * @param {Record<string, any>} scene the search scene
  * @param {Record<string, any>} world the world
  * @param {number} slot the hunter's slot
@@ -145,15 +170,12 @@ function restart(scene, slot, group, world) {
 function noteView(scene, world, slot) {
     scene.hunterTicks += 1;
     if (!preyInView(world, slot)) {
-        scene.unseen[slot] += scene.had[slot];
+        scene.unseen[slot] += 1;
         return;
     }
     scene.viewTicks += 1;
-    if (scene.unseen[slot] > 0) {
-        addReading(scene.gap, scene.unseen[slot], 1);
-    }
+    closeStretch(scene, scene.unseen[slot]);
     scene.unseen[slot] = 0;
-    scene.had[slot] = 1;
 }
 
 /**
@@ -223,17 +245,26 @@ function medianOf(hist, group) {
 
 /**
  * @param {Record<string, any>} scene the search scene
- * @returns {import('./metrics-stats.js').MetricRecord} the seven readings
+ * @returns {import('./metrics-stats.js').MetricRecord} the eight readings
  */
 export function searchMetrics(scene) {
-    const g50 = histogramQuantile(scene.gap, 1, 0.5);
-    const g90 = histogramQuantile(scene.gap, 1, 0.9);
-    const noGap = 'no hunter sighting of prey ended and began again after burn-in';
+    const gap = new Uint32Array(scene.gap);
+    let longTicks = scene.longTicks;
+    for (let s = 0; s < scene.group.length; s++) {
+        const open = scene.group[s] === HUNTING ? scene.unseen[s] : 0;
+        if (open > 0) {
+            gap[Math.min(gap.length - 1, open)] += open;
+            longTicks += open >= LONG_STRETCH ? open : 0;
+        }
+    }
+    const b50 = histogramQuantile(gap, 1, 0.5);
+    const b90 = histogramQuantile(gap, 1, 0.9);
     return {
         'eval.hunter_prey_view_share':
             scene.hunterTicks === 0 ? none(NO_HUNTER) : ok(scene.viewTicks / scene.hunterTicks),
-        'eval.hunter_prey_gap_p50': g50 === null ? none(noGap) : ok(g50),
-        'eval.hunter_prey_gap_p90': g90 === null ? none(noGap) : ok(g90),
+        'eval.hunter_blind_stretch_p50': b50 === null ? none(NO_BLIND) : ok(b50),
+        'eval.hunter_blind_stretch_p90': b90 === null ? none(NO_BLIND) : ok(b90),
+        'eval.hunter_blind_long_share': scene.hunterTicks === 0 ? none(NO_HUNTER) : ok(longTicks / scene.hunterTicks),
         'eval.hunter_travel_per_1k': medianOf(scene.travel, 0),
         'eval.hunter_range_per_1k': medianOf(scene.range, 0),
         'eval.forager_travel_per_1k': medianOf(scene.travel, 1),
