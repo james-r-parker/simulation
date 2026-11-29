@@ -1,5 +1,5 @@
-// The lesson table (senses-and-motor.md, Phase 3): one row per drill with the four bars (the oracle, the input-only
-// reference, the learn probe and a champion). Pure: no files, no clock.
+// The lesson table (senses-and-motor.md, Phase 3): one row per drill with five bars (the oracle, the input-only
+// reference, the instinct prior alone, the learn probe and a champion). Pure: no files, no clock.
 import { wilsonInterval } from '../../js/evo/binomial.js';
 import { padTable } from './drill-report.mjs';
 
@@ -23,6 +23,7 @@ import { padTable } from './drill-report.mjs';
  * @property {Score | null} oracle the scripted full-knowledge subject; null when the drill has none
  * @property {Score} reader the input-only reference
  * @property {Score} random the pooled random brains
+ * @property {Score} instinct the pooled instinct brains: the same rows plus the live instinct, no selection
  * @property {LearnBar | null} learn the learn probe's reading
  * @property {number | null} champion the best champion win share; null when none could be drilled
  */
@@ -75,15 +76,24 @@ function learnText(learn) {
 
 /**
  * @param {readonly LessonBars[]} rows the lessons
- * @returns {string} the table: oracle, reader, random brains (win share and its Wilson low bound), learn probe, champion
+ * @returns {string} the table: oracle, reader, random brains and instinct brains (win share and its Wilson low bound), learn probe, champion
  */
 export function formatLessonTable(rows) {
-    const head = ['lesson', 'oracle', 'reader', 'random', 'learn probe (best, populations at 0.9)', 'champion'];
+    const head = [
+        'lesson',
+        'oracle',
+        'reader',
+        'random',
+        'instinct',
+        'learn probe (best, populations at 0.9)',
+        'champion',
+    ];
     const body = rows.map((r) => [
         r.lesson,
         scoreText(r.oracle),
         scoreText(r.reader),
         scoreText(r.random),
+        scoreText(r.instinct),
         learnText(r.learn),
         r.champion === null ? '-' : r.champion.toFixed(2),
     ]);

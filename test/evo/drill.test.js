@@ -7,6 +7,7 @@ import {
     drillEdge,
     drillSubject,
     edgeOf,
+    instinctBrains,
     randomBrains,
     skipReason,
     winBounds,
@@ -83,6 +84,19 @@ describe('skipReason', () => {
             },
         };
         expect(skipReason(hunting, predator, blind)).toBe('the specialisation cannot hunt');
+    });
+});
+
+describe('instinctBrains', () => {
+    it('are the random brains plus the instinct, with the call biases silent', () => {
+        const random = randomBrains(drill('prey-ahead'), { seed: 3 });
+        const instinct = instinctBrains(drill('prey-ahead'), { seed: 3 });
+        expect(instinct).toHaveLength(RANDOM_BRAINS);
+        expect(instinct[0].weights).not.toEqual(random[0].weights);
+        const layout = brainLayout(createConfig({}));
+        const changed = instinct[0].weights.reduce((n, w, i) => n + (w === random[0].weights[i] ? 0 : 1), 0);
+        expect(changed).toBeGreaterThan(5);
+        expect(changed).toBeLessThan(layout.weightCount / 4);
     });
 });
 
