@@ -1,6 +1,6 @@
 # Senses and motor
 
-**Status:** In progress - Phases 1, 2, 3 and 5 are built (interface checks, E185; census and lesson probes, E-SM-2 and E-SM-3; hunter eyes, E186). Phase 4 started: the T13 records E-SM-4a (kill drills learnable from the live instinct prior, E283), E-SM-4b (call outputs born silent) and E-SM-5 (hunter search, E284) are written; T14 judged the silent-call rows R1 to R3 (E286: refused, switches deleted).
+**Status:** In progress - Phases 1, 2, 3 and 5 are built (interface checks, E185; census and lesson probes, E-SM-2 and E-SM-3; hunter eyes, E186). Phase 4 started: T13 records E-SM-4a (kill drills learnable from the instinct prior, E283), E-SM-4b (call outputs born silent), E-SM-5 (hunter search, E284) and E-SM-6 (E285); T14 R1 to R3 refused (E286, switches deleted).
 **Validated:** f5ebac76 (2026-11-15)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 4 - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
 **Depends on:** [training.md](training.md)
