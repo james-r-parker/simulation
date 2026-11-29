@@ -25,7 +25,7 @@ export const STORE_SHARE = 0.5;
  *   energy (fat factor included); `gain` is `sprintMultiplier x sprintBoost`; `fatShare` is `fatSlowShare`
  * @property {number} damping
  * @property {{cruise: number, sprint: number}} cap the speed caps
- * @property {{start: number, max: number}} turnRate `maxTurn` x `turnMultiplier` x the fat factor, and without the factor
+ * @property {{start: number, max: number, inertia: number}} turnRate `maxTurn` x `turnMultiplier` x the fat factor, without the factor, and the `turnInertia` the body carries
  * @property {{range: number, rearShare: number, rays: number}} view
  * @property {{on: number, drain: number, refill: number, floor: number, restThrust: number}} store
  * @property {{damage: number, taken: number, arc: number, sizeRatio: number, cost: number, kick: number, miss: number, alarm: number}} bite
@@ -156,7 +156,7 @@ export function roleParams(config, specName, traits = {}, options = {}) {
         thrust,
         damping: config.damping,
         cap: { cruise: lane.maxVelocity, sprint: lane.maxVelocity * (1 + thrust.gain) },
-        turnRate: { start: lane.maxTurn * fat, max: lane.maxTurn },
+        turnRate: { start: lane.maxTurn * fat, max: lane.maxTurn, inertia: config.turnInertia },
         view: { range: lane.visionRange, rearShare: lane.rearVisionShare, rays: config.rayCount },
         store: {
             on: config.sprintStoreEnabled ? 1 : 0,

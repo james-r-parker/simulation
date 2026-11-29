@@ -62,7 +62,7 @@ export function warnTimeline({ scout, forager, hunter }, model, delays = {}) {
     const audible = hearLoudness(model.defenderGap, late.hear, scout) > model.hearThreshold;
     const heardTick = audible ? alarmTick + 1 + late.hear : -1;
     const startTick = audible ? heardTick + model.reactionTicks : -1;
-    const swing = Math.ceil(swingTicks(FORAGER_TURN, forager.turnRate.start));
+    const swing = Math.ceil(swingTicks(FORAGER_TURN, forager.turnRate.start, forager.turnRate.inertia));
     const still = late.turn + late.run;
     const runTick = audible ? startTick + swing + still : -1;
     const at = (/** @type {number} */ tick) => gapSee - hunter.cap.cruise * tick;
@@ -136,6 +136,29 @@ function ticksOf(px, speed) {
 }
 
 /**
+ * The reactive hunter's reach on the broken bound, with the forager flying as the chain leaves it. A kill is not monotone in
+ * the gap. The reach is read outward from the forager's own sight, and when that reads past the gap the flight starts at (the
+ * sight gap sits just outside a narrow hole of escapes, as under turn inertia, and the walk reads the far side of it) it is
+ * read again from the flight's own gap: a forager that is not caught there reads the nearest killing gap below it.
+ * @param {{hunter: import('./role-budget-params.js').RoleParams, forager: import('./role-budget-params.js').RoleParams}} bodies
+ *   the hunter and the forager
+ * @param {{model: import('./role-budget-model.js').RoleModel, chain: WarnTimeline}} read the model and the chain
+ * @returns {number} the reach, in px
+ */
+function reactiveReach({ hunter, forager }, { model, chain }) {
+    const frame = {
+        model,
+        tier: /** @type {const} */ ('reactive'),
+        bound: /** @type {const} */ ('broken'),
+        ...flying(chain),
+    };
+    const fromSight = maxCatchableGap(hunter, forager, frame);
+    return chain.heardTick >= 0 && fromSight > chain.gapAtRun
+        ? maxCatchableGap(hunter, forager, frame, chain.gapAtRun)
+        : fromSight;
+}
+
+/**
  * The scout's budget against a hunter closing on a forager. The slack of `run` (and of the `turn` before it) is the ticks
  * the forager's gap at the start of its flight exceeds `maxCatchableGap` of the reactive hunter on the broken bound (Phase 6: the
  * forager breaks, as a prey's `run` does) by, over the hunter's speed; `warn` the ticks the
@@ -151,8 +174,8 @@ export function budgetWarn(scout, forager, hunter, model) {
     const chain = warnTimeline({ scout, forager, hunter }, model);
     const speed = hunter.cap.cruise;
     const own = gapAtAwareness(hunter, forager);
-    const catchable = maxCatchableGap(hunter, forager, { model, tier: 'reactive', bound: 'broken', ...flying(chain) });
     const heard = chain.heardTick >= 0;
+    const catchable = reactiveReach({ hunter, forager }, { model, chain });
     const run = heard ? delaySlack({ scout, forager, hunter }, { model, catchable, step: 'run' }) : null;
     const creep = heard ? ticksOf(chain.gapAtRun - catchable, speed) : null;
     const audible = hearWindow(model.defenderGap, scout, model.hearThreshold).ticks - 1;

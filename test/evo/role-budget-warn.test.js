@@ -103,3 +103,21 @@ describe('budgetWarn', () => {
         expect(budget({ alarmBiteShare: 0.5 }).bites.alarmed).toBeGreaterThan(5);
     });
 });
+
+describe('budgetWarn under turnInertia (chase-physics T7)', () => {
+    it('reads the run from the gap the flight starts at: a forager in the hole of escapes is not impossible', () => {
+        for (const turnInertia of [0, 0.25, 0.5]) {
+            const b = budget({ turnInertia });
+            expect(b.row.status).toBe('tight');
+            expect(b.cells.run.status).toMatch(/^(ok|tight)$/);
+            expect(b.chain.gapAtRun).toBeGreaterThan(b.gaps.catchable);
+        }
+    });
+
+    it('turns a tick later with inertia 0.5 (the swing is a tick longer) and gains less on the hunter while it turns', () => {
+        const snap = warnTimeline(bodiesOf({ turnInertia: 0 }), MODEL_DEFAULTS);
+        const lag = warnTimeline(bodiesOf({ turnInertia: 0.5 }), MODEL_DEFAULTS);
+        expect(lag.runTick).toBe(snap.runTick + 1);
+        expect(lag.gapAtRun).toBeLessThan(snap.gapAtRun);
+    });
+});

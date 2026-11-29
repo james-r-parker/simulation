@@ -1,0 +1,39 @@
+{
+  "seeds": 16,
+  "seedOffset": 0,
+  "ticks": 200000,
+  "policy": "map-elites-v6",
+  "reference": "control",
+  "arms": {
+    "control": {
+      "turnInertia": 0,
+      "speedTurnDrag": 0,
+      "reverseThrustShare": 1
+    },
+    "inertia": {
+      "turnInertia": 0.5,
+      "speedTurnDrag": 0,
+      "reverseThrustShare": 1
+    },
+    "bank": {
+      "turnInertia": 0,
+      "speedTurnDrag": 1,
+      "reverseThrustShare": 1
+    },
+    "reverse": {
+      "turnInertia": 0,
+      "speedTurnDrag": 0,
+      "reverseThrustShare": 0.4
+    },
+    "all": {
+      "turnInertia": 0.5,
+      "speedTurnDrag": 1,
+      "reverseThrustShare": 0.4
+    },
+    "all-lo": {
+      "turnInertia": 0.3,
+      "speedTurnDrag": 0.5,
+      "reverseThrustShare": 0.6
+    }
+  }
+}
