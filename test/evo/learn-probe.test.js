@@ -6,11 +6,13 @@ import {
     breed,
     generationsToReach,
     learnLesson,
+    randomPopulation,
 } from '../../js/evo/learn-probe.js';
 import { DRILLS } from '../../js/evo/drill-scenarios.js';
-import { brainLayout } from '../../js/sim/brain-layout.js';
+import { GENE_OUTPUTS, OUTPUT_INDEX, POOLED_CHANNELS, POOLED_STRIDE, brainLayout } from '../../js/sim/brain-layout.js';
+import { randomWeights } from '../../js/evo/mutation.js';
+import { createRng, fork } from '../../js/sim/rng.js';
 import { createConfig } from '../../js/sim/config.js';
-import { createRng } from '../../js/sim/rng.js';
 
 /** @type {import('../../js/evo/drill-scenarios.js').Drill} a lesson one output decides: move forward at all in 10 ticks */
 const FORWARD = {
@@ -94,5 +96,41 @@ describe('breed', () => {
         expect(traits[0]).toBe(config.traitGeneClamp);
         expect(traits.slice(1)).toEqual(new Array(traits.length - 1).fill(0.5));
         expect(child.row[layout.leakStart]).not.toBe(row[layout.leakStart]);
+    });
+});
+
+describe('randomPopulation: the live newborn draw', () => {
+    const config = createConfig();
+    const layout = brainLayout(config);
+    const weight = config.instinctWeight;
+    /** The weight a pooled channel's strength gives an output. */
+    const skip = (/** @type {Float32Array} */ row, /** @type {string} */ channel, /** @type {number} */ output) =>
+        row[
+            layout.wSkip +
+                POOLED_CHANNELS.indexOf(channel) * POOLED_STRIDE * layout.geneOutputs +
+                GENE_OUTPUTS.indexOf(output)
+        ];
+
+    it('gives a hunter drill the prey reflex and silent calls on top of the bare random fill', () => {
+        const drill = /** @type {any} */ (DRILLS.find((d) => d.name === 'prey-ahead'));
+        const [first] = randomPopulation(drill, { seed: 3, population: 2, config });
+        const bare = new Float32Array(layout.weightCount);
+        randomWeights(bare, layout, fork(createRng(3), 'learn-probe:prey-ahead:init'), config.leakGeneStart);
+        const { BITE, ALARM, HUNT, SMOKE } = OUTPUT_INDEX;
+        const lift = skip(first.row, 'prey', BITE) - skip(bare, 'prey', BITE);
+        expect(lift).toBeCloseTo(Math.min(2 * weight, 4 - skip(bare, 'prey', BITE)), 4);
+        expect(lift).toBeGreaterThan(0);
+        for (const output of [ALARM, HUNT, SMOKE]) {
+            expect(first.row[layout.bOut + GENE_OUTPUTS.indexOf(output)]).toBeCloseTo(-2 * weight, 5);
+        }
+    });
+
+    it('leaves a non-hunter drill without the prey reflex', () => {
+        const drill = /** @type {any} */ (DRILLS.find((d) => d.name === 'food-ahead'));
+        const [first] = randomPopulation(drill, { seed: 3, population: 1, config });
+        const bare = new Float32Array(layout.weightCount);
+        randomWeights(bare, layout, fork(createRng(3), 'learn-probe:food-ahead:init'), config.leakGeneStart);
+        expect(skip(first.row, 'prey', OUTPUT_INDEX.BITE)).toBe(skip(bare, 'prey', OUTPUT_INDEX.BITE));
+        expect(skip(first.row, 'food', OUTPUT_INDEX.THRUST)).toBeGreaterThan(skip(bare, 'food', OUTPUT_INDEX.THRUST));
     });
 });

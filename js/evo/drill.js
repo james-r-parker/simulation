@@ -5,8 +5,10 @@
 import { brainLayout } from '../sim/brain-layout.js';
 import { createConfig } from '../sim/config.js';
 import { createRng, fork } from '../sim/rng.js';
+import { specParams } from '../sim/spec-params.js';
 import { wilsonInterval } from './binomial.js';
 import { layerArena } from './drill-body-rules.js';
+import { drawInstinctGenome } from './instinct.js';
 import { randomWeights } from './mutation.js';
 import { playTrial, viewOf } from './memory-probe-run.js';
 
@@ -120,18 +122,47 @@ export function drillSubject(drill, subject, options = {}) {
 }
 
 /**
+ * Instinct-free on purpose: this is the drill's validity floor (random must score low), so it is not what a live newborn
+ * is. `instinctBrains` draws the same rows with the instinct added.
  * @param {import('./drill-scenarios.js').Drill} drill the drill
  * @param {DrillOptions} [options] the options (`seed` and `config`)
  * @returns {import('./memory-probe-run.js').Subject[]} `RANDOM_BRAINS` random brains of the drill's specialisation
  */
 export function randomBrains(drill, options = {}) {
+    return drawnBrains(drill, options, false);
+}
+
+/**
+ * The same random rows as `randomBrains`, then the live world's instinct for the drill's specialisation: the prior a
+ * newborn starts from (the learn probe's start), scored without any selection.
+ * @param {import('./drill-scenarios.js').Drill} drill the drill
+ * @param {DrillOptions} [options] the options (`seed` and `config`)
+ * @returns {import('./memory-probe-run.js').Subject[]} `RANDOM_BRAINS` instinct brains
+ */
+export function instinctBrains(drill, options = {}) {
+    return drawnBrains(drill, options, true);
+}
+
+/**
+ * @param {import('./drill-scenarios.js').Drill} drill the drill
+ * @param {DrillOptions} options the options (`seed` and `config`)
+ * @param {boolean} instinct whether the instinct is added to the random fill
+ * @returns {import('./memory-probe-run.js').Subject[]} the drawn brains
+ */
+function drawnBrains(drill, options, instinct) {
     const { config = {}, seed = 1 } = options;
     const base = createConfig(config);
     const layout = brainLayout(base);
+    const canHunt = specParams(base, drill.spec).canHunt;
     return Array.from({ length: RANDOM_BRAINS }, (_, i) => {
         const row = new Float32Array(layout.weightCount);
-        randomWeights(row, layout, fork(createRng(seed), `drill-random:${drill.name}:${i}`), base.leakGeneStart);
-        return { name: `random-${i}`, id: 0, spec: drill.spec, weights: row, act: null };
+        const rng = fork(createRng(seed), `drill-random:${drill.name}:${i}`);
+        if (instinct) {
+            drawInstinctGenome(row, { layout, rng }, { config: base, canHunt });
+        } else {
+            randomWeights(row, layout, rng, base.leakGeneStart);
+        }
+        return { name: `${instinct ? 'instinct' : 'random'}-${i}`, id: 0, spec: drill.spec, weights: row, act: null };
     });
 }
 
