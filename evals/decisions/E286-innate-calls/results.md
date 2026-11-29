@@ -37,4 +37,30 @@ Written before the run (the same text is in `evals/ledger/E286.json`):
 
 ## Results
 
-(pending)
+### Screen (16 seeds, `evals/screens/results/innate-calls/`)
+
+Per-arm readings summarised by script from the four reports (`non-null` is seeds out of 16):
+
+| Metric                                     | control | r1-alarm        | r2-huntcall    | r1-r2          |
+| ------------------------------------------ | ------- | --------------- | -------------- | -------------- |
+| `eval.alarm_rate` mean (nonzero seeds)     | 0 (0)   | 0.223 (16)      | 0.000008 (2)   | 0.190 (16)     |
+| `eval.alarm_lift` non-null seeds           | 0       | 16 (mean 0.64)  | 2              | 16 (mean 0.67) |
+| `eval.alarm_response` non-null seeds       | 0       | 16 (0.0026)     | 1              | 16 (0.0027)    |
+| `eval.hunt_call_answer` non-null (nonzero) | 0       | 0               | 16 (11)        | 16 (9)         |
+| `eval.hunt_call_lift` non-null             | 0       | 0               | 16 (mean 0.50) | 16 (mean 0.49) |
+| `eval.pack_kills_per_eaten_death` mean     | 0.108   | 0.108           | 0.096          | 0.109          |
+| `eval.hoarse_call_share`                   | null    | 0 (16 non-null) | 0 (4)          | 0 (16)         |
+
+Fire share, `npm run audit:signals` on `r1-r2` (16 seeds, `census-r1-r2.txt`): ALARM 0.003 (control 0.000), chatter 0.00 per 100
+agent-ticks, alarm inputs nonzero on 0.017 of samples (control dead); HUNT reads 0.000 at three decimals in the pooled census
+(hunters are a minority of the 32 sampled agents) yet `hunt_call_lift` is non-null on 16 of 16 seeds, so hunters do call.
+
+Compare against control (`npm run eval:compare -- --keep-rule`, 16 seeds): `eval.fed_median_lifespan` +4.1 to +6.7 percent
+and `eval.food_energy_per_1k` -5.7 to -8.7 percent, every interval spanning 0 (`no-difference`) in all three arms;
+`eval.pack_kills_per_eaten_death` `no-difference`; the guards `alive`, `under80` and `held` read no harm in every arm (the
+smallest loss each detects at 16 seeds is 6 to 12 seeds, so this is a screen, not the keep rule); `eval.alarm_rate` is
+`unverified`, so it has no verdict. The `r1-r2` arm meets the adoption bar (hunters alive 13/16, seeds under 80 2/16 as control).
+
+### Keep rule (64 matched floor-on seeds, `evals/screens/innate-calls-keep-rule.grid.json`)
+
+(pending: run `e286kr`)

@@ -1,0 +1,122 @@
+16 seed(s) x 200000 ticks, policy map-elites-v6
+
+#    input                    nonzero  mean    sd     min    max   use   swap   flash  verdict
+0    food hit1 strength       0.455    0.321   0.393  0.00   1.00  1.33  0.098  0.294  alive
+1    food hit1 cos            0.455    0.201   0.487  -1.00  1.00  0.99  -      -      alive
+2    food hit1 sin            0.354    -0.004  0.418  -1.00  1.00  1.32  -      -      alive
+3    food hit2 strength       0.329    0.240   0.373  0.00   1.00  1.04  0.098  -      alive
+4    food hit2 cos            0.329    0.130   0.418  -1.00  1.00  1.01  -      -      alive
+5    food hit2 sin            0.297    0.018   0.367  -1.00  1.00  1.01  -      -      alive
+6    threat hit1 strength     0.012    0.006   0.060  0.00   0.99  2.48  0.208  0.538  alive
+7    threat hit1 cos          0.012    -0.005  0.078  -1.00  1.00  1.01  -      -      alive
+8    threat hit1 sin          0.011    -0.000  0.063  -1.00  1.00  1.26  -      -      alive
+9    threat hit2 strength     0.004    0.003   0.044  0.00   0.99  0.94  0.208  -      alive
+10   threat hit2 cos          0.004    -0.002  0.048  -1.00  1.00  0.97  -      -      alive
+11   threat hit2 sin          0.004    -0.000  0.038  -1.00  1.00  0.96  -      -      alive
+12   prey hit1 strength       0.008    0.005   0.058  0.00   1.00  1.01  0.172  0.355  alive
+13   prey hit1 cos            0.008    0.006   0.067  -1.00  1.00  0.99  -      -      alive
+14   prey hit1 sin            0.006    0.000   0.047  -1.00  1.00  0.93  -      -      alive
+15   prey hit2 strength       0.005    0.004   0.048  0.00   1.00  0.97  0.172  -      alive
+16   prey hit2 cos            0.005    0.003   0.052  -1.00  1.00  0.99  -      -      alive
+17   prey hit2 sin            0.004    0.000   0.040  -1.00  1.00  0.99  -      -      alive
+18   other hit1 strength      0.606    0.403   0.370  0.00   1.00  1.00  0.094  0.182  alive
+19   other hit1 cos           0.606    0.025   0.542  -1.00  1.00  1.01  -      -      alive
+20   other hit1 sin           0.566    0.017   0.549  -1.00  1.00  0.99  -      -      alive
+21   other hit2 strength      0.449    0.300   0.367  0.00   1.00  0.99  0.094  -      alive
+22   other hit2 cos           0.449    0.019   0.466  -1.00  1.00  1.01  -      -      alive
+23   other hit2 sin           0.420    0.017   0.474  -1.00  1.00  1.01  -      -      alive
+24   kin hit1 strength        0.313    0.197   0.320  0.00   1.00  1.06  0.125  0.349  alive
+25   kin hit1 cos             0.313    -0.000  0.393  -1.00  1.00  1.03  -      -      alive
+26   kin hit1 sin             0.294    0.001   0.394  -1.00  1.00  1.04  -      -      alive
+27   kin hit2 strength        0.149    0.110   0.271  0.00   1.00  1.02  0.125  -      alive
+28   kin hit2 cos             0.149    0.007   0.269  -1.00  1.00  1.02  -      -      alive
+29   kin hit2 sin             0.139    -0.004  0.270  -1.00  1.00  1.02  -      -      alive
+30   wall hit1 strength       0.051    0.024   0.113  0.00   0.95  1.00  0.088  -      alive
+31   wall hit1 cos            0.051    0.006   0.147  -1.00  1.00  1.02  -      -      alive
+32   wall hit1 sin            0.047    0.003   0.151  -1.00  1.00  1.01  -      -      alive
+33   wall hit2 strength       0.044    0.022   0.110  0.00   0.94  1.03  0.088  -      alive
+34   wall hit2 cos            0.044    0.004   0.136  -1.00  1.00  0.98  -      -      alive
+35   wall hit2 sin            0.041    0.002   0.140  -1.00  1.00  1.01  -      -      alive
+36   obstacle hit1 strength   0.070    0.034   0.141  0.00   1.00  1.03  0.098  -      alive
+37   obstacle hit1 cos        0.070    0.005   0.177  -1.00  1.00  1.03  -      -      alive
+38   obstacle hit1 sin        0.065    -0.003  0.185  -1.00  1.00  1.01  -      -      alive
+39   obstacle hit2 strength   0.053    0.028   0.131  0.00   1.00  1.05  0.098  -      alive
+40   obstacle hit2 cos        0.053    0.003   0.156  -1.00  1.00  0.99  -      -      alive
+41   obstacle hit2 sin        0.050    -0.001  0.163  -1.00  1.00  1.02  -      -      alive
+42   smoke hit1 strength      0.000    0.000   0.000  0.00   0.00  0.93  0.000  -      dead
+43   smoke hit1 cos           0.000    0.000   0.000  0.00   0.00  0.94  -      -      dead
+44   smoke hit1 sin           0.000    0.000   0.000  0.00   0.00  0.97  -      -      dead
+45   smoke hit2 strength      0.000    0.000   0.000  0.00   0.00  0.97  0.000  -      dead
+46   smoke hit2 cos           0.000    0.000   0.000  0.00   0.00  0.94  -      -      dead
+47   smoke hit2 sin           0.000    0.000   0.000  0.00   0.00  0.95  -      -      dead
+48   megafauna hit1 strength  0.131    0.061   0.179  0.00   1.00  1.27  0.154  -      alive
+49   megafauna hit1 cos       0.131    -0.021  0.250  -1.00  1.00  1.03  -      -      alive
+50   megafauna hit1 sin       0.125    -0.003  0.247  -1.00  1.00  1.32  -      -      alive
+51   megafauna hit2 strength  0.070    0.038   0.150  0.00   1.00  1.01  0.154  -      alive
+52   megafauna hit2 cos       0.070    -0.017  0.181  -1.00  1.00  1.01  -      -      alive
+53   megafauna hit2 sin       0.067    -0.002  0.177  -1.00  1.00  1.02  -      -      alive
+54   prey size0               0.008    -0.001  0.017  -0.54  0.24  0.98  -      -      alive
+55   prey speed0              0.008    0.001   0.017  0.00   0.73  0.96  -      -      alive
+56   prey closing0            0.008    0.000   0.015  -0.83  1.00  0.98  -      -      alive
+57   prey size1               0.005    -0.001  0.014  -0.54  0.24  0.96  -      -      alive
+58   prey speed1              0.005    0.001   0.014  0.00   0.62  0.97  -      -      alive
+59   prey closing1            0.005    0.000   0.012  -0.72  1.00  0.96  -      -      alive
+60   threat size              0.012    0.002   0.032  -0.20  0.91  1.00  -      -      alive
+61   threat speed             0.011    0.003   0.028  0.00   0.80  0.95  -      -      alive
+62   threat closing           0.012    0.000   0.020  -0.94  1.00  0.99  -      -      alive
+63   share threat             0.012    0.001   0.011  0.00   0.75  0.99  -      -      alive
+64   share prey               0.008    0.001   0.015  0.00   1.00  0.96  -      -      alive
+65   share other              0.606    0.133   0.160  0.00   1.00  1.02  -      -      alive
+66   share kin                0.313    0.035   0.062  0.00   1.00  1.04  -      -      alive
+67   food hue 1               0.454    -0.234  0.471  -0.85  1.00  1.05  -      -      alive
+68   food hue 2               0.328    -0.173  0.418  -0.85  1.00  1.06  -      -      alive
+69   energy                   1.000    0.433   0.306  0.00   1.00  0.94  -      -      alive
+70   forward speed            1.000    0.133   0.199  -1.49  1.61  0.92  -      -      alive
+71   lateral speed            1.000    0.004   0.127  -1.20  1.43  0.95  -      -      alive
+72   turn rate                1.000    -0.001  0.257  -0.98  0.97  0.96  -      -      alive
+73   size                     1.000    0.853   0.100  0.00   1.06  0.93  -      -      alive
+74   pregnant                 0.122    0.122   0.326  0.00   1.00  0.93  -      -      alive
+75   ready to mate            0.457    0.457   0.497  0.00   1.00  0.94  -      -      alive
+76   danger here              0.999    0.019   0.096  0.00   1.00  0.94  -      -      alive
+77   attack here              0.998    0.012   0.067  0.00   1.00  0.91  -      -      alive
+78   ate recently             0.125    0.069   0.207  0.00   0.97  0.94  -      -      alive
+79   bitten recently          0.001    0.001   0.024  0.00   0.97  0.86  -      -      dead
+80   type                     0.855    0.667   0.299  0.00   1.00  0.94  -      -      alive
+81   age                      1.000    0.074   0.086  0.00   1.00  0.95  -      -      alive
+82   temperature              0.999    0.603   0.191  0.00   1.00  0.95  -      -      alive
+83   distance from optimal    1.000    0.310   0.274  0.00   1.00  0.95  -      -      alive
+84   cold stress              0.112    0.057   0.197  0.00   1.00  0.93  -      -      alive
+85   heat stress              0.274    0.209   0.379  0.00   1.00  0.94  -      -      alive
+86   danger left              0.999    0.017   0.083  0.00   1.00  0.93  -      -      alive
+87   danger right             0.999    0.017   0.082  0.00   1.00  0.97  -      -      alive
+88   attack left              0.998    0.010   0.058  0.00   1.00  0.92  -      -      alive
+89   attack right             0.998    0.010   0.057  0.00   1.00  0.92  -      -      alive
+90   hunt here                0.999    0.000   0.004  0.00   1.00  0.91  -      -      alive
+91   hunt left                0.999    0.000   0.002  0.00   1.00  0.93  -      -      alive
+92   hunt right               0.999    0.000   0.002  0.00   1.00  0.95  -      -      alive
+93   alarm loudness           0.017    0.005   0.042  0.00   0.82  0.89  -      -      alive
+94   alarm ahead              0.017    0.002   0.089  -1.00  1.00  0.87  -      -      alive
+95   alarm side               0.017    0.000   0.083  -1.00  1.00  0.89  -      -      alive
+96   hunt loudness            0.000    0.000   0.005  0.00   0.79  0.84  -      -      dead
+97   hunt ahead               0.000    -0.000  0.011  -1.00  1.00  0.85  -      -      dead
+98   hunt side                0.000    0.000   0.008  -1.00  1.00  0.89  -      -      dead
+99   sex                      0.533    0.533   0.498  0.00   1.00  0.94  -      -      alive
+100  memory A                 1.000    -0.066  0.323  -1.00  0.98  0.95  -      -      alive
+101  memory B                 1.000    -0.000  0.332  -1.00  0.99  0.95  -      -      alive
+102  refuge bearing sin       1.000    0.002   0.705  -1.00  1.00  0.94  -      -      alive
+103  refuge bearing cos       1.000    0.008   0.702  -1.00  1.00  0.93  -      -      alive
+104  refuge near              0.648    0.287   0.278  0.00   1.00  0.92  -      -      alive
+105  sprint reserve           0.574    0.345   0.383  0.00   1.00  0.94  -      -      alive
+
+output    nonzero  mean    sd     fire share  chatter/100
+THRUST    1.000    0.330   0.400  0.748       0.39
+TURN      1.000    -0.003  0.348  -           -
+SPRINT    1.000    0.021   0.332  0.554       0.23
+MATE      1.000    -0.016  0.335  0.469       0.24
+BITE      1.000    0.119   0.317  0.640       0.23
+ALARM     1.000    -0.946  0.130  0.003       0.00
+SMOKE     1.000    -0.957  0.040  0.000       0.00
+HUNT      1.000    -0.957  0.045  0.000       0.00
+SPLIT     0.000    0.000   0.000  -           -
+MEMORY_A  1.000    -0.066  0.323  -           -
+MEMORY_B  1.000    -0.000  0.332  -           -
