@@ -19,7 +19,6 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     1. [Body genes](body-genes.md) - Phase 3 chooses and screens the trait spans and paired cost exponents with the calculator before adoption and training
     2. [Status effects](status-effects.md) - Phase 3 verifies and adopts the chosen effect numbers (`step5-d.json`) alongside body-genes.md Phase 3, and Phase 5 closes the remaining speed regression
     4. [Senses and motor](senses-and-motor.md) - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
-    5. [Chase physics and terrain](chase-physics.md) - heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle
     6. [Stillness](stillness.md) - the ambusher and the freezing prey; it changes the ray march every scene reads, so it follows the store and the turn
     7. [Hunter practice](hunter-practice.md) - the bite detectors and the within-lifetime gain, read once a hunter can reach its prey
     8. [Hunter learning](hunter-learning.md) - the refusal wires and the too-big body, after hunter-practice.md names what a hunter still gets wrong
@@ -48,12 +47,13 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     2. [Mobile view](mobile-view.md) - a phone is a second screen; after the TV and desktop experience is right
     3. [Deployment and community](deployment-and-community.md) - the last stage: the release flow is built, the community phases open once the app is worth sharing
 
-## Implemented (22)
+## Implemented (23)
 
 Describe shipped code. Trust these, and fix them when the code moves.
 
 - [Body temperature](body-temperature.md) - body temperature is in the sim core with the tuned defaults (T10, experiments `E11` to `E18`). Phase 1 is built and judged: the bench check (T11) and the confor...
 - [Brain inspection](brain-inspection.md) - Phase 1 dossier and Phase 2 inspection of both trained predators across `prey-ahead`, `prey-mid` and `prey-weak`
+- [Chase physics and terrain](chase-physics.md) - Phase 1 is built: the three kinematics detectors (#449), the E-CP-1 baseline and the premise read (E287). All three premise clauses fell, so Phase 2 is closed;...
 - [Continuous follow](continuous-follow.md) - follow frames a living subject and hands off after death
 - [Crisp renderer](crisp-renderer.md) - the WebGPU crisp renderer (WebGL2 fallback): the model catalogue, the clips, every layer, the hunt and the death; every Phase 1 budget is met at 1000 agents wit...
 - [Development workflow and gate](dev-workflow-and-gate.md) - workflow, gate and CI (Phase 1), and the legacy browser baseline in `bench/legacy-baseline.json` (Phase 2)
@@ -75,7 +75,7 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Sprint burst](sprint-burst.md) - Phase 1 detectors kept; Phase 2 gate not met on E210 (T3)
 - [Web presence](web-presence.md) - a designed icon in every size, Open Graph and Twitter cards, a full `<head>`, an installable web app manifest with a splash, `robots.txt` and `sitemap.xml`
 
-## In progress (33)
+## In progress (32)
 
 Partly built - the note says which phases are real.
 
@@ -84,7 +84,6 @@ Partly built - the note says which phases are real.
 - [Body genes](body-genes.md) - Phases 1, 2, 5 and 7 built and reviewed. Phase 3 built and reviewed (T19, 2026-11-27; T16 timed 2026-11-28, `bench.step_ms@500` +6.5% with the held bench, insid... _(validated 549bf6e, 2026-11-27)_ _(depends on [fair-chase.md](fair-chase.md))_
 - [Brain capacity and memory](brain-capacity-and-memory.md) - the big bang (user, 2026-10-30) is built: chunk B1 instruments, chunk B2 probes (`npm run probe:memory`) and chunk B3, the chosen brain (sparse mutation, silent... _(validated d6ca3e6, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [fitness-and-selection.md](fitness-and-selection.md), [evolution-evals.md](evolution-evals.md), [world-balance.md](world-balance.md))_
 - [Brain reflex tests](brain-reflex-tests.md) - Phase 1 built (522 genomes/s); Phase 5 built through T22. Open before `E-RT-1` (T23): T22a (`prey-too-big` drill fix), T22b (`reflexBars` dynamic derivation + r... _(validated 80f10d1, 2026-11-22)_ _(depends on [training.md](training.md))_
-- [Chase physics and terrain](chase-physics.md) - adds turning inertia, speed-coupled turn radius, asymmetric reverse thrust and terrain drag so chases are about momentum and landscape. Only Phase 1 T1 (the `sc... _(validated a8013e9, 2026-11-15)_ _(depends on [senses-and-motor.md](senses-and-motor.md), [sprint-burst.md](sprint-burst.md), [fair-chase.md](fair-chase.md))_
 - [Deployment and community](deployment-and-community.md) - Phase 1 (Release Please, `/v/`, `/s/`, `/next/` Functions, `preview.yml`, the D1 release index, `release-check`) Phases 1c and 1d are built, except T5 (live ver... _(validated 626f040, 2026-11-13)_ _(depends on [worker-and-renderer.md](worker-and-renderer.md), [evolution-rework.md](evolution-rework.md), [evolution-evals.md](evolution-evals.md), [v6-tidy-up-and-docs.md](v6-tidy-up-and-docs.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md))_
 - [Detector baseline](detector-baseline.md) - Phase 2 is built and reviewed (T8, T9, 2026-11-26): all 430 registered metrics read power and liveness from the season-12 baseline E276, and each served plan's... _(validated 495482d, 2026-11-19)_ _(depends on [metric-trust.md](metric-trust.md))_
 - [Eat choice](eat-choice.md) - Phases 1 to 5 are built: the eat choice is the default on `main` (E159 to E164, E173) and `grazeThrust` 0.6 is the default from season 10 (E171, E172); the `eva... _(validated e2455f2, 2026-11-11)_ _(depends on [metric-trust.md](metric-trust.md), [low-density-edge.md](low-density-edge.md))_
