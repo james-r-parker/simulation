@@ -207,6 +207,7 @@ describe('observeScenes', () => {
             'refuge',
             'refugeOutcome',
             'scent',
+            'search',
             'season',
             'seasonMap',
             'spend',

@@ -38,7 +38,7 @@ const NO_DEFENDER = 'no bite episode opened on a caller with a defender alive af
  * @param {number} cap the cap
  * @returns {Uint32Array} an empty histogram: `cap / bin` bins and one overflow bin
  */
-const histogram = (bin, cap) => new Uint32Array(Math.round(cap / bin) + 1);
+export const histogram = (bin, cap) => new Uint32Array(Math.round(cap / bin) + 1);
 
 /**
  * @param {Uint32Array} counts a histogram
@@ -46,7 +46,7 @@ const histogram = (bin, cap) => new Uint32Array(Math.round(cap / bin) + 1);
  * @param {number} bin the bin width
  * @returns {void}
  */
-function addReading(counts, value, bin) {
+export function addReading(counts, value, bin) {
     counts[Math.min(counts.length - 1, Math.floor(value / bin))] += 1;
 }
 
