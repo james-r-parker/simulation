@@ -11,7 +11,7 @@
   "after": "npm run eval -- --seeds 32 --ticks 200000 --policy map-elites-v6 --workers 24 --out evals/decisions/E284-hunter-search/defaults-floor-on.json",
   "verdicts": {},
   "effect": "no-difference",
-  "note": "Prediction held on view share and travel, falsified on range over travel (0.28). Gap first built count-weighted (p50 1.5 ticks, flicker), rebuilt time-weighted (1b3061a8): blind stretch p50 633 ticks (30 of 32 seeds over 300), long share 0.472 of hunter ticks. The user's guess is half right: long blind stretches yes; view share under 0.2 no (median 0.415, 3 of 32 seeds); travel not short (hunter 2730 px per 1k, 1.7x forager; range 780, 1.78x). The stretch p90 is at the 3000 cap on 18 of 32 seeds.",
+  "note": "Prediction held on view share and travel, falsified on range over travel (0.28). Gap first built count-weighted (p50 1.5 ticks, flicker), rebuilt time-weighted, then the stretch histogram sized to the run (1 tick bins below 1000, 50 tick bins to the run length): blind stretch p50 median 633 ticks (30 of 32 seeds over 300), p90 median 3225 (max 20475), long share 0.472 of hunter ticks. The user's guess is half right: long blind stretches yes; view share under 0.2 no (median 0.415, 3 of 32 seeds); travel not short (hunter 2730 px per 1k, 1.7x forager; range 780, 1.78x). Next: a reading that tells search from waiting (where a blind stretch ends).",
   "stream": "coordinator",
   "kind": "characterisation",
   "beforePolicy": "map-elites-v6",
