@@ -1,0 +1,21 @@
+{
+  "id": "E288",
+  "plan": "chase-physics.md",
+  "task": "T5",
+  "date": "2026-11-29",
+  "branch": "eval/chase-physics-p1",
+  "hypothesis": "chase-physics Phase 2: heading inertia (turnInertia), a speed-coupled turn (speedTurnDrag) and a weaker reverse (reverseThrustShare) are what real bodies have; each is screened alone and together against the snap-heading control, 16 seeds x 200000 ticks, floor on, map-elites-v6, season 13 keys.",
+  "prediction": "Written before the run (the plan's, with the premise read added): bank widens the fair band most and lowers eval.chase_catch_share a little (the hunter's wide sprint circle); inertia lowers eval.chase_turn_jitter by construction (mechanism check only) and leaves the catch and escape shares inside the screen margin; reverse moves nothing (reverse thrust is used in about 1 percent of chases); all reads hunters alive on fewer seeds than bank. No arm moves a scene metric beyond the screen's margin, since the premise readings of E287 predict no scene gain; a screen is a lead, not a verdict.",
+  "targets": ["eval.chase_catch_share", "eval.chase_escape_share", "eval.hunt_abort_rate"],
+  "before": "control arm (turnInertia 0, speedTurnDrag 0, reverseThrustShare 1)",
+  "after": "npm run screen -- --grid evals/screens/chase-kinematics.grid.json --workers 8",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Run in flight.",
+  "stream": "chase-physics",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "no-verdict",
+  "reports": ["evals/decisions/E288-chase-kinematics/results.md"]
+}
