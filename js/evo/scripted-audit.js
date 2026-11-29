@@ -4,7 +4,7 @@
 
 import { RAY_CHANNELS } from '../sim/brain-layout.js';
 import { nearestClassRay } from './observer-tick.js';
-import { CH_FOOD, SEEK_THRUST, eachAlive, turnTowards, writeForage } from './scripted-parts.js';
+import { CH_FOOD, SEEK_THRUST, eachAlive, turnTowards, writeForage, writeHeldForage } from './scripted-parts.js';
 
 /** @typedef {import('./scripted-parts.js').ControllerFactory} ControllerFactory */
 
@@ -23,7 +23,7 @@ export const REVERSE_THRUST = -0.4;
  * @type {ControllerFactory}
  */
 function patchCircler() {
-    return eachAlive((w, slot) => writeForage(w, slot, SEEK_THRUST, CIRCLE_TURN));
+    return eachAlive((w, slot) => writeHeldForage(w, slot, SEEK_THRUST, CIRCLE_TURN));
 }
 
 /**
@@ -31,7 +31,7 @@ function patchCircler() {
  * @type {ControllerFactory}
  */
 function patchCirclerRight() {
-    return eachAlive((w, slot) => writeForage(w, slot, SEEK_THRUST, -CIRCLE_TURN));
+    return eachAlive((w, slot) => writeHeldForage(w, slot, SEEK_THRUST, -CIRCLE_TURN));
 }
 
 /**
