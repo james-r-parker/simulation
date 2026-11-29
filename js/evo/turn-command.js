@@ -1,6 +1,7 @@
 // The one place a scripted body allows for `turnInertia` (chase-physics): the sim keeps that share of last tick's turn
 // (`turnOf` in js/sim/physics.js), so the `TURN` output that gives a wanted turn this tick is the wanted turn less the
-// share carried, over the share the output still sets. Every scripted brain, oracle and scene brain steers through it.
+// share carried, over the share the output still sets. The oracles and scene brains that steer to a target use it (`steer`);
+// a reactive controller (`write` of scripted-parts: turn toward a ray, a circler) holds the turn it gives and the body ramps to it.
 
 import { GROUP, LANE_ID, liveIn } from '../sim/effects.js';
 

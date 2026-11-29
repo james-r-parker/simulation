@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUTPUT_COUNT, OUTPUT_INDEX } from '../../js/sim/brain-layout.js';
+import { OUTPUT_INDEX } from '../../js/sim/brain-layout.js';
 import { stageArena } from '../../js/evo/chase-arena.js';
 import { actAll } from '../../js/sim/physics.js';
 import { write } from '../../js/evo/scripted-parts.js';
@@ -56,15 +56,11 @@ describe('carriedTurn', () => {
         expect(carriedTurn(w, 0, -5)).toBe(-1);
     });
 
-    it('is what a scripted brain writes: write holds the turn as given at 0 and the compensated one under inertia', () => {
-        const snap = world(0);
-        write(snap, 0, 1, 0.3);
-        expect(snap.outputs[OUTPUT_COUNT * 0 + OUTPUT_INDEX.TURN]).toBeCloseTo(0.3, 6);
+    it('is not applied by write: a reactive controller holds the turn it gives, and the body ramps to it', () => {
         const lag = world(0.5);
         lag.turnRate[0] = 0.04;
         write(lag, 0, 1, 0.3);
-        expect(lag.outputs[OUTPUT_INDEX.TURN]).toBeCloseTo(carriedTurn(lag, 0, 0.3), 6);
-        expect(lag.outputs[OUTPUT_INDEX.TURN]).toBeLessThan(0.6);
+        expect(lag.outputs[OUTPUT_INDEX.TURN]).toBeCloseTo(0.3, 6);
     });
 });
 
