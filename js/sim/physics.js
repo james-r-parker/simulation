@@ -64,7 +64,7 @@ function turnOf(world, i) {
     const { config, vx, vy, turnRate } = world;
     let turn = world.outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
     if (config.speedTurnDrag !== 0) {
-        turn /= 1 + (config.speedTurnDrag * Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i])) / config.maxVelocity;
+        turn /= 1 + (config.speedTurnDrag * Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i])) / world.lanes.maxVelocity[i];
     }
     const inertia = config.turnInertia;
     return inertia === 0 ? turn : inertia * turnRate[i] + (1 - inertia) * turn;
