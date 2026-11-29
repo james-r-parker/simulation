@@ -1,0 +1,23 @@
+// The one place a scripted body allows for `turnInertia` (chase-physics): the sim keeps that share of last tick's turn
+// (`turnOf` in js/sim/physics.js), so the `TURN` output that gives a wanted turn this tick is the wanted turn less the
+// share carried, over the share the output still sets. Every scripted brain, oracle and scene brain steers through it.
+
+import { GROUP, LANE_ID, liveIn } from '../sim/effects.js';
+
+/**
+ * @param {Record<string, any>} world the world
+ * @param {number} slot the steering body
+ * @param {number} wanted the `TURN` output that would give the wanted turn from a body with nothing carried (a fraction of
+ *   its live turn rate; not clamped)
+ * @returns {number} the output to hold: `wanted` itself at `turnInertia` 0 (or none), else the wanted turn less the carried
+ *   share, over the share the output sets, clamped to [-1, 1]
+ */
+export function carriedTurn(world, slot, wanted) {
+    const inertia = world.config?.turnInertia;
+    if (!inertia) {
+        return wanted;
+    }
+    const live = liveIn(world, slot, GROUP.MOTION, LANE_ID.maxTurn);
+    const carried = live > 0 ? (inertia * world.turnRate[slot]) / live : 0;
+    return Math.max(-1, Math.min(1, (wanted - carried) / (1 - inertia)));
+}

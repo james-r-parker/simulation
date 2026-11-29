@@ -3,6 +3,7 @@
 // hunter oracle holds its heading and speed while a cloud lies on its line to the target (the segment-disc test of the
 // budget), as the budget assumes. Each reading carries the field name of the formula it checks.
 
+import { carriedTurn } from './turn-command.js';
 import { OUTPUT_COUNT, OUTPUT_INDEX } from '../sim/brain-layout.js';
 import { detCos, detSin } from '../sim/det-math.js';
 import { ARENA_CENTRE, stageArena } from './chase-arena.js';
@@ -193,7 +194,10 @@ function releaserBrain({ defender, aim, reaction, threshold }) {
             const { config } = world;
             const fat = 1 - (config.fatSlowShare * world.energy[defender]) / world.lanes.maxEnergy[defender];
             const rate = world.lanes.maxTurn[defender] * fat;
-            world.outputs[row + OUTPUT_INDEX.TURN] = Math.max(-1, Math.min(1, gap / rate));
+            world.outputs[row + OUTPUT_INDEX.TURN] = Math.max(
+                -1,
+                Math.min(1, carriedTurn(world, defender, gap / rate)),
+            );
         }
     };
     return Object.assign(brain, { state });

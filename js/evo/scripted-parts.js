@@ -12,6 +12,7 @@ import {
 } from '../sim/brain-layout.js';
 import { detCos, detSin } from '../sim/det-math.js';
 import { turnTowards } from '../sim/merit-state.js';
+import { carriedTurn } from './turn-command.js';
 import { nextFloat } from '../sim/rng.js';
 import { nearestClassRay } from './observer-tick.js';
 
@@ -58,7 +59,7 @@ export function write(world, slot, thrust, turn) {
     const o = slot * OUTPUT_COUNT;
     world.outputs.fill(0, o, o + OUTPUT_COUNT);
     world.outputs[o + OUTPUT_INDEX.THRUST] = thrust;
-    world.outputs[o + OUTPUT_INDEX.TURN] = turn;
+    world.outputs[o + OUTPUT_INDEX.TURN] = carriedTurn(world, slot, turn);
     world.outputs[o + OUTPUT_INDEX.SPLIT] = SCRIPTED_SPLIT;
 }
 
@@ -120,7 +121,8 @@ export function seekFood(world, slot, bite = true) {
  * @returns {void}
  */
 export function setOutput(world, slot, output, value) {
-    world.outputs[slot * OUTPUT_COUNT + output] = value;
+    world.outputs[slot * OUTPUT_COUNT + output] =
+        output === OUTPUT_INDEX.TURN ? carriedTurn(world, slot, value) : value;
 }
 
 /** `wanderer`'s slow random turn: the per-tick step and the bound, as fractions of `maxTurn`. */

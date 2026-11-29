@@ -6,6 +6,7 @@
 import { OUTPUT_COUNT, OUTPUT_INDEX } from '../sim/brain-layout.js';
 import { HEARD_STRIDE } from '../sim/agent-arrays.js';
 import { detCos, detSin } from '../sim/det-math.js';
+import { carriedTurn } from './turn-command.js';
 
 const PI = Math.PI;
 const TWO_PI = 2 * PI;
@@ -54,14 +55,7 @@ export function steer(world, slot, aim) {
     if (dot < 0) {
         return Math.sign(cross) || 1;
     }
-    // With `turnInertia` the body keeps part of last tick's turn, so the command that closes the gap in one tick is the
-    // wanted rate less that carried share, over the share the command still sets (the snap heading at 0).
-    const inertia = world.config.turnInertia;
-    if (!inertia) {
-        return Math.max(-1, Math.min(1, cross / rate));
-    }
-    const wanted = (cross - inertia * world.turnRate[slot]) / (1 - inertia);
-    return Math.max(-1, Math.min(1, wanted / rate));
+    return Math.max(-1, Math.min(1, carriedTurn(world, slot, cross / rate)));
 }
 
 /**
