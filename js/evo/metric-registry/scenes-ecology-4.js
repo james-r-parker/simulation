@@ -110,7 +110,7 @@ export const SCENES_ECOLOGY_4 = {
         module: 'js/evo/scene-search.js',
         meaning:
             'How long, in ticks, the blind stretch a typical blind hunter tick sits in lasts (a stretch is a run of ticks with no prey on any ray): lower means prey comes back into view sooner.',
-        counts: 'Median, over the alive canHunt ticks after burn-in with no prey on any ray, of the length of the blind stretch the tick belongs to (time-weighted: a stretch of L ticks counts L times), from a 1 tick histogram capped at 3000 (the cap for a longer stretch). A stretch open at death or at the end is closed there.',
+        counts: 'Median, over the alive canHunt ticks after burn-in with no prey on any ray, of the length of the blind stretch the tick belongs to (time-weighted: a stretch of L ticks counts L times), from a histogram of 1 tick bins below 1000 ticks and 50 tick bins from there up to the run length (the centre of the bin). A stretch open at death or at the end is closed there.',
         unit: 'ticks',
         direction: 'watch',
         intended: 'lower',
@@ -122,7 +122,7 @@ export const SCENES_ECOLOGY_4 = {
         module: 'js/evo/scene-search.js',
         meaning:
             'The long tail of the blind stretch a hunter tick sits in, in ticks: lower means hunters rarely go long without sight of prey.',
-        counts: 'The 0.9 quantile of the same time-weighted blind stretches as eval.hunter_blind_stretch_p50, from the same 1 tick histogram capped at 3000.',
+        counts: 'The 0.9 quantile of the same time-weighted blind stretches as eval.hunter_blind_stretch_p50, from the same histogram.',
         unit: 'ticks',
         direction: 'watch',
         intended: 'lower',

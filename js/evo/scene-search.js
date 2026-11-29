@@ -8,7 +8,7 @@
 //   into view, when the hunter dies, its slot is freed or it changes group, or at the end of the run (an open stretch is closed
 //   there, in `searchMetrics`: dropping it would bias long stretches out). The stretch's length L enters a 1-tick histogram with
 //   weight L (time-weighted, so each blind tick reads the length of the stretch it sits in, and one-tick ray flicker does not
-//   dominate), capped at `GAP_CAP` (a longer stretch lands in the overflow bin and reads as the cap): `eval.hunter_blind_stretch_p50`
+//   dominate), in 1-tick bins up to `FINE_TO` ticks and `COARSE_BIN`-tick bins beyond, up to the run's length (`runTicks`, or `DEFAULT_RUN` when it is not given), so no stretch the run can hold overflows: `eval.hunter_blind_stretch_p50`
 //   and `_p90`, the centre of the bin the quantile falls in. `eval.hunter_blind_long_share` is the share of hunter ticks inside a
 //   stretch of `LONG_STRETCH` ticks or more. The stretch before a hunter's first sighting counts, from the tick it is tracked.
 // - the path: a stretch of `STRETCH` alive ticks per agent. The path is the sum of per-tick centre moves, the range the straight
@@ -28,8 +28,11 @@ import { addReading, histogram } from './scene-escort.js';
 
 /** Alive ticks per path stretch (the "per 1k" of the metric names). */
 export const STRETCH = 1000;
-/** The blind-stretch histogram's cap in ticks (1 tick bins); a longer stretch lands in the overflow bin and reads as the cap. */
-export const GAP_CAP = 3000;
+/** The blind-stretch histogram: 1-tick bins below `FINE_TO` ticks (the median is exact there), `COARSE_BIN`-tick bins from it up. */
+export const FINE_TO = 1000;
+export const COARSE_BIN = 50;
+/** The run length the stretch histogram spans when the detector is created without one. */
+export const DEFAULT_RUN = 200000;
 /** A blind stretch of this many ticks or more is long. */
 export const LONG_STRETCH = 100;
 /** The path and range histograms' bin width and cap in px; a reading at or above the cap lands in the overflow bin. */
@@ -71,10 +74,11 @@ export function histogramQuantile(counts, bin, q) {
 
 /**
  * @param {Readonly<Record<string, any>>} config the world's config (`maxAgents`)
+ * @param {{runTicks?: number}} [context] the run length in ticks, which sizes the stretch histogram
  * @returns {Record<string, any>} an empty search scene: per slot the group, last and stretch-start positions, stretch path and
  *   count and the sighting state; per group the path and range histograms; the hunters' time-weighted blind-stretch histogram, the ticks in long stretches and the view counts
  */
-export function createSearchScene(config) {
+export function createSearchScene(config, { runTicks = DEFAULT_RUN } = {}) {
     const n = config.maxAgents;
     return {
         group: new Uint8Array(n),
@@ -87,7 +91,7 @@ export function createSearchScene(config) {
         unseen: new Uint32Array(n),
         travel: [histogram(PATH_BIN, PATH_CAP), histogram(PATH_BIN, PATH_CAP)],
         range: [histogram(PATH_BIN, PATH_CAP), histogram(PATH_BIN, PATH_CAP)],
-        gap: histogram(1, GAP_CAP),
+        gap: new Uint32Array(stretchBin(Math.max(runTicks, FINE_TO), Infinity) + 1),
         longTicks: 0,
         hunterTicks: 0,
         viewTicks: 0,
@@ -123,6 +127,22 @@ function preyInView(world, slot) {
 }
 
 /**
+ * @param {number} length a blind stretch's length in ticks
+ * @param {number} last the last bin's index (`Infinity` for none)
+ * @returns {number} its bin: the length itself below `FINE_TO`, then one bin per `COARSE_BIN` ticks, clamped to the last
+ */
+function stretchBin(length, last) {
+    const bin = length < FINE_TO ? length : FINE_TO + Math.floor((length - FINE_TO) / COARSE_BIN);
+    return Math.min(last, bin);
+}
+
+/**
+ * @param {number} bin a stretch bin
+ * @returns {number} the centre of the bin in ticks
+ */
+const stretchCentre = (bin) => (bin < FINE_TO ? bin + 0.5 : FINE_TO + (bin - FINE_TO) * COARSE_BIN + COARSE_BIN / 2);
+
+/**
  * Files a closed blind stretch of `length` ticks, weighted by its length.
  * @param {Record<string, any>} scene the search scene
  * @param {number} length the stretch's length in ticks (0 files nothing)
@@ -132,7 +152,7 @@ function closeStretch(scene, length) {
     if (length === 0) {
         return;
     }
-    scene.gap[Math.min(scene.gap.length - 1, length)] += length;
+    scene.gap[stretchBin(length, scene.gap.length - 1)] += length;
     if (length >= LONG_STRETCH) {
         scene.longTicks += length;
     }
@@ -244,6 +264,16 @@ function medianOf(hist, group) {
 }
 
 /**
+ * @param {Uint32Array} gap the time-weighted stretch histogram
+ * @param {number} q the quantile
+ * @returns {number | null} the centre of the bin the quantile falls in, or null when empty
+ */
+function stretchQuantile(gap, q) {
+    const at = histogramQuantile(gap, 1, q);
+    return at === null ? null : stretchCentre(Math.floor(at));
+}
+
+/**
  * @param {Record<string, any>} scene the search scene
  * @returns {import('./metrics-stats.js').MetricRecord} the eight readings
  */
@@ -253,12 +283,12 @@ export function searchMetrics(scene) {
     for (let s = 0; s < scene.group.length; s++) {
         const open = scene.group[s] === HUNTING ? scene.unseen[s] : 0;
         if (open > 0) {
-            gap[Math.min(gap.length - 1, open)] += open;
+            gap[stretchBin(open, gap.length - 1)] += open;
             longTicks += open >= LONG_STRETCH ? open : 0;
         }
     }
-    const b50 = histogramQuantile(gap, 1, 0.5);
-    const b90 = histogramQuantile(gap, 1, 0.9);
+    const b50 = stretchQuantile(gap, 0.5);
+    const b90 = stretchQuantile(gap, 0.9);
     return {
         'eval.hunter_prey_view_share':
             scene.hunterTicks === 0 ? none(NO_HUNTER) : ok(scene.viewTicks / scene.hunterTicks),
@@ -276,7 +306,7 @@ export function searchMetrics(scene) {
 export const searchDetector = {
     name: 'search',
     modules: ['js/evo/scene-search.js'],
-    create: (config) => createSearchScene(config),
+    create: (config, context) => createSearchScene(config, context),
     onTick: (scene, world) => tickSearch(scene, world),
     on: {
         AGENT_DIED: (scene, world, o) => {

@@ -3,7 +3,8 @@ import { CH_PREY, RAY_CHANNELS } from '../../js/sim/brain-layout.js';
 import { BURN_IN_TICKS } from '../../js/evo/burn-in.js';
 import {
     createSearchScene,
-    GAP_CAP,
+    COARSE_BIN,
+    FINE_TO,
     histogramQuantile,
     LONG_STRETCH,
     PATH_BIN,
@@ -126,18 +127,44 @@ describe('scene-search: the prey view', () => {
         expect(METRICS(scene)['eval.hunter_blind_long_share'].value).toBe(1);
     });
 
-    it('reads a stretch past the cap as the cap, and nothing without a blind hunter tick', () => {
+    it('reads nothing without a blind hunter tick', () => {
         const world = makeWorld();
         const scene = createSearchScene({ maxAgents: N });
         step(scene, world);
         setPrey(world, 0, 0);
         step(scene, world);
         expect(METRICS(scene)['eval.hunter_blind_stretch_p50']).toMatchObject({ value: null });
-        setPrey(world, 0, 0, false);
-        for (let t = 0; t < GAP_CAP + 5; t++) {
+    });
+
+    it('reads a 5000 tick stretch within its bin, not at a cap, and stays exact below FINE_TO', () => {
+        const world = makeWorld();
+        const scene = createSearchScene({ maxAgents: N }, { runTicks: 20000 });
+        step(scene, world);
+        for (let t = 0; t < 5000; t++) {
             step(scene, world);
         }
-        expect(METRICS(scene)['eval.hunter_blind_stretch_p50'].value).toBe(GAP_CAP + 0.5);
+        const read = METRICS(scene)['eval.hunter_blind_stretch_p90'].value;
+        expect(Math.abs(read - 5000)).toBeLessThanOrEqual(COARSE_BIN / 2);
+        expect(scene.gap.length).toBeLessThan(FINE_TO + 20000 / COARSE_BIN + 2);
+        const short = createSearchScene({ maxAgents: N });
+        const w2 = makeWorld();
+        step(short, w2);
+        for (let t = 0; t < 999; t++) {
+            step(short, w2);
+        }
+        expect(METRICS(short)['eval.hunter_blind_stretch_p50'].value).toBe(999.5);
+    });
+
+    it('clamps a stretch longer than the run it was sized for into the last bin', () => {
+        const world = makeWorld();
+        const scene = createSearchScene({ maxAgents: N }, { runTicks: 1200 });
+        step(scene, world);
+        for (let t = 0; t < 3000; t++) {
+            step(scene, world);
+        }
+        expect(METRICS(scene)['eval.hunter_blind_stretch_p50'].value).toBe(
+            FINE_TO + (scene.gap.length - 1 - FINE_TO) * COARSE_BIN + COARSE_BIN / 2,
+        );
     });
 });
 
