@@ -196,8 +196,6 @@ export const DEFAULTS = deepFreeze({
     unitKnockoutRate: 0, // unit-knockout Phase 1: probability per mutated birth of knocking out one hidden unit (off by default)
     weightDecay: 0.005, // brain plan big bang (H2): per birth shrink of the wIn rows of silent inputs (the world's input-activity mask); 0 is off
     instinctWeight: 1, // brain plan big bang, survival screen (instinct): the innate reflex prior of a random genome (js/evo/instinct.js), as a newborn animal has reflexes before it learns; 0 is random genomes
-    instinctAlarm: 0, // innate-calls R1 (E286): a non-hunter's innate threat-strength-into-ALARM skip weight, x instinctWeight, in [0, 4]; 0 is off
-    instinctHuntCall: 0, // innate-calls R2 (E286): a hunter's innate prey-strength-into-HUNT skip weight, x instinctWeight, in [0, 4]; 0 is off
     traitMutationSigma: 0.1, // body-genes T33: the step of a trait gene's mutation (the constant TRAIT_SIGMA before)
     traitGeneClamp: 3, // body-genes T33: a trait gene is clamped to plus or minus this after mutation; tanh(3) is 0.995, so a gene cannot drift into the flat part of the curve
     sizeTurn: 0, // body-genes T13: the size trait's cost, the turn rate x r^-sizeTurn; 0 is off
