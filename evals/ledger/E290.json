@@ -9,13 +9,17 @@
   "targets": [],
   "before": "evals/decisions/E290-chase-inertia-staged/control.config.json (snap heading)",
   "after": "evals/decisions/E290-chase-inertia-staged/inertia.config.json (turnInertia 0.5)",
-  "verdicts": {},
+  "verdicts": {
+    "drill references": "no-difference",
+    "reflex gates": "no-difference",
+    "probe:learn prey-ahead populations": "no-difference"
+  },
   "effect": "no-difference",
-  "note": "Drill references within 0.03 and reflex gates identical (all valid); probe:learn still running (t4a-learn-control, t4a-learn-inertia).",
+  "note": "Prediction held: drill references within 0.03, all reflex cases valid, probe:learn food-ahead 8/8 both arms, prey-ahead 7/8 control against 6/8 inertia (Fisher p 1). Nothing blocks adoption.",
   "stream": "chase-physics",
-  "kind": "characterisation",
+  "kind": "compare",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",
-  "outcome": "no-verdict",
+  "outcome": "finding",
   "reports": ["evals/decisions/E290-chase-inertia-staged/results.md"]
 }

@@ -33,8 +33,17 @@ The turn gain the hunt and flee reflexes seed (`applyHunterReflex` in `js/evo/in
 `approach-prey` and `flee-threat` cases above: reference 1.00 in both arms. The interface-motor tests
 (`test/sim/interface-motor.test.js`) pass at the neutral defaults; they build their own config and were not run with inertia.
 
-## In flight
+## The learn probe
 
-`probe:learn` on `food-ahead,prey-ahead`, 8 populations x 200 generations, control and inertia: runs `t4a-learn-control`
-and `t4a-learn-inertia` (4 workers each), outputs `learn-control.json` and `learn-inertia.json` here. The reading is
-appended when they finish.
+`npm run probe:learn -- --lessons food-ahead,prey-ahead` (8 populations x 200 generations, random brains, runs
+`t4a-learn-control` and `t4a-learn-inertia`; `learn-control.json`, `learn-inertia.json`):
+
+| Lesson     | Arm     | Best | Mean | Populations at 0.9 | Median generations |
+| ---------- | ------- | ---- | ---- | ------------------ | ------------------ |
+| food-ahead | control | 1.00 | 1.00 | 8 of 8             | 1                  |
+| food-ahead | inertia | 1.00 | 1.00 | 8 of 8             | 1                  |
+| prey-ahead | control | 0.97 | 0.73 | 7 of 8             | 22                 |
+| prey-ahead | inertia | 1.00 | 0.70 | 6 of 8             | 19.5               |
+
+Both lessons are still reached; 7 against 6 of 8 is noise (Fisher exact p 1). The prediction held on every clause, so
+nothing blocks adoption.
