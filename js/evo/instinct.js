@@ -100,6 +100,24 @@ export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull 
 }
 
 /**
+ * Fills a row as the live world draws a newborn: `randomWeights`, then the instinct. The one rule behind `randomGenome`
+ * and the learn probe's and the lesson table's instinct brains.
+ * @param {Float32Array} row the row to fill
+ * @param {{layout: Readonly<Record<string, any>>, rng: import('../sim/rng.js').Rng}} draw the layout and the stream
+ * @param {{config: Readonly<Record<string, any>>, canHunt: boolean}} body the config and whether the body hunts
+ * @returns {void}
+ */
+export function drawInstinctGenome(row, { layout, rng }, { config, canHunt }) {
+    randomWeights(row, layout, rng, config.leakGeneStart);
+    applyInstinct(row, layout, {
+        weight: config.instinctWeight,
+        herdWary: config.herdWary,
+        canHunt,
+        kinPull: config.kinPullWeight,
+    });
+}
+
+/**
  * A random genome for a new agent: `randomWeights`, then the instinct for the agent's specialisation.
  * @param {Record<string, any>} world the world (`config`, `layout`, `spec`)
  * @param {number} slot the agent, whose `spec` is already set
@@ -108,11 +126,5 @@ export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull 
  */
 export function randomGenome(world, slot, { row, rng }) {
     const { config, layout } = world;
-    randomWeights(row, layout, rng, config.leakGeneStart);
-    applyInstinct(row, layout, {
-        weight: config.instinctWeight,
-        herdWary: config.herdWary,
-        canHunt: specParams(config, world.spec[slot]).canHunt,
-        kinPull: config.kinPullWeight,
-    });
+    drawInstinctGenome(row, { layout, rng }, { config, canHunt: specParams(config, world.spec[slot]).canHunt });
 }

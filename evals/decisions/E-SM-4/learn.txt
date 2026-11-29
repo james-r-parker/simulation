@@ -1,0 +1,8 @@
+lesson         reached (best)  mean  populations at 0.9  median generations to reach
+food-ahead     1.00            1.00  8 of 8              1
+prey-ahead     0.97            0.73  7 of 8              22
+prey-crossing  0.97            0.58  5 of 8              30
+prey-weak      1.00            0.93  8 of 8              17
+prey-mid       1.00            0.80  7 of 8              19
+pack-converge  1.00            0.82  7 of 8              8
+kin-spared     0.00            0.00  0 of 8              -

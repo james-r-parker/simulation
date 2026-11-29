@@ -84,3 +84,9 @@ non-defender cases.
 | 3 Principle check | The refusal line is detector-not-reward: the partial step may be added to the learn probe (a detector) and never to fitness, merit or rank; a graded stage is a change to the world a run happens in, which is allowed. No input is added; no scripted mode. Not refused; the probe may read a graded win, selection may not pay for it.                                                                                               |
 | 4 Prediction      | Held in two of three clauses (above). Next detector: the learn probe on a graded win for `prey-ahead` (the chase-then-bite stages) with 8 populations; reached on over half of populations within 200 generations would say the lesson is trainable once it has a gradient.                                                                                                                                                            |
 | 5 Task rows       | Handed, not built here: (a) a better `prey-ahead` oracle and a graded win in the learn probe [judgement] (a Phase 4 row once T13 names it); (b) the reference minus reached gap on the kill drills goes to [brain-capacity-and-memory.md](../../../docs/designs/brain-capacity-and-memory.md) and [training-stages.md](../../../docs/designs/training-stages.md) as the lesson table's reading (a gradient stage, not a bigger brain). |
+
+**Correction (2026-11-29).** The learn probe's start population was drawn with bare `randomWeights`, without the
+`applyInstinct` prior every live newborn carries (`randomGenome` in `js/evo/instinct.js`). The "no gradient to a kill"
+reading above is therefore a reading of brains no live hunter is born with; the probe is re-run on the live prior in
+[E-SM-4](../E-SM-4/results.md), which supersedes the learn column and the "Reading" bullet on the kill drills. The oracle,
+reader and random columns are unchanged.

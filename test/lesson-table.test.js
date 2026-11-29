@@ -32,13 +32,15 @@ describe('formatLessonTable', () => {
                 oracle: { wins: 8, trials: 10 },
                 reader: { wins: 5, trials: 10 },
                 random: { wins: 4, trials: 40 },
+                instinct: { wins: 20, trials: 40 },
                 learn: { best: 0.5, hit: 0, populations: 8, medianGenerations: null },
                 champion: null,
             },
         ]);
         const [head, row] = text.split('\n');
         expect(head).toContain('oracle');
-        expect(row).toMatch(/^prey-ahead\s+0\.80 \[0\.49\]\s+0\.50 \[0\.24\]\s+0\.10 /);
+        expect(head).toContain('instinct');
+        expect(row).toMatch(/^prey-ahead\s+0\.80 \[0\.49\]\s+0\.50 \[0\.24\]\s+0\.10 \[[0-9.]+\]\s+0\.50 /);
         expect(row).toContain('0.50, 0 of 8 (never)');
         expect(row.trimEnd().endsWith('-')).toBe(true);
     });
@@ -52,6 +54,7 @@ describe('formatLessonTable: a lesson with no oracle and no learn bar', () => {
                 oracle: null,
                 reader: { wins: 1, trials: 2 },
                 random: { wins: 0, trials: 4 },
+                instinct: { wins: 1, trials: 4 },
                 learn: null,
                 champion: 0.25,
             },
@@ -60,6 +63,7 @@ describe('formatLessonTable: a lesson with no oracle and no learn bar', () => {
                 oracle: { wins: 2, trials: 2 },
                 reader: { wins: 2, trials: 2 },
                 random: { wins: 0, trials: 4 },
+                instinct: { wins: 1, trials: 4 },
                 learn: { best: 1, hit: 8, populations: 8, medianGenerations: 3 },
                 champion: null,
             },

@@ -8,8 +8,10 @@ import { brainLayout } from '../sim/brain-layout.js';
 import { createConfig } from '../sim/config.js';
 import { resolveMutationRate } from '../sim/mutation-rate.js';
 import { createRng, fork } from '../sim/rng.js';
+import { specParams } from '../sim/spec-params.js';
 import { drillSubject } from './drill.js';
-import { SIGMA_START, mutateSigma, mutateWeights, randomWeights } from './mutation.js';
+import { drawInstinctGenome } from './instinct.js';
+import { SIGMA_START, mutateSigma, mutateWeights } from './mutation.js';
 import { mutateTraits } from './trait-inherit.js';
 import { knockOutUnit } from './unit-knockout.js';
 
@@ -87,14 +89,15 @@ export function breed(parents, { count, config, rng }) {
 /**
  * @param {import('./drill-scenarios.js').Drill} drill the lesson
  * @param {{seed: number, population: number, config: Readonly<Record<string, any>>}} start the seed, the size and the config
- * @returns {Brain[]} random brains, drawn as the live trainer draws a random genome
+ * @returns {Brain[]} brains drawn as the live world draws a newborn: random weights plus the innate instinct (`drawInstinctGenome`)
  */
-function randomPopulation(drill, { seed, population, config }) {
+export function randomPopulation(drill, { seed, population, config }) {
     const layout = brainLayout(config);
     const rng = fork(createRng(seed), `learn-probe:${drill.name}:init`);
+    const canHunt = specParams(config, drill.spec).canHunt;
     return Array.from({ length: population }, () => {
         const row = new Float32Array(layout.weightCount);
-        randomWeights(row, layout, rng, config.leakGeneStart);
+        drawInstinctGenome(row, { layout, rng }, { config, canHunt });
         return { row, sigma: SIGMA_START };
     });
 }
