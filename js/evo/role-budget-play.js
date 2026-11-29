@@ -67,13 +67,13 @@ function steerXY(b, ax, ay) {
         return Math.sign(cross) || 1;
     }
     // The body carries `turnInertia` of last tick's turn: `carriedTurn` of turn-command.js, with the live turn rate the sim reads
-    // (the base lane under the fat factor) for the carried share.
+    // (the base lane under the fat factor) for the wanted turn and the carried share, as `steer` does under inertia.
     const { inertia } = b.p.turnRate;
     if (inertia === 0) {
         return Math.max(-1, Math.min(1, cross / b.p.turnRate.max));
     }
     const live = b.p.turnRate.max * fatOf(b);
-    return Math.max(-1, Math.min(1, (cross / b.p.turnRate.max - (inertia * b.turnRate) / live) / (1 - inertia)));
+    return Math.max(-1, Math.min(1, (cross - inertia * b.turnRate) / ((1 - inertia) * live)));
 }
 
 /**
