@@ -10,6 +10,7 @@ import { EFFECTS } from './effect-list.js';
 import { LANE_ID, LEVEL, NUMBER, REF, RESULT, SHARE, compileRef, numberOf } from './effect-refs.js';
 import { raiseEffect } from './effect-raise.js';
 import { ruleFactor } from './effect-factor.js';
+import { GROUP_READERS } from './effect-group-readers.js';
 import { GROUP, compileGroups, foldGroup, liveIn } from './effect-group.js';
 import { GATE, GATE_COUNT, compileGates, compileRules, compileThen } from './effect-compile.js';
 
@@ -285,7 +286,7 @@ export class EffectSystem {
     refreshConfig(world) {
         world.effectConfig = Float64Array.from(this.configKeys, (key) => world.config[key]);
         world.laneRules = this.rules.map((rules) => rules?.filter((rule) => !isNeutral(rule, world.effectConfig)));
-        world.effectGroups = compileGroups(this.list, world.laneRules);
+        world.effectGroups = compileGroups(this.list, world.laneRules, this.list === EFFECTS ? GROUP_READERS : null);
     }
 
     /**

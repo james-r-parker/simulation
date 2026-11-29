@@ -144,11 +144,11 @@ Timeouts: the default test limit and `scaleTimeout` stretch x3 on CI (`CI` set),
 
 ### Compare this branch's bench with main
 
-`node scripts/bench-compare.mjs` (`--base <ref>`, `--sizes=500`, `--runs=5`; about 6 minutes)
+`node scripts/bench-compare.mjs` (`--base <ref>`, `--sizes=500`, `--runs=5`, `--head-config=<file.json>` runs only the head with config overrides, for example `bench/configs/neutral-effects.json` (every effect number at 0) against a pre-effects base; about 6 minutes)
 
 ### Benchmark the sim core (step and phase ms)
 
-`npm run bench` (`-- --json`, `-- --sizes=500`, `-- --policy <name>` to bench a registered policy with its hooks; `bench/baseline.json` is what `bench-check` compares)
+`npm run bench` (`-- --json`, `-- --sizes=500`, `-- --policy <name>` to bench a registered policy with its hooks, `-- --config <file.json>` for config overrides under every row; `bench/baseline.json` is what `bench-check` compares)
 
 ### Function microbenchmarks (hot functions, ops/s)
 
