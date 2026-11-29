@@ -30,6 +30,7 @@ export const GENERATORS = [
     { script: 'scene-scorecard.mjs', args: ['--write'], path: 'docs/scene-scorecard.md', whole: true },
     { script: 'data-deps.mjs', args: ['--write'], path: 'test/data-deps.json', whole: true },
     { script: 'effect-dispatch.mjs', args: ['--write'], path: 'js/sim/effect-dispatch.js', whole: true },
+    { script: 'effect-group-readers.mjs', args: ['--write'], path: 'js/sim/effect-group-readers.js', whole: true },
 ];
 
 /**

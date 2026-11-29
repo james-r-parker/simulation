@@ -186,6 +186,9 @@
     "test/effect-dispatch.test.js": [
         "js/sim/effect-dispatch.js"
     ],
+    "test/effect-group-readers.test.js": [
+        "js/sim/effect-group-readers.js"
+    ],
     "test/eslint-scope.test.js": [
         "js/sim/step.js"
     ],

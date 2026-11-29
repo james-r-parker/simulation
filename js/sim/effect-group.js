@@ -40,6 +40,9 @@ for (const lanes of GROUP_LANES) {
  * @property {Int32Array} band where each band effect sits in the list (`BAND_EFFECTS` order), -1 for one the group does not
  *   read; all -1 when the group reads none
  * @property {boolean} banded whether the group reads any band effect
+ * @property {Uint8Array} on 1 for each effect the group reads at this config (`effects` and the named band effects), by effect index
+ * @property {((world: any, slot: number, group: Group) => number) | null} read the group's generated reader
+ *   (`effect-group-readers.js`) when the world's list is `EFFECTS`, else null and `foldGroup` reads through the dispatch
  * @property {Float64Array} levels each effect's level as the last `foldGroup` left it, by effect index
  * @property {Int32Array} lanes the group's lanes (`GROUP_LANES`)
  * @property {Array<{effect: number}[]>} rules each lane's active rules, in the order of `lanes`
@@ -52,17 +55,30 @@ for (const lanes of GROUP_LANES) {
 /**
  * @param {readonly {name: string}[]} list the effects
  * @param {Array<{effect: number}[] | undefined>} laneRules each lane's active rules (`world.laneRules`)
+ * @param {ReadonlyArray<(world: any, slot: number, group: Group) => number> | null} [readers] each group's generated
+ *   reader, by `GROUP` code, for a list they were generated from; null reads through the dispatch
  * @returns {Group[]} each group's effects at this config, by `GROUP` code
  */
-export function compileGroups(list, laneRules) {
+export function compileGroups(list, laneRules, readers = null) {
     const bandAt = BAND_EFFECTS.map((name) => list.findIndex((effect) => effect.name === name));
-    return GROUP_LANES.map((lanes) => {
+    return GROUP_LANES.map((lanes, code) => {
         const named = new Set(lanes.flatMap((lane) => (laneRules[lane] ?? []).map((rule) => rule.effect)));
         const band = Int32Array.from(bandAt, (at) => (named.has(at) ? at : -1));
         const effects = Int32Array.from([...named].filter((e) => !bandAt.includes(e)).sort((a, b) => a - b));
+        const on = new Uint8Array(list.length);
+        for (const e of effects) {
+            on[e] = 1;
+        }
+        for (const e of band) {
+            if (e >= 0) {
+                on[e] = 1;
+            }
+        }
         return {
             effects,
             band,
+            on,
+            read: readers === null ? null : readers[code],
             banded: band.some((at) => at >= 0),
             levels: new Float64Array(list.length),
             lanes: Int32Array.from(lanes),
@@ -79,7 +95,7 @@ export function compileGroups(list, laneRules) {
  * @param {any} world the world
  * @param {number} slot the agent slot
  * @param {Group} group the group
- * @returns {number} 1 when any of the levels is not 0, else 0
+ * @returns {number} 1 when any of the levels is not 0, else 0 (the generated readers return a sum of sizes: 0 or not)
  */
 function readLevels(dispatch, world, slot, group) {
     const { effects, levels, band } = group;
@@ -132,9 +148,10 @@ function foldRules(world, slot, levels, rules) {
  */
 export function foldGroup(dispatch, world, slot, code) {
     const group = /** @type {Group} */ (world.effectGroups[code]);
-    const any = readLevels(dispatch, world, slot, group);
-    group.any = any;
-    if (any === 0) {
+    const { read } = group;
+    const sum = read === null ? readLevels(dispatch, world, slot, group) : read(world, slot, group);
+    group.any = sum === 0 ? 0 : 1;
+    if (sum === 0) {
         return;
     }
     const { lanes, rules, live, levels } = group;
