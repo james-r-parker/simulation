@@ -39,6 +39,7 @@ import { guardsDetector } from './scene-guards.js';
 import { guildsDetector } from './scene-guilds.js';
 import { defenderDetector } from './scene-defender.js';
 import { escortDetector } from './scene-escort.js';
+import { searchDetector } from './scene-search.js';
 import { kinDetector } from './scene-kin-proximity.js';
 import { familiesDetector } from './scene-families.js';
 import { divergenceDetector } from './scene-divergence.js';
@@ -77,6 +78,7 @@ export const DETECTORS = Object.freeze([
     guildsDetector,
     defenderDetector,
     escortDetector,
+    searchDetector,
     refugeOutcomeDetector,
     heritageDetector,
     nicheDetector,
