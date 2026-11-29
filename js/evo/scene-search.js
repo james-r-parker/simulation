@@ -25,6 +25,14 @@ import { SPEC } from '../sim/specs.js';
 import { BURN_IN_TICKS } from './burn-in.js';
 import { none, ok } from './metrics-stats.js';
 import { addReading, histogram } from './scene-escort.js';
+import {
+    createFindScene,
+    findMetrics,
+    recordFind,
+    recordPositions,
+    resetFindSlot,
+    sampleBaseline,
+} from './scene-search-find.js';
 
 /** Alive ticks per path stretch (the "per 1k" of the metric names). */
 export const STRETCH = 1000;
@@ -95,6 +103,7 @@ export function createSearchScene(config, { runTicks = DEFAULT_RUN } = {}) {
         longTicks: 0,
         hunterTicks: 0,
         viewTicks: 0,
+        find: createFindScene(n),
     };
 }
 
@@ -167,6 +176,9 @@ function closeStretch(scene, length) {
  * @returns {void}
  */
 function restart(scene, slot, group, world) {
+    if (world === null) {
+        resetFindSlot(scene.find, slot);
+    }
     if (scene.group[slot] === HUNTING) {
         closeStretch(scene, scene.unseen[slot]);
     }
@@ -194,6 +206,9 @@ function noteView(scene, world, slot) {
         return;
     }
     scene.viewTicks += 1;
+    if (scene.unseen[slot] >= LONG_STRETCH) {
+        recordFind(scene.find, world, slot);
+    }
     closeStretch(scene, scene.unseen[slot]);
     scene.unseen[slot] = 0;
 }
@@ -234,6 +249,7 @@ export function tickSearch(scene, world) {
     if (world.tick < BURN_IN_TICKS) {
         return;
     }
+    recordPositions(scene.find, world);
     for (let s = 0; s < scene.group.length; s++) {
         if (world.alive[s] !== 1) {
             continue;
@@ -248,6 +264,7 @@ export function tickSearch(scene, world) {
         }
         noteMove(scene, world, s, group);
         if (group === HUNTING) {
+            sampleBaseline(scene.find, world, s);
             noteView(scene, world, s);
         }
     }
@@ -275,7 +292,7 @@ function stretchQuantile(gap, q) {
 
 /**
  * @param {Record<string, any>} scene the search scene
- * @returns {import('./metrics-stats.js').MetricRecord} the eight readings
+ * @returns {import('./metrics-stats.js').MetricRecord} the twelve readings
  */
 export function searchMetrics(scene) {
     const gap = new Uint32Array(scene.gap);
@@ -299,13 +316,14 @@ export function searchMetrics(scene) {
         'eval.hunter_range_per_1k': medianOf(scene.range, 0),
         'eval.forager_travel_per_1k': medianOf(scene.travel, 1),
         'eval.forager_range_per_1k': medianOf(scene.range, 1),
+        ...findMetrics(scene.find),
     };
 }
 
 /** @type {import('./observer-detectors.js').Detector} */
 export const searchDetector = {
     name: 'search',
-    modules: ['js/evo/scene-search.js'],
+    modules: ['js/evo/scene-search.js', 'js/evo/scene-search-find.js'],
     create: (config, context) => createSearchScene(config, context),
     onTick: (scene, world) => tickSearch(scene, world),
     on: {
