@@ -13,7 +13,7 @@
     "eval.alarm_rate": "-"
   },
   "effect": "no-difference",
-  "note": "Provisional: the screen is running; this record is closed at the verdict.",
+  "note": "Provisional: 16-seed screen lit both calls (ALARM fire share 0.003, no chatter); the 64-seed keep rule on r1-r2 read no harm but the arm failed the spec <= 70% guard (42/64 against 53/64, WORSE, p 0.035) and hunters fell. Not adopted; open pending the split screen (alarm only, hunt only).",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",
   "kind": "compare",

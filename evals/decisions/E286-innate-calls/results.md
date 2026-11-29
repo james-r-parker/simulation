@@ -63,4 +63,29 @@ smallest loss each detects at 16 seeds is 6 to 12 seeds, so this is a screen, no
 
 ### Keep rule (64 matched floor-on seeds, `evals/screens/innate-calls-keep-rule.grid.json`)
 
-(pending: run `e286kr`)
+Run `e286kr`: `control` and `r1-r2` (instinctAlarm 4 and instinctHuntCall 4), 64 seeds x 200000 ticks, `map-elites-v6`, floor on;
+`evals/screens/results/innate-calls-keep-rule/table.md` and `verdicts.json`.
+
+| Reading                             | control    | r1-r2                                |
+| ----------------------------------- | ---------- | ------------------------------------ |
+| Arm verdict                         | PASS       | FAIL                                 |
+| Keep rule (paired)                  | =          | no harm (detects a loss of 29 seeds) |
+| hunters alive                       | -          | 41/64                                |
+| spec <= 70% guard                   | 53/64      | 42/64, -17/+6, p 0.035, WORSE        |
+| pop < max                           | 56/64      | 50/64 (-10/+4, p 0.18)               |
+| pop > min                           | 58/64      | 58/64 (-4/+4)                        |
+| hunters p50 (pred/ticks/kills)      | 3/230906/1 | 1/104613.5/1                         |
+| lineages vs ref, births/1k, food/1k | =          | -9 percent, -7 percent, -5 percent   |
+
+The coordinator's reading of the run's other columns (predators 0.47 against 0.54, predator births 516 against 702, chases under
+1000 ticks 2212 against 2952) is the same fall in hunters.
+
+Verdict: FAIL on the spec guard (the arm fails its own table on `spec <= 70%`); the keep rule itself reads no harm. Not adopted:
+the defaults stay at 0. The hunter numbers all fall together. A theory, not yet tested: the alarm call works as it does in nature
+(prey escape, hunters starve, foragers take over) and the hunt call pushes the other way, and with both on the two cannot be told apart.
+
+### Next arm set: the split
+
+`evals/screens/innate-calls-split.grid.json`: `control`, `alarm` (instinctAlarm 4 only) and `hunt` (instinctHuntCall 4 only), the
+same 64 seeds and 200000 ticks. Prediction, written before the run: alarm alone carries the `spec <= 70%` WORSE and the fall in
+predators; hunt alone reads no harm on the guards. Falsified if `hunt` alone reads WORSE on `spec <= 70%` or `alarm` alone does not.
