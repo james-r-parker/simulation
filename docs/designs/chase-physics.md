@@ -1,6 +1,6 @@
 # Chase physics and terrain
 
-**Status:** In progress - Phase 1 is built (the kinematics detectors #449, the E-CP-1 baseline and premise read, E287). The premise readings do not predict a scene gain; Phase 2 is open and judged by the keep rule as a realistic mechanism. Next: T4 (kinematics in `actAll`). Phase 3 waits for patch-rim cover.
+**Status:** In progress - Phase 1 is built (the kinematics detectors #449, the E-CP-1 baseline and premise read, E287). The premise readings do not predict a scene gain; Phase 2 is open and judged by the keep rule as a realistic mechanism. T4 (kinematics in `actAll`) and T5 (E288 screen) are built; T6 (E289 keep rule, `inertia` arm) is running. Phase 3 waits for patch-rim cover.
 **Validated:** dd8a8842 (2026-11-29)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 5 - heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle
 **Depends on:** [senses-and-motor.md](senses-and-motor.md), [sprint-burst.md](sprint-burst.md), [fair-chase.md](fair-chase.md)
@@ -204,7 +204,7 @@ Every staged tool was tuned on the snap heading. With the switch on, T4a re-runs
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
 | T4  | Implement `turnInertia`, `speedTurnDrag` and `reverseThrustShare` in `js/sim/physics.js` as numeric keys with neutral defaults (built, `turnOf` and `thrustFrom`); add `test/sim/physics-kinematics.test.js`                                   | [judgement]  | T3         |
 | T4a | With the switch on, re-run the interface-motor tests, each reference's and oracle's drill win share, the gate validity check, the reflex turn gain and `probe:learn` on `food-ahead` and `prey-ahead`; record what broke and what was re-tuned | [judgement]  | T4         |
-| T5  | Write `evals/screens/chase-kinematics.grid.json` (the six arms of Test design) and prediction; run `audit:chase` per arm and the 16-seed screen `E-CP-2` at 200000 ticks                                                                       | [judgement]  | T4, T4a    |
+| T5  | Built (E288). Write `evals/screens/chase-kinematics.grid.json` (the six arms of Test design) and prediction; run `audit:chase` per arm and the 16-seed screen `E-CP-2` at 200000 ticks                                                         | [judgement]  | T4, T4a    |
 | T6  | Run finalist vs. control on 64 matched seeds with `--keep-rule` (`E-CP-3`)                                                                                                                                                                     | [mechanical] | T5         |
 | T7  | Switch: adopt winning kinematics defaults, set the keys' defaults, open new season, re-pin goldens and `browser:hash`                                                                                                                          | [mechanical] | T6         |
 | T8  | Conformance review of Phase 2 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                                            | [judgement]  | T7         |

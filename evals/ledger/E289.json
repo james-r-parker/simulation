@@ -1,0 +1,21 @@
+{
+  "id": "E289",
+  "plan": "chase-physics.md",
+  "task": "T6",
+  "date": "2026-11-29",
+  "branch": "eval/chase-physics-p1",
+  "hypothesis": "The keep rule on the inertia arm (turnInertia 0.5, the other two keys neutral) against the snap-heading control, 64 matched floor-on seeds x 200000: a realistic mechanism stays unless a guard reads WORSE.",
+  "prediction": "Written before the run: no guard reads WORSE; eval.chase_turn_jitter falls by a third or more (a mechanism check, never a Done bar); catch, escape and abort shares stay inside the compare margin; eval.hunter_catches_per_1k stays inside its interval (the 16-seed screen read 1.285 against 1.249).",
+  "targets": ["eval.chase_catch_share", "eval.chase_escape_share", "eval.hunt_abort_rate"],
+  "before": "evals/decisions/E289-chase-kinematics-keep/control.json",
+  "after": "evals/decisions/E289-chase-kinematics-keep/inertia.json",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Run in flight (cp3-control, cp3-inertia).",
+  "stream": "chase-physics",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "no-verdict",
+  "reports": ["evals/decisions/E289-chase-kinematics-keep/results.md"]
+}

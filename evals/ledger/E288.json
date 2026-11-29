@@ -9,13 +9,19 @@
   "targets": ["eval.chase_catch_share", "eval.chase_escape_share", "eval.hunt_abort_rate"],
   "before": "control arm (turnInertia 0, speedTurnDrag 0, reverseThrustShare 1)",
   "after": "npm run screen -- --grid evals/screens/chase-kinematics.grid.json --workers 8",
-  "verdicts": {},
+  "verdicts": {
+    "inertia guard.keep_rule": "no-difference",
+    "bank guard.keep_rule": "no-difference",
+    "reverse guard.keep_rule": "no-difference",
+    "all guard.keep_rule": "no-difference",
+    "all-lo guard.keep_rule": "no-difference"
+  },
   "effect": "no-difference",
-  "note": "Run in flight.",
+  "note": "All six arms pass the screen, no harm on every arm (16 seeds, a lead). Prediction held except bank, which narrows the oracle fair band (sprint circle 384 px; forager catch 0.09 and 0.00 at 0.2 and 0.4 of view) instead of widening it. Jitter falls 0.215 to 0.119 (inertia), 0.164 (bank), 0.150 (all-lo), 0.093 (all); overshoot, catch, escape and abort stay within 0.03. Hunters alive 11/16 control, 11 inertia, 14 bank, 9 reverse, 8 all, 12 all-lo. T6 arm: inertia.",
   "stream": "chase-physics",
-  "kind": "characterisation",
+  "kind": "compare",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",
-  "outcome": "no-verdict",
+  "outcome": "finding",
   "reports": ["evals/decisions/E288-chase-kinematics/results.md"]
 }
