@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { BURN_IN_TICKS } from '../../js/evo/burn-in.js';
 import { METRICS } from '../../js/evo/metric-registry/index.js';
 import { plantFood, sourceRun, starve } from './helpers/source-world.js';
-import expected from './helpers/metric-source-scenes-ecology-baseline.js';
+import ecologyExpected from './helpers/metric-source-scenes-ecology-baseline.js';
+import searchExpected from './helpers/metric-source-scenes-search-baseline.js';
+
+const expected = { ...ecologyExpected, ...searchExpected };
 
 const SOURCE_METRICS = [
     'eval.seasonal_diet_shift',
@@ -42,6 +45,13 @@ const SOURCE_METRICS = [
     'eval.refuge_crowding',
     'eval.refuge_eligible_share',
     'eval.predators_at_end_terminal_window',
+    'eval.hunter_prey_view_share',
+    'eval.hunter_prey_gap_p50',
+    'eval.hunter_prey_gap_p90',
+    'eval.hunter_travel_per_1k',
+    'eval.hunter_range_per_1k',
+    'eval.forager_travel_per_1k',
+    'eval.forager_range_per_1k',
     'eval.carcass_hunter_share',
     'eval.herd_carcass_share.forager',
     'eval.herd_carcass_share.predator',
@@ -189,7 +199,7 @@ describe('ecology metrics from a scripted source run', () => {
         const registryNames = Object.entries(METRICS)
             .filter(([, entry]) => entry.family === 'scenes-ecology')
             .map(([name]) => name);
-        expect(names).toHaveLength(107);
+        expect(names).toHaveLength(114);
         expect(names).toEqual(registryNames);
         expect(Object.fromEntries(names.map((name) => [name, actual[name]]))).toEqual(expected);
         expect(run.observer.deathCount).toBe(2);
