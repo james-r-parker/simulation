@@ -68,12 +68,29 @@ export function turnCircle(a, d, w, cap = Infinity) {
 }
 
 /**
+ * The ticks a body takes to swing through an angle from rest with the full turn commanded: the rate grows toward `w`
+ * with the share `inertia` it keeps of last tick's turn, `w (1 - inertia^k)` on tick `k`, so the angle after `n` ticks
+ * is `w (n - inertia (1 - inertia^n) / (1 - inertia))`; the count is fractional (the last tick's share), and `phi / w`
+ * with no inertia.
  * @param {number} phi an angle to turn through
  * @param {number} w the turn rate
- * @returns {number} the ticks `phi / w` the velocity takes to swing through it once the circle is steady
+ * @param {number} [inertia] the `turnInertia` of the config, 0 to under 1
+ * @returns {number} the ticks the velocity takes to swing through it once the circle is steady
  */
-export function swingTicks(phi, w) {
-    return phi / w;
+export function swingTicks(phi, w, inertia = 0) {
+    if (inertia === 0) {
+        return phi / w;
+    }
+    let done = 0;
+    let rate = 0;
+    for (let n = 1; n < MAX_COUNT; n++) {
+        rate = inertia * rate + (1 - inertia) * w;
+        if (done + rate >= phi) {
+            return n - 1 + (phi - done) / rate;
+        }
+        done += rate;
+    }
+    return MAX_COUNT;
 }
 
 /**
@@ -115,7 +132,7 @@ export function sprintFactor(level, floor) {
 /**
  * The hunter alone turning through `angle`: from its cruise speed it holds the full turn, the last step the angle that
  * is left, thrusting all the while (the `steer` rule of chase-oracles.js for an aim far away).
- * @param {{thrust: {cruise: number}, damping: number, cap: {cruise: number}, turnRate: {start: number}}} params the
+ * @param {{thrust: {cruise: number}, damping: number, cap: {cruise: number}, turnRate: {start: number, inertia: number}}} params the
  *   body (a `RoleParams`)
  * @param {number} angle the angle to turn through, 0 to PI
  * @returns {{ticks: number, distance: number, endSpeed: number}} the ticks until the heading is on the aim, the
@@ -123,15 +140,17 @@ export function sprintFactor(level, floor) {
  */
 export function turnLoop(params, angle) {
     const { damping: d, cap, thrust } = params;
-    const rate = params.turnRate.start;
+    const { start: rate, inertia } = params.turnRate;
     let heading = 0;
+    let turn = 0;
     let vx = cap.cruise;
     let vy = 0;
     let x = 0;
     let y = 0;
     let ticks = 0;
     while (angle - heading > 1e-12 && ticks < MAX_COUNT) {
-        heading += Math.min(rate, angle - heading);
+        turn = Math.min(inertia * turn + (1 - inertia) * rate, angle - heading);
+        heading += turn;
         vx += thrust.cruise * detCos(heading);
         vy += thrust.cruise * detSin(heading);
         vx *= d;

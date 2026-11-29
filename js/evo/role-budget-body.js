@@ -102,7 +102,8 @@ export function stepBody(b, out) {
         b.level = Math.max(0, b.level - p.store.drain * out.sprint);
     }
     const fat = fatOf(b);
-    b.turnRate = out.turn * p.turnRate.max * fat;
+    // `turnOf` of js/sim/physics.js: the body keeps `turnInertia` of last tick's turn and takes the rest from the output.
+    b.turnRate = p.turnRate.inertia * b.turnRate + (1 - p.turnRate.inertia) * (out.turn * p.turnRate.max * fat);
     let a = b.angle + b.turnRate;
     a = a >= PI ? a - TWO_PI : a < -PI ? a + TWO_PI : a;
     b.angle = a;

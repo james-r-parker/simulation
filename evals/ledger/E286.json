@@ -1,0 +1,25 @@
+{
+  "id": "E286",
+  "plan": "senses-and-motor.md",
+  "task": "T14",
+  "date": "2026-11-29",
+  "branch": "feat/innate-calls",
+  "hypothesis": "The call outputs never fire because the silent bias (-2, tanh -0.96) sits 2.8 to 3.1 below the thresholds and nothing pays a partial rise. Nature's alarm calls are innate (vervets, Belding's ground squirrels), so a newborn that can call when a threat is close is realistic. Two switches, instinctAlarm (a non-hunter's threat-strength-into-ALARM skip weight) and instinctHuntCall (a hunter's prey-strength-into-HUNT), set to 4, the weight clamp, with the silent bias kept. No call reward; hoarse and the call costs still price a wasted call. Scenes: Call, or don't (alarm) and Pack, or loner (hunt call); selection rule 9.",
+  "prediction": "Written before the run. ALARM fire share (audit:signals) rises from 0.000 to between 0.001 and 0.05 on r1-alarm, HUNT from 0.000 to between 0.001 and 0.05 on r2-huntcall; above 0.2 is a chatterer. eval.alarm_rate becomes nonzero on at least 12 of 16 seeds in r1; eval.alarm_response and eval.alarm_lift become non-null on more seeds than control (control 1 of 64 non-null for alarm_lift); eval.hunt_call_answer and eval.hunt_call_lift go from null on every control seed to non-null on at least 4 of 16 seeds in r2. eval.pack_kills_per_eaten_death does not fall. Keep-rule guards (food energy per 1k, median lifespan, population) not WORSE; a call costs energy so a small cost is expected, a WORSE guard refuses. Falsified: fire share stays 0.000 (then R3, a bias just under threshold, is built), or exceeds 0.2.",
+  "targets": [],
+  "before": "evals/screens/results/innate-calls-keep-rule and innate-calls-split (arm control)",
+  "after": "evals/screens/results/innate-calls-keep-rule and innate-calls-split (arms alarm, hunt, r1-r2)",
+  "verdicts": {
+    "eval.fed_median_lifespan": "no-difference",
+    "eval.food_energy_per_1k": "no-difference",
+    "eval.pack_kills_per_eaten_death": "no-difference"
+  },
+  "effect": "worse",
+  "note": "Both calls lit (ALARM fire share 0.003, hunt_call_lift live on 16/16 seeds) and the keep rule read no harm, but on 64 seeds r1-r2 and hunt alone read WORSE on spec <= 70% (hunt 40/64 against 53/64, p 0.011) and alarm alone WORSE on pop < max (46/64 against 56/64, p 0.031); hunters fell. Refused, switches and provisional season 13 deleted. Prediction (alarm carries the spec WORSE, hunt no harm) falsified the other way round.",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "kind": "compare",
+  "stream": "coordinator",
+  "outcome": "not-adopted",
+  "reports": ["evals/decisions/E286-innate-calls/results.md"]
+}

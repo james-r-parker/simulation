@@ -1,0 +1,21 @@
+{
+  "id": "E291",
+  "plan": "chase-physics.md",
+  "task": "T6a",
+  "date": "2026-11-29",
+  "branch": "eval/chase-physics-p1",
+  "hypothesis": "The keep rule on turnInertia 0.25 (the other keys gone) against the E289 snap-heading control, 64 matched floor-on seeds x 200000: a smaller realistic inertia that keeps the scout row and most scripted tools working.",
+  "prediction": "Written before the run: no guard reads WORSE; eval.chase_turn_jitter falls by about a fifth (0.224 to between 0.16 and 0.19, a mechanism check, less than the 0.5 arm's 43 percent); catch, escape and abort shares stay inside the compare margin; eval.hunter_catches_per_1k stays inside its interval; the off-guard worse reads of E289 (births_per_1k, pursuit_kill_share, qd_score) are smaller or absent.",
+  "targets": ["eval.chase_catch_share", "eval.chase_escape_share", "eval.hunt_abort_rate"],
+  "before": "evals/decisions/E289-chase-kinematics-keep/control.json (64 seeds x 200000, snap heading)",
+  "after": "evals/decisions/E291-chase-inertia-025/inertia25.json (turnInertia 0.25)",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Run in flight (cp4-inertia25).",
+  "stream": "chase-physics",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "no-verdict",
+  "reports": ["evals/decisions/E291-chase-inertia-025/results.md"]
+}

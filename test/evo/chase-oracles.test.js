@@ -10,6 +10,7 @@ import {
     wrap,
 } from '../../js/evo/chase-oracles.js';
 import { stageArena } from '../../js/evo/chase-arena.js';
+import { actAll } from '../../js/sim/physics.js';
 import { preStep5Arena } from '../helpers/pre-step5.js';
 
 const FORAGER = 0;
@@ -132,6 +133,57 @@ describe('steer', () => {
         const slow = steer(w, 0, aim);
         w.lanes.maxTurn[0] *= 2;
         expect(steer(w, 0, aim)).toBeCloseTo(slow / 2, 12);
+    });
+});
+
+describe('steer under turnInertia', () => {
+    /** @param {number} inertia @returns {Record<string, any>} a world whose pursuer (slot 0) heads +x */
+    const inertial = (inertia) =>
+        stageArena(preStep5Arena({ turnInertia: inertia }), [
+            { spec: PREDATOR, x: 4000, y: 4000, angle: 0 },
+            { spec: FORAGER, x: 4100, y: 4000, angle: 0 },
+        ]).world;
+
+    it('is the identity at turnInertia 0: the turn the body carries changes nothing', () => {
+        const w = inertial(0);
+        const aim = { x: 1000, y: 60 };
+        const rest = steer(w, 0, aim);
+        w.turnRate[0] = 0.15;
+        expect(steer(w, 0, aim)).toBe(rest);
+        expect(rest).toBeCloseTo(60 / Math.hypot(1000, 60) / w.lanes.maxTurn[0], 12);
+    });
+
+    it('commands what the carried turn leaves: less when the body already turns that way, more against it', () => {
+        const w = inertial(0.5);
+        const aim = { x: 1000, y: 20 };
+        const rest = steer(w, 0, aim);
+        w.turnRate[0] = 0.01;
+        expect(steer(w, 0, aim)).toBeLessThan(rest);
+        w.turnRate[0] = -0.01;
+        expect(steer(w, 0, aim)).toBeGreaterThan(rest);
+    });
+
+    it('reaches the wanted heading through the sim turn a few ticks after the snap heading, overshooting it by under half a degree at most', () => {
+        const run = (/** @type {number} */ inertia) => {
+            const w = inertial(inertia);
+            const target = 1;
+            const aim = { x: Math.cos(target), y: Math.sin(target) };
+            let ticks = 0;
+            while (Math.abs(target - w.angle[0]) > 1e-4 && ticks < 60) {
+                w.outputs[0 * OUTPUT_COUNT + OUTPUT_INDEX.TURN] = steer(w, 0, aim);
+                actAll(w);
+                // the lane the command is scaled by is the body's base, and the sim's live turn is a fat factor under it
+                expect(w.angle[0]).toBeLessThanOrEqual(target + 0.01);
+                ticks += 1;
+            }
+            expect(Math.abs(target - w.angle[0])).toBeLessThan(1e-4);
+            return ticks;
+        };
+        const snap = run(0);
+        for (const inertia of [0.25, 0.5]) {
+            // the rate grows as w (1 - inertia^k), which costs inertia / (1 - inertia) ticks of turning in all
+            expect(run(inertia)).toBeLessThanOrEqual(snap + Math.ceil(inertia / (1 - inertia)) + 4);
+        }
     });
 });
 

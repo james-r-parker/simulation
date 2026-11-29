@@ -198,6 +198,7 @@ export const DEFAULTS = deepFreeze({
     instinctWeight: 1, // brain plan big bang, survival screen (instinct): the innate reflex prior of a random genome (js/evo/instinct.js), as a newborn animal has reflexes before it learns; 0 is random genomes
     traitMutationSigma: 0.1, // body-genes T33: the step of a trait gene's mutation (the constant TRAIT_SIGMA before)
     traitGeneClamp: 3, // body-genes T33: a trait gene is clamped to plus or minus this after mutation; tanh(3) is 0.995, so a gene cannot drift into the flat part of the curve
+    turnInertia: 0, // chase-physics Phase 2: share of last tick's turn rate kept, in [0, 1); 0 is the snap heading
     sizeTurn: 0, // body-genes T13: the size trait's cost, the turn rate x r^-sizeTurn; 0 is off
     speedHeat: 0.5, // body-genes T13: the speed trait's cost, the heat gain of movement x r^speedHeat; 0 is off
     heatSpeedCap: 1, // body-genes T13: the cap on speed / maxVelocity in the heat gain of movement (a lane); 1 is today, where a body over the cruise cap warms no faster

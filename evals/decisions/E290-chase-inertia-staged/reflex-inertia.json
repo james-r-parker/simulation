@@ -1,0 +1,34 @@
+subject                           flee-threat  approach-food  pick-safe-food  avoid-obstacle  approach-prey              bite-discrimination        sprint-on-prey             hold-the-bite              call-on-threat             turn-to-alarm  flee-on-alarm  flee-on-alarm:reproducer  clear-the-herd  clear-the-herd:predator    clear-the-herd:reproducer  clear-the-herd:scout       clear-the-herd:defender  pick-the-weak              flee-what-closes  flee-what-closes:reproducer  flee-what-closes:scout     mind-the-numbers           answer-the-call            score  edge   fast
+map-elites-v6-s1-scout-cell3      -            -              -               -               -                          -                          -                          -                          0.00 [0.00, 0.19] (+0.00)  -              -              -                         -               -                          -                          0.00 [0.00, 0.19] (+0.00)  -                        -                          -                 -                            0.00 [0.00, 0.19] (+0.00)  -                          -                          0.00   +0.00  0.00
+map-elites-v6-s1-predator-cell5   -            -              -               -               1.00 [0.81, 1.00] (+1.00)  0.00 [0.00, 0.19] (-0.03)  0.00 [0.00, 0.19] (+0.00)  0.00 [0.00, 0.19] (-0.05)  -                          -              -              -                         -               0.81 [0.57, 0.93] (+0.81)  -                          -                          -                        0.00 [0.00, 0.19] (-0.03)  -                 -                            -                          0.00 [0.00, 0.19] (-0.00)  0.00 [0.00, 0.19] (+0.00)  0.23   +0.21  0.25
+map-elites-v6-s1-predator-cell14  -            -              -               -               0.94 [0.72, 0.99] (+0.94)  0.00 [0.00, 0.19] (-0.03)  0.00 [0.00, 0.19] (+0.00)  0.00 [0.00, 0.19] (-0.05)  -                          -              -              -                         -               0.81 [0.57, 0.93] (+0.81)  -                          -                          -                        0.00 [0.00, 0.19] (-0.03)  -                 -                            -                          0.00 [0.00, 0.19] (-0.00)  0.00 [0.00, 0.19] (+0.00)  0.22   +0.20  0.25
+map-elites-v6-s1-scout-cell2      -            -              -               -               -                          -                          -                          -                          0.00 [0.00, 0.19] (+0.00)  -              -              -                         -               -                          -                          0.00 [0.00, 0.19] (+0.00)  -                        -                          -                 -                            0.00 [0.00, 0.19] (+0.00)  -                          -                          0.00   +0.00  0.00
+
+bite-discrimination (pass, bite share)  prey            too-big         kin
+map-elites-v6-s1-predator-cell5         1.00 bite 1.00  0.50 bite 0.50  0.50 bite 0.50
+map-elites-v6-s1-predator-cell14        1.00 bite 1.00  0.50 bite 0.50  0.50 bite 0.50
+
+case                         random  constant  reference  valid
+flee-threat                  0.00    0.19      1.00       yes
+approach-food                0.02    0.13      1.00       yes
+pick-safe-food               0.01    0.00      1.00       yes
+avoid-obstacle               0.00    0.00      1.00       yes
+approach-prey                0.00    0.00      1.00       yes
+bite-discrimination          0.03    0.00      1.00       yes
+sprint-on-prey               0.00    0.00      1.00       yes
+hold-the-bite                0.05    0.00      1.00       yes
+call-on-threat               0.00    0.00      1.00       yes
+turn-to-alarm                0.00    0.00      1.00       yes
+flee-on-alarm                0.00    0.00      1.00       yes
+flee-on-alarm:reproducer     0.00    0.00      1.00       yes
+clear-the-herd               0.00    0.00      1.00       yes
+clear-the-herd:predator      0.00    0.00      1.00       yes
+clear-the-herd:reproducer    0.00    0.00      1.00       yes
+clear-the-herd:scout         0.00    0.00      1.00       yes
+clear-the-herd:defender      0.00    0.00      1.00       yes
+pick-the-weak                0.03    0.00      1.00       yes
+flee-what-closes             0.00    0.00      1.00       yes
+flee-what-closes:reproducer  0.00    0.00      1.00       yes
+flee-what-closes:scout       0.00    0.00      1.00       yes
+mind-the-numbers             0.00    0.00      1.00       yes
+answer-the-call              0.00    0.00      1.00       yes

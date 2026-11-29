@@ -142,6 +142,54 @@ export const SCENES_ECOLOGY_4 = {
         expectedFlat: 'not yet measured: the live reading is recorded in E284',
         arithmetic: 'test/evo/scene-search.test.js',
     }),
+    'eval.hunter_find_by_moving_share': entry('scenes-ecology', {
+        module: 'js/evo/scene-search-find.js',
+        meaning:
+            'How often a hunter finds prey by moving rather than by prey arriving: high means a long blind stretch ends by the hunter walking up to prey, low means by prey walking into view.',
+        counts: 'Of the hunter blind stretches of 100 ticks or more that ended after burn-in with a sighted prey (the nearest body it could bite within vision) holding 50 ticks of history, the share where the hunter moved farther over the last 50 ticks than that prey.',
+        unit: 'share',
+        direction: 'watch',
+        intended: 'higher',
+        nullWhen: ['no such ending had a sighted prey with enough history'],
+        expectedFlat: 'not yet measured: the live reading is recorded in E285',
+        arithmetic: 'test/evo/scene-search-find.test.js',
+    }),
+    'eval.hunter_find_patch_distance': entry('scenes-ecology', {
+        module: 'js/evo/scene-search-find.js',
+        meaning:
+            'How far from a food patch centre a hunter is when a long blind stretch ends, in px: compare with eval.hunter_patch_distance, which says where hunters usually are.',
+        counts: 'Median, to a 25 px bin, of the hunter distance to the nearest living food patch centre at each ending of a blind stretch of 100 ticks or more after burn-in.',
+        unit: 'px',
+        direction: 'watch',
+        intended: 'lower',
+        nullWhen: ['no hunter blind stretch of 100 ticks or more ended after burn-in'],
+        expectedFlat: 'not yet measured: the live reading is recorded in E285',
+        arithmetic: 'test/evo/scene-search-find.test.js',
+    }),
+    'eval.hunter_patch_distance': entry('scenes-ecology', {
+        module: 'js/evo/scene-search-find.js',
+        meaning:
+            'How far from a food patch centre a hunter usually is, in px: the baseline for eval.hunter_find_patch_distance.',
+        counts: 'Median, to a 25 px bin, of the distance to the nearest living food patch centre of every alive hunter on every tenth tick after burn-in.',
+        unit: 'px',
+        direction: 'watch',
+        intended: 'lower',
+        nullWhen: ['no living food patch at a sampled tick'],
+        expectedFlat: 'not yet measured: the live reading is recorded in E285',
+        arithmetic: 'test/evo/scene-search-find.test.js',
+    }),
+    'eval.hunter_find_prey_in_patch_share': entry('scenes-ecology', {
+        module: 'js/evo/scene-search-find.js',
+        meaning:
+            'How often the prey a hunter finds after a long blind stretch stands in a food patch: compare with eval.prey_in_patch_share.',
+        counts: 'Of the endings of a hunter blind stretch of 100 ticks or more after burn-in with a sighted prey, the share where that prey is inside a living food patch disc.',
+        unit: 'share',
+        direction: 'watch',
+        intended: 'higher',
+        nullWhen: ['no hunter blind stretch of 100 ticks or more ended after burn-in'],
+        expectedFlat: 'not yet measured: the live reading is recorded in E285',
+        arithmetic: 'test/evo/scene-search-find.test.js',
+    }),
     'eval.hunter_travel_per_1k': entry('scenes-ecology', {
         module: 'js/evo/scene-search.js',
         meaning:

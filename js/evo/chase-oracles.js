@@ -6,6 +6,7 @@
 import { OUTPUT_COUNT, OUTPUT_INDEX } from '../sim/brain-layout.js';
 import { HEARD_STRIDE } from '../sim/agent-arrays.js';
 import { detCos, detSin } from '../sim/det-math.js';
+import { carriedTurn } from './turn-command.js';
 
 const PI = Math.PI;
 const TWO_PI = 2 * PI;
@@ -41,7 +42,8 @@ const length = (x, y) => Math.sqrt(x * x + y * y);
  * @param {number} slot the steering body
  * @param {{x: number, y: number}} aim the direction wanted (not unit)
  * @returns {number} the `TURN` output that closes the gap to the aim in one tick: the sine of the gap over the turn rate
- *   (its angle for a small gap), clamped to [-1, 1]; a full turn to the nearer side when the aim is behind
+ *   (its angle for a small gap), less the turn the body carries (`turnInertia`), clamped to [-1, 1]; a full turn to the
+ *   nearer side when the aim is behind
  */
 export function steer(world, slot, aim) {
     const rate = world.lanes.maxTurn[slot];
@@ -53,7 +55,7 @@ export function steer(world, slot, aim) {
     if (dot < 0) {
         return Math.sign(cross) || 1;
     }
-    return Math.max(-1, Math.min(1, cross / rate));
+    return Math.max(-1, Math.min(1, carriedTurn(world, slot, cross / rate)));
 }
 
 /**

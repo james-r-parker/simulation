@@ -90,6 +90,7 @@ export const FEATURE_RULES = {
     weightDecay: num(0, 0.1),
     traitMutationSigma: num(0),
     traitGeneClamp: { type: 'num', gt: 0, max: 8 },
+    turnInertia: { type: 'num', min: 0, lt: 1 },
     sizeTurn: num(0, 4),
     speedHeat: num(0, 4),
     heatSpeedCap: { type: 'num', gt: 0, max: 4 },

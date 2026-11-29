@@ -16,6 +16,8 @@ import {
     turnLoop,
 } from '../../js/evo/role-budget-kinematics.js';
 import { roleParams } from '../../js/evo/role-budget-params.js';
+import { arenaConfig } from '../../js/evo/chase-arena.js';
+import { createBody, speedOf, stepBody } from '../../js/evo/role-budget-body.js';
 
 const courser = JSON.parse(readFileSync('evals/fair-chase/courser.json', 'utf8'));
 
@@ -85,10 +87,26 @@ describe('turnCircle, swingTicks and turnLoop', () => {
         expect(swingTicks(Math.PI / 2, 0.105)).toBeCloseTo(14.96, 2);
     });
 
-    it('turns the hunter through an angle in ceil(angle / rate) ticks and loses speed doing it', () => {
+    it('is a tick longer with turnInertia 0.5: the rate grows as w (1 - inertia^k), against a naive tick loop', () => {
+        expect(swingTicks(Math.PI / 2, 0.105, 0.5)).toBeCloseTo(15.96, 2);
+        for (const inertia of [0, 0.3, 0.5, 0.8]) {
+            let angle = 0;
+            let rate = 0;
+            let ticks = 0;
+            while (angle < 1) {
+                rate = inertia * rate + (1 - inertia) * 0.2;
+                angle += rate;
+                ticks += 1;
+            }
+            expect(Math.ceil(swingTicks(1, 0.2, inertia))).toBe(ticks);
+        }
+    });
+
+    it('turns the hunter through an angle in ceil of the swing ticks (a tick more under inertia) and loses speed doing it', () => {
         const hunter = roleParams(preStep5Arena(), 'predator');
         const quarter = turnLoop(hunter, Math.PI / 2);
-        expect(quarter.ticks).toBe(Math.ceil(Math.PI / 2 / hunter.turnRate.start));
+        const { start, inertia } = hunter.turnRate;
+        expect(quarter.ticks).toBe(Math.ceil(swingTicks(Math.PI / 2, start, inertia)));
         expect(quarter.endSpeed).toBeLessThan(hunter.cap.cruise);
         expect(quarter.endSpeed).toBeGreaterThan(turnCircle(hunter.thrust.cruise, hunter.damping, 0.105).speed);
         expect(turnLoop(hunter, Math.PI).endSpeed).toBeLessThan(quarter.endSpeed);
@@ -133,5 +151,28 @@ describe('the sprint store', () => {
 describe('norm', () => {
     it('is the length of a vector', () => {
         expect(norm(3, 4)).toBe(5);
+    });
+});
+
+describe('turnCircle against stepBody as a naive reference', () => {
+    it('is the circle a body holds under any turnInertia: the steady rate is the full rate, so the speed and radius agree', () => {
+        for (const inertia of [0, 0.25, 0.5, 0.8]) {
+            const params = roleParams(arenaConfig({ turnInertia: inertia }), 'predator');
+            const b = createBody(params, { x: 0, y: 0, angle: 0, speed: 0 });
+            for (let t = 0; t < 400; t++) {
+                stepBody(b, { turn: 1, sprint: 0 });
+            }
+            const w = params.turnRate.start;
+            const circle = turnCircle(params.thrust.cruise, params.damping, w, params.cap.cruise);
+            expect(b.turnRate).toBeCloseTo(w, 9);
+            expect(speedOf(b)).toBeCloseTo(circle.speed, 6);
+            expect(speedOf(b) / Math.abs(b.turnRate)).toBeCloseTo(circle.radius, 5);
+        }
+    });
+});
+
+describe('swingTicks past the loop bound', () => {
+    it('reads the bound for an angle a turn rate this small never reaches', () => {
+        expect(swingTicks(1e9, 0.01, 0.5)).toBe(100000);
     });
 });

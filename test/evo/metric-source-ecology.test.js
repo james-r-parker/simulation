@@ -49,6 +49,10 @@ const SOURCE_METRICS = [
     'eval.hunter_blind_stretch_p50',
     'eval.hunter_blind_stretch_p90',
     'eval.hunter_blind_long_share',
+    'eval.hunter_find_by_moving_share',
+    'eval.hunter_find_patch_distance',
+    'eval.hunter_patch_distance',
+    'eval.hunter_find_prey_in_patch_share',
     'eval.hunter_travel_per_1k',
     'eval.hunter_range_per_1k',
     'eval.forager_travel_per_1k',
@@ -200,7 +204,7 @@ describe('ecology metrics from a scripted source run', () => {
         const registryNames = Object.entries(METRICS)
             .filter(([, entry]) => entry.family === 'scenes-ecology')
             .map(([name]) => name);
-        expect(names).toHaveLength(115);
+        expect(names).toHaveLength(119);
         expect(names).toEqual(registryNames);
         expect(Object.fromEntries(names.map((name) => [name, actual[name]]))).toEqual(expected);
         expect(run.observer.deathCount).toBe(2);

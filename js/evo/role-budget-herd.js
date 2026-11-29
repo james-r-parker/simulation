@@ -144,7 +144,7 @@ function caseOf(herd, p, bearing) {
         sight,
         warning: arrive.ticks,
         constant: sight / herd.run,
-        turn: swingTicks(FLANK_TURN, p.turnRate.start),
+        turn: swingTicks(FLANK_TURN, p.turnRate.start, p.turnRate.inertia),
         clear: {
             cruise: clearTicks(p, { distance: half, sprint: false }),
             sprint: clearTicks(p, { distance: half, sprint: true }),

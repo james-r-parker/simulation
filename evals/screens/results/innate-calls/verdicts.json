@@ -1,0 +1,1080 @@
+{
+  "reference": "control",
+  "arms": [
+    {
+      "arm": "control",
+      "seeds": 16,
+      "minAgents": 40,
+      "maxAgents": 500,
+      "criteria": {
+        "popAboveMin": {
+          "value": [
+            0.8795811518324608, 0.9790575916230366, 0.9109947643979057, 1, 0.9319371727748691, 1, 0.9895287958115183, 1,
+            1, 0.9738219895287958, 0.837696335078534, 1, 1, 0.8848167539267016, 0.9947643979057592, 0.837696335078534
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        },
+        "catchRate": {
+          "value": [
+            1.4453154573046931, 1.3886957569689722, 1.1125550989387307, 0.975696314522105, 1.1940909556139334,
+            0.7359608233174757, 1.3075342541011525, 1.1115212524105385, 0.7392550934366037, 1.5357415403866845,
+            0.7573414507097278, 1.1347327733022063, 1.7742746939460003, 1.9335372936484678, 1.3660633353725524,
+            1.4790037313538074
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        },
+        "lineages": {
+          "value": [2, 1, 1, 2, 1, 1, 1, 2, 2, 2, 1, 1, 2, 2, 1, 1],
+          "pass": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "specShare": {
+          "value": [
+            0.4467005076142132, 0.4177777777777778, 0.5897435897435898, 0.46, 0.6534446764091858, 0.6666666666666666,
+            0.5714285714285714, 0.62, 0.5244444444444445, 0.5135135135135135, 0.9296482412060302, 0.40786240786240785,
+            0.3502202643171806, 0.3194444444444444, 0.782716049382716, 0.6840277777777778
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, true, false, true, true, true, false, true]
+        },
+        "popBelowMax": {
+          "value": [197, 450, 39, 150, 479, 150, 77, 500, 450, 185, 199, 407, 454, 144, 405, 288],
+          "pass": [true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true]
+        }
+      },
+      "seedsVs": null,
+      "means": {
+        "matingShare": {
+          "value": 0.46474031664227045,
+          "pass": true
+        },
+        "bornShare": {
+          "value": 0.998806083259906,
+          "pass": true
+        }
+      },
+      "hunters": {
+        "predators": 7.5,
+        "ticks": 304323,
+        "kills": 0.5,
+        "chaseCatch": 0.23053351847962977,
+        "aliveShare": 0.625,
+        "lowSeeds": 2,
+        "keep": null,
+        "pass": true
+      },
+      "summer": {
+        "above": 5,
+        "of": 16
+      },
+      "popMean": 186.64375,
+      "pass": true,
+      "deltas": null,
+      "keep": null,
+      "watch": {
+        "eval.skill_trend": 0.013407490973773846,
+        "eval.deliberate_food_energy_per_1k": 152.02789904105603,
+        "eval.chance_food_energy_per_1k": 271.39221456496983,
+        "eval.spec_dominance": 0.4585293441931726,
+        "eval.lineage_effective": 2.2219973317487955,
+        "eval.trait_spread": 0.011211140681499376,
+        "eval.child_survival": 0.8976186990315393,
+        "eval.lineage_lifespan_p50": 1648,
+        "eval.predator_presence": 0.6073298429319371,
+        "eval.predator_births": 835.125,
+        "eval.migration_index": 0.05434881530051164,
+        "eval.hunter_kill_conversion_by_age.under1k": 0.2547058853275978,
+        "eval.hunter_kill_conversion_by_age.1k-2k": 0.2208880681576938,
+        "eval.hunter_kill_conversion_by_age.over2k": 0.19109219427846832,
+        "eval.hunter_chases_by_age.under1k": 3578.625,
+        "eval.hunter_chases_by_age.1k-2k": 1477.6875,
+        "eval.hunter_chases_by_age.over2k": 1793.6875,
+        "eval.hunter_first_kill_km_median": 778.5,
+        "eval.hunter_first_kill_rmst": 1968.1865881420151,
+        "eval.prey_extinctions": 9.875,
+        "eval.boom_bust_count": 2.25,
+        "eval.predator_share_cv": 1.423033588010478,
+        "eval.basin_pop_cv": 0.7481356672125108,
+        "eval.pred_prey_lag_corr": -0.1041049075584656,
+        "eval.prey_summer_min": 86.1875,
+        "eval.mating_share": 0.46474031664227045,
+        "eval.fed_median_lifespan": 3808.9375
+      }
+    },
+    {
+      "arm": "r1-alarm",
+      "seeds": 16,
+      "minAgents": 40,
+      "maxAgents": 500,
+      "criteria": {
+        "popAboveMin": {
+          "value": [
+            0.8324607329842932, 1, 1, 0.7068062827225131, 0.8952879581151832, 1, 1, 1, 1, 0.9790575916230366,
+            0.8534031413612565, 1, 1, 0.9109947643979057, 1, 0.9842931937172775
+          ],
+          "pass": [true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true]
+        },
+        "catchRate": {
+          "value": [
+            2.1627202299737287, 2.1684214524941594, 1.0960000147485283, 1.5443430422975162, 0.9010550101045463,
+            0.8384167435893678, 1.7250500051417978, 1.153846921644212, 0.6104238319803431, 1.6453828118491365,
+            1.087418367159683, 0.9560772434683832, 1.0317831643073223, 1.923679676755097, 1.6717002187602406,
+            1.5009416735977668
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        },
+        "lineages": {
+          "value": [2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 2, 1, 1, 2, 1],
+          "pass": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "specShare": {
+          "value": [
+            0.31929046563192903, 0.9, 0.5197368421052632, 0.6, 0.7849462365591398, 0.678, 0.4143835616438356, 0.806,
+            0.466, 0.8985507246376812, 0.8377358490566038, 0.695364238410596, 0.636, 0.2875816993464052,
+            0.7262931034482759, 0.528
+          ],
+          "pass": [true, false, true, true, false, true, true, false, true, false, false, true, true, true, false, true]
+        },
+        "popBelowMax": {
+          "value": [451, 500, 456, 20, 93, 500, 292, 500, 500, 207, 265, 453, 500, 153, 464, 500],
+          "pass": [true, false, true, true, true, false, true, false, false, true, true, true, false, true, true, false]
+        }
+      },
+      "seedsVs": {
+        "popAboveMin": {
+          "pass": 15,
+          "of": 16,
+          "share": 0.9375,
+          "diff": -0.0625,
+          "lost": 1,
+          "regained": 0,
+          "p": 1,
+          "worse": false
+        },
+        "lineages": {
+          "pass": 0,
+          "of": 16,
+          "share": 0,
+          "diff": 0,
+          "lost": 0,
+          "regained": 0,
+          "p": 1,
+          "worse": false
+        },
+        "specShare": {
+          "pass": 10,
+          "of": 16,
+          "share": 0.625,
+          "diff": -0.25,
+          "lost": 4,
+          "regained": 0,
+          "p": 0.125,
+          "worse": false
+        },
+        "popBelowMax": {
+          "pass": 10,
+          "of": 16,
+          "share": 0.625,
+          "diff": -0.3125,
+          "lost": 5,
+          "regained": 0,
+          "p": 0.0625,
+          "worse": false
+        }
+      },
+      "means": {
+        "matingShare": {
+          "value": 0.5359166240468716,
+          "pass": true
+        },
+        "bornShare": {
+          "value": 1,
+          "pass": true
+        }
+      },
+      "hunters": {
+        "predators": 2.5,
+        "ticks": 120640,
+        "kills": 1,
+        "chaseCatch": 0.23057050280564886,
+        "aliveShare": 0.625,
+        "lowSeeds": 1,
+        "keep": {
+          "worse": false,
+          "guards": [
+            {
+              "name": "alive",
+              "verdict": "no-harm",
+              "diff": 0,
+              "low": null,
+              "high": null,
+              "smallest": 0.75,
+              "smallestSeeds": 12,
+              "harmed": 3,
+              "recovered": 3,
+              "p": 1
+            },
+            {
+              "name": "under80",
+              "verdict": "no-harm",
+              "diff": -0.0625,
+              "low": null,
+              "high": null,
+              "smallest": 0.625,
+              "smallestSeeds": 10,
+              "harmed": 1,
+              "recovered": 2,
+              "p": 1
+            },
+            {
+              "name": "held",
+              "verdict": "no-harm",
+              "diff": 0.0625,
+              "low": null,
+              "high": null,
+              "smallest": 0.5,
+              "smallestSeeds": 8,
+              "harmed": 0,
+              "recovered": 1,
+              "p": 1
+            },
+            {
+              "name": "eval.hunter_catches_per_1k_settled",
+              "verdict": "unchecked",
+              "diff": null,
+              "low": null,
+              "high": null,
+              "smallest": null,
+              "smallestSeeds": null,
+              "note": "needs 64 seeds"
+            }
+          ],
+          "adoption": {
+            "alive": {
+              "count": 10,
+              "of": 16,
+              "low": 6.182566487280434,
+              "high": 13.043002790581818
+            },
+            "under80Before": {
+              "count": 2,
+              "of": 16,
+              "low": 0.5596398038918475,
+              "high": 5.763652362521391
+            },
+            "under80After": {
+              "count": 1,
+              "of": 16,
+              "low": 0.1779095162342803,
+              "high": 4.532598011247831
+            },
+            "pass": false
+          }
+        },
+        "pass": true
+      },
+      "summer": {
+        "above": 5,
+        "of": 16
+      },
+      "popMean": 212.88562499999998,
+      "pass": true,
+      "deltas": {
+        "eval.lineages_alive": {
+          "mean": 2.3952879581151834,
+          "delta": -0.1151832460732991,
+          "rel": -0.04588112617309723
+        },
+        "eval.births_per_1k": {
+          "mean": 0.20933384327011798,
+          "delta": -0.024188381543671367,
+          "rel": -0.10358064018514378
+        },
+        "eval.food_energy_per_1k": {
+          "mean": 399.370201047618,
+          "delta": -24.10630630292053,
+          "rel": -0.05692477831589888
+        }
+      },
+      "keep": {
+        "worse": false,
+        "guards": [
+          {
+            "name": "alive",
+            "verdict": "no-harm",
+            "diff": 0,
+            "low": null,
+            "high": null,
+            "smallest": 0.75,
+            "smallestSeeds": 12,
+            "harmed": 3,
+            "recovered": 3,
+            "p": 1
+          },
+          {
+            "name": "under80",
+            "verdict": "no-harm",
+            "diff": -0.0625,
+            "low": null,
+            "high": null,
+            "smallest": 0.625,
+            "smallestSeeds": 10,
+            "harmed": 1,
+            "recovered": 2,
+            "p": 1
+          },
+          {
+            "name": "held",
+            "verdict": "no-harm",
+            "diff": 0.0625,
+            "low": null,
+            "high": null,
+            "smallest": 0.5,
+            "smallestSeeds": 8,
+            "harmed": 0,
+            "recovered": 1,
+            "p": 1
+          },
+          {
+            "name": "eval.hunter_catches_per_1k_settled",
+            "verdict": "unchecked",
+            "diff": null,
+            "low": null,
+            "high": null,
+            "smallest": null,
+            "smallestSeeds": null,
+            "note": "needs 64 seeds"
+          }
+        ],
+        "adoption": {
+          "alive": {
+            "count": 10,
+            "of": 16,
+            "low": 6.182566487280434,
+            "high": 13.043002790581818
+          },
+          "under80Before": {
+            "count": 2,
+            "of": 16,
+            "low": 0.5596398038918475,
+            "high": 5.763652362521391
+          },
+          "under80After": {
+            "count": 1,
+            "of": 16,
+            "low": 0.1779095162342803,
+            "high": 4.532598011247831
+          },
+          "pass": false
+        }
+      },
+      "watch": {
+        "eval.skill_trend": -0.014477568911596678,
+        "eval.deliberate_food_energy_per_1k": 142.14777353138882,
+        "eval.chance_food_energy_per_1k": 257.1787444286278,
+        "eval.spec_dominance": 0.5004293953591913,
+        "eval.lineage_effective": 2.1706645961929922,
+        "eval.trait_spread": 0.010803891234091744,
+        "eval.child_survival": 0.9049182827449519,
+        "eval.lineage_lifespan_p50": null,
+        "eval.predator_presence": 0.5330497382198952,
+        "eval.predator_births": 644.5,
+        "eval.migration_index": 0.057223283255022385,
+        "eval.hunter_kill_conversion_by_age.under1k": 0.2596426890979891,
+        "eval.hunter_kill_conversion_by_age.1k-2k": 0.21672828955481646,
+        "eval.hunter_kill_conversion_by_age.over2k": 0.19037838069501423,
+        "eval.hunter_chases_by_age.under1k": 2942.0625,
+        "eval.hunter_chases_by_age.1k-2k": 1135.0625,
+        "eval.hunter_chases_by_age.over2k": 1468.1875,
+        "eval.hunter_first_kill_km_median": 677.375,
+        "eval.hunter_first_kill_rmst": 1803.703283493024,
+        "eval.prey_extinctions": 9.5625,
+        "eval.boom_bust_count": 1.5,
+        "eval.predator_share_cv": 1.6801091280911464,
+        "eval.basin_pop_cv": 0.8256023933753149,
+        "eval.pred_prey_lag_corr": 0.1140627282831643,
+        "eval.prey_summer_min": 95.8125,
+        "eval.mating_share": 0.5359166240468716,
+        "eval.fed_median_lifespan": 3964.6875
+      }
+    },
+    {
+      "arm": "r2-huntcall",
+      "seeds": 16,
+      "minAgents": 40,
+      "maxAgents": 500,
+      "criteria": {
+        "popAboveMin": {
+          "value": [
+            0.9633507853403142, 0.9476439790575916, 1, 1, 0.9685863874345549, 1, 1, 0.9162303664921466, 1,
+            0.7591623036649214, 1, 0.9842931937172775, 0.8900523560209425, 0.8743455497382199, 1, 1
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true]
+        },
+        "catchRate": {
+          "value": [
+            1.1755762162692391, 2.1791331991967167, 0.9785633158683464, 1.122383433808889, 1.3041487608339961,
+            0.7488430863755423, 1.721020140924113, 0.7828056588217435, 0.5605609463319826, 0.961773860735145,
+            1.313663673193406, 2.2648220377478916, 0.7777821499155261, 1.7839752896121974, 1.397230158575905,
+            0.9330241195706295
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        },
+        "lineages": {
+          "value": [3, 1, 2, 2, 2, 1, 2, 3, 1, 1, 2, 1, 2, 1, 2, 1],
+          "pass": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "specShare": {
+          "value": [
+            0.9224489795918367, 0.44, 0.76, 0.3905325443786982, 0.4533333333333333, 0.978, 0.934, 0.6785714285714286,
+            0.6933333333333334, 0.9530612244897959, 0.728, 0.5958904109589042, 0.6211453744493393, 0.36585365853658536,
+            0.732, 0.684
+          ],
+          "pass": [
+            false,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            true,
+            false,
+            true
+          ]
+        },
+        "popBelowMax": {
+          "value": [245, 450, 500, 169, 450, 500, 500, 56, 450, 490, 500, 146, 454, 82, 500, 500],
+          "pass": [true, true, false, true, true, false, false, true, true, true, false, true, true, true, false, false]
+        }
+      },
+      "seedsVs": {
+        "popAboveMin": {
+          "pass": 15,
+          "of": 16,
+          "share": 0.9375,
+          "diff": -0.0625,
+          "lost": 1,
+          "regained": 0,
+          "p": 1,
+          "worse": false
+        },
+        "lineages": {
+          "pass": 0,
+          "of": 16,
+          "share": 0,
+          "diff": 0,
+          "lost": 0,
+          "regained": 0,
+          "p": 1,
+          "worse": false
+        },
+        "specShare": {
+          "pass": 9,
+          "of": 16,
+          "share": 0.5625,
+          "diff": -0.3125,
+          "lost": 5,
+          "regained": 0,
+          "p": 0.0625,
+          "worse": false
+        },
+        "popBelowMax": {
+          "pass": 10,
+          "of": 16,
+          "share": 0.625,
+          "diff": -0.3125,
+          "lost": 6,
+          "regained": 1,
+          "p": 0.125,
+          "worse": false
+        }
+      },
+      "means": {
+        "matingShare": {
+          "value": 0.5391686687230512,
+          "pass": true
+        },
+        "bornShare": {
+          "value": 0.9988401409708134,
+          "pass": true
+        }
+      },
+      "hunters": {
+        "predators": 1.5,
+        "ticks": 71561.5,
+        "kills": 0.5,
+        "chaseCatch": 0.23646060914300956,
+        "aliveShare": 0.6875,
+        "lowSeeds": 1,
+        "keep": {
+          "worse": false,
+          "guards": [
+            {
+              "name": "alive",
+              "verdict": "no-harm",
+              "diff": 0.0625,
+              "low": null,
+              "high": null,
+              "smallest": null,
+              "smallestSeeds": null,
+              "harmed": 3,
+              "recovered": 4,
+              "p": 1
+            },
+            {
+              "name": "under80",
+              "verdict": "no-harm",
+              "diff": -0.0625,
+              "low": null,
+              "high": null,
+              "smallest": 0.625,
+              "smallestSeeds": 10,
+              "harmed": 1,
+              "recovered": 2,
+              "p": 1
+            },
+            {
+              "name": "held",
+              "verdict": "no-harm",
+              "diff": 0.125,
+              "low": null,
+              "high": null,
+              "smallest": 0.625,
+              "smallestSeeds": 10,
+              "harmed": 0,
+              "recovered": 2,
+              "p": 0.5
+            },
+            {
+              "name": "eval.hunter_catches_per_1k_settled",
+              "verdict": "unchecked",
+              "diff": null,
+              "low": null,
+              "high": null,
+              "smallest": null,
+              "smallestSeeds": null,
+              "note": "needs 64 seeds"
+            }
+          ],
+          "adoption": {
+            "alive": {
+              "count": 11,
+              "of": 16,
+              "low": 7.104696933558507,
+              "high": 13.733656983234873
+            },
+            "under80Before": {
+              "count": 2,
+              "of": 16,
+              "low": 0.5596398038918475,
+              "high": 5.763652362521391
+            },
+            "under80After": {
+              "count": 1,
+              "of": 16,
+              "low": 0.1779095162342803,
+              "high": 4.532598011247831
+            },
+            "pass": false
+          }
+        },
+        "pass": true
+      },
+      "summer": {
+        "above": 8,
+        "of": 16
+      },
+      "popMean": 230.42875000000004,
+      "pass": true,
+      "deltas": {
+        "eval.lineages_alive": {
+          "mean": 2.576570680628272,
+          "delta": 0.06609947643978975,
+          "rel": 0.026329509906151904
+        },
+        "eval.births_per_1k": {
+          "mean": 0.2005934336425495,
+          "delta": -0.03292879117123984,
+          "rel": -0.14100923883153846
+        },
+        "eval.food_energy_per_1k": {
+          "mean": 393.1162952435695,
+          "delta": -30.360212106969072,
+          "rel": -0.07169278951721869
+        }
+      },
+      "keep": {
+        "worse": false,
+        "guards": [
+          {
+            "name": "alive",
+            "verdict": "no-harm",
+            "diff": 0.0625,
+            "low": null,
+            "high": null,
+            "smallest": null,
+            "smallestSeeds": null,
+            "harmed": 3,
+            "recovered": 4,
+            "p": 1
+          },
+          {
+            "name": "under80",
+            "verdict": "no-harm",
+            "diff": -0.0625,
+            "low": null,
+            "high": null,
+            "smallest": 0.625,
+            "smallestSeeds": 10,
+            "harmed": 1,
+            "recovered": 2,
+            "p": 1
+          },
+          {
+            "name": "held",
+            "verdict": "no-harm",
+            "diff": 0.125,
+            "low": null,
+            "high": null,
+            "smallest": 0.625,
+            "smallestSeeds": 10,
+            "harmed": 0,
+            "recovered": 2,
+            "p": 0.5
+          },
+          {
+            "name": "eval.hunter_catches_per_1k_settled",
+            "verdict": "unchecked",
+            "diff": null,
+            "low": null,
+            "high": null,
+            "smallest": null,
+            "smallestSeeds": null,
+            "note": "needs 64 seeds"
+          }
+        ],
+        "adoption": {
+          "alive": {
+            "count": 11,
+            "of": 16,
+            "low": 7.104696933558507,
+            "high": 13.733656983234873
+          },
+          "under80Before": {
+            "count": 2,
+            "of": 16,
+            "low": 0.5596398038918475,
+            "high": 5.763652362521391
+          },
+          "under80After": {
+            "count": 1,
+            "of": 16,
+            "low": 0.1779095162342803,
+            "high": 4.532598011247831
+          },
+          "pass": false
+        }
+      },
+      "watch": {
+        "eval.skill_trend": -0.026217258822400495,
+        "eval.deliberate_food_energy_per_1k": 144.8193571380197,
+        "eval.chance_food_energy_per_1k": 248.25461495323367,
+        "eval.spec_dominance": 0.6055929062924658,
+        "eval.lineage_effective": 2.447854765920686,
+        "eval.trait_spread": 0.011386369302795123,
+        "eval.child_survival": 0.9111064835460616,
+        "eval.lineage_lifespan_p50": 1890.3333333333333,
+        "eval.predator_presence": 0.6138743455497382,
+        "eval.predator_births": 683.8125,
+        "eval.migration_index": 0.057395893763787925,
+        "eval.hunter_kill_conversion_by_age.under1k": 0.26351011566012605,
+        "eval.hunter_kill_conversion_by_age.1k-2k": 0.22258040567579976,
+        "eval.hunter_kill_conversion_by_age.over2k": 0.1960507953724589,
+        "eval.hunter_chases_by_age.under1k": 2990.75,
+        "eval.hunter_chases_by_age.1k-2k": 1186.5625,
+        "eval.hunter_chases_by_age.over2k": 1649.625,
+        "eval.hunter_first_kill_km_median": 722.75,
+        "eval.hunter_first_kill_rmst": 1938.9157365867325,
+        "eval.prey_extinctions": 10.75,
+        "eval.boom_bust_count": 1.875,
+        "eval.predator_share_cv": 1.777785217165668,
+        "eval.basin_pop_cv": 0.7397240799435308,
+        "eval.pred_prey_lag_corr": -0.13690572781263305,
+        "eval.prey_summer_min": 134.625,
+        "eval.mating_share": 0.5391686687230512,
+        "eval.fed_median_lifespan": 4063.53125
+      }
+    },
+    {
+      "arm": "r1-r2",
+      "seeds": 16,
+      "minAgents": 40,
+      "maxAgents": 500,
+      "criteria": {
+        "popAboveMin": {
+          "value": [
+            0.9685863874345549, 0.7172774869109948, 0.9267015706806283, 1, 0.9109947643979057, 0.9947643979057592,
+            0.9581151832460733, 1, 1, 0.7801047120418848, 0.8586387434554974, 1, 0.9790575916230366, 0.9424083769633508,
+            0.9162303664921466, 0.9738219895287958
+          ],
+          "pass": [true, false, true, true, true, true, true, true, true, false, true, true, true, true, true, true]
+        },
+        "catchRate": {
+          "value": [
+            1.5927540576707606, 1.256826326867285, 1.6540081884530944, 1.2741560076359768, 1.2343943856384567,
+            0.965416870352885, 1.2644359087058166, 1.5548135934153902, 0.9696454484776235, 2.284178125770229,
+            1.5146151487152888, 0.8325063143487402, 1.2238414954406525, 1.4795205559025424, 0.9890427039454697,
+            1.3678458323995535
+          ],
+          "pass": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+        },
+        "lineages": {
+          "value": [1, 1, 1, 2, 1, 1, 1, 2, 3, 1, 1, 1, 1, 4, 1, 1],
+          "pass": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "specShare": {
+          "value": [
+            0.5263157894736842, 0.7058823529411765, 0.3873239436619718, 0.6864197530864198, 0.38219895287958117, 0.398,
+            0.46938775510204084, 0.6949891067538126, 0.842, 0.43364928909952605, 0.9583333333333334, 0.346,
+            0.5644444444444444, 0.608, 0.8111888111888111, 0.7086614173228346
+          ],
+          "pass": [true, false, true, true, true, true, true, true, false, true, false, true, true, true, false, false]
+        },
+        "popBelowMax": {
+          "value": [247, 34, 142, 405, 191, 500, 392, 459, 500, 422, 24, 500, 450, 500, 143, 254],
+          "pass": [true, true, true, true, true, false, true, true, false, true, true, false, true, false, true, true]
+        }
+      },
+      "seedsVs": {
+        "popAboveMin": {
+          "pass": 14,
+          "of": 16,
+          "share": 0.875,
+          "diff": -0.125,
+          "lost": 2,
+          "regained": 0,
+          "p": 0.5,
+          "worse": false
+        },
+        "lineages": {
+          "pass": 0,
+          "of": 16,
+          "share": 0,
+          "diff": 0,
+          "lost": 0,
+          "regained": 0,
+          "p": 1,
+          "worse": false
+        },
+        "specShare": {
+          "pass": 11,
+          "of": 16,
+          "share": 0.6875,
+          "diff": -0.1875,
+          "lost": 3,
+          "regained": 0,
+          "p": 0.25,
+          "worse": false
+        },
+        "popBelowMax": {
+          "pass": 12,
+          "of": 16,
+          "share": 0.75,
+          "diff": -0.1875,
+          "lost": 4,
+          "regained": 1,
+          "p": 0.375,
+          "worse": false
+        }
+      },
+      "means": {
+        "matingShare": {
+          "value": 0.4966661633113883,
+          "pass": true
+        },
+        "bornShare": {
+          "value": 0.9988011463333336,
+          "pass": true
+        }
+      },
+      "hunters": {
+        "predators": 1.5,
+        "ticks": 118541,
+        "kills": 1,
+        "chaseCatch": 0.24576827096431714,
+        "aliveShare": 0.8125,
+        "lowSeeds": 2,
+        "keep": {
+          "worse": false,
+          "guards": [
+            {
+              "name": "alive",
+              "verdict": "no-harm",
+              "diff": 0.1875,
+              "low": null,
+              "high": null,
+              "smallest": null,
+              "smallestSeeds": null,
+              "harmed": 2,
+              "recovered": 5,
+              "p": 0.453125
+            },
+            {
+              "name": "under80",
+              "verdict": "no-harm",
+              "diff": 0,
+              "low": null,
+              "high": null,
+              "smallest": 0.625,
+              "smallestSeeds": 10,
+              "harmed": 2,
+              "recovered": 2,
+              "p": 1
+            },
+            {
+              "name": "held",
+              "verdict": "no-harm",
+              "diff": 0,
+              "low": null,
+              "high": null,
+              "smallest": 0.375,
+              "smallestSeeds": 6,
+              "harmed": 0,
+              "recovered": 0,
+              "p": 1
+            },
+            {
+              "name": "eval.hunter_catches_per_1k_settled",
+              "verdict": "unchecked",
+              "diff": null,
+              "low": null,
+              "high": null,
+              "smallest": null,
+              "smallestSeeds": null,
+              "note": "needs 64 seeds"
+            }
+          ],
+          "adoption": {
+            "alive": {
+              "count": 13,
+              "of": 16,
+              "low": 9.118579046084138,
+              "high": 14.945344148571499
+            },
+            "under80Before": {
+              "count": 2,
+              "of": 16,
+              "low": 0.5596398038918475,
+              "high": 5.763652362521391
+            },
+            "under80After": {
+              "count": 2,
+              "of": 16,
+              "low": 0.5596398038918475,
+              "high": 5.763652362521391
+            },
+            "pass": true
+          }
+        },
+        "pass": true
+      },
+      "summer": {
+        "above": 5,
+        "of": 16
+      },
+      "popMean": 188.8934375,
+      "pass": true,
+      "deltas": {
+        "eval.lineages_alive": {
+          "mean": 2.2696335078534027,
+          "delta": -0.2408376963350798,
+          "rel": -0.09593326381647596
+        },
+        "eval.births_per_1k": {
+          "mean": 0.20953480923188345,
+          "delta": -0.023987415581905897,
+          "rel": -0.10272005416629387
+        },
+        "eval.food_energy_per_1k": {
+          "mean": 386.57661536454117,
+          "delta": -36.899891985997385,
+          "rel": -0.08713562935724552
+        }
+      },
+      "keep": {
+        "worse": false,
+        "guards": [
+          {
+            "name": "alive",
+            "verdict": "no-harm",
+            "diff": 0.1875,
+            "low": null,
+            "high": null,
+            "smallest": null,
+            "smallestSeeds": null,
+            "harmed": 2,
+            "recovered": 5,
+            "p": 0.453125
+          },
+          {
+            "name": "under80",
+            "verdict": "no-harm",
+            "diff": 0,
+            "low": null,
+            "high": null,
+            "smallest": 0.625,
+            "smallestSeeds": 10,
+            "harmed": 2,
+            "recovered": 2,
+            "p": 1
+          },
+          {
+            "name": "held",
+            "verdict": "no-harm",
+            "diff": 0,
+            "low": null,
+            "high": null,
+            "smallest": 0.375,
+            "smallestSeeds": 6,
+            "harmed": 0,
+            "recovered": 0,
+            "p": 1
+          },
+          {
+            "name": "eval.hunter_catches_per_1k_settled",
+            "verdict": "unchecked",
+            "diff": null,
+            "low": null,
+            "high": null,
+            "smallest": null,
+            "smallestSeeds": null,
+            "note": "needs 64 seeds"
+          }
+        ],
+        "adoption": {
+          "alive": {
+            "count": 13,
+            "of": 16,
+            "low": 9.118579046084138,
+            "high": 14.945344148571499
+          },
+          "under80Before": {
+            "count": 2,
+            "of": 16,
+            "low": 0.5596398038918475,
+            "high": 5.763652362521391
+          },
+          "under80After": {
+            "count": 2,
+            "of": 16,
+            "low": 0.5596398038918475,
+            "high": 5.763652362521391
+          },
+          "pass": true
+        }
+      },
+      "watch": {
+        "eval.skill_trend": -0.01080604373530608,
+        "eval.deliberate_food_energy_per_1k": 144.43992288059158,
+        "eval.chance_food_energy_per_1k": 242.10393199429663,
+        "eval.spec_dominance": 0.519821737270988,
+        "eval.lineage_effective": 2.1079910243838933,
+        "eval.trait_spread": 0.011046609723723936,
+        "eval.child_survival": 0.9085261727878804,
+        "eval.lineage_lifespan_p50": 1465.6666666666667,
+        "eval.predator_presence": 0.5245418848167539,
+        "eval.predator_births": 523.8125,
+        "eval.migration_index": 0.05464297597517391,
+        "eval.hunter_kill_conversion_by_age.under1k": 0.27425693510221916,
+        "eval.hunter_kill_conversion_by_age.1k-2k": 0.2257204661117776,
+        "eval.hunter_kill_conversion_by_age.over2k": 0.1934655885637434,
+        "eval.hunter_chases_by_age.under1k": 2255.8125,
+        "eval.hunter_chases_by_age.1k-2k": 819.6875,
+        "eval.hunter_chases_by_age.over2k": 936.375,
+        "eval.hunter_first_kill_km_median": 597.625,
+        "eval.hunter_first_kill_rmst": 1853.3498477896276,
+        "eval.prey_extinctions": 12,
+        "eval.boom_bust_count": 1.875,
+        "eval.predator_share_cv": 1.9155571090097006,
+        "eval.basin_pop_cv": 0.9439794414930273,
+        "eval.pred_prey_lag_corr": 0.05354292094234752,
+        "eval.prey_summer_min": 91.125,
+        "eval.mating_share": 0.4966661633113883,
+        "eval.fed_median_lifespan": 4054.0625
+      }
+    }
+  ]
+}

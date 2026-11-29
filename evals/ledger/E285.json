@@ -1,0 +1,21 @@
+{
+  "id": "E285",
+  "plan": "senses-and-motor.md",
+  "task": "T13",
+  "date": "2026-11-29",
+  "branch": "eval/search-or-wait",
+  "hypothesis": "Hunters find prey mostly by moving, and finds happen nearer food patches than hunters usually are. Read by eval.hunter_find_by_moving_share, eval.hunter_find_patch_distance against the baseline eval.hunter_patch_distance, and eval.hunter_find_prey_in_patch_share.",
+  "prediction": "Moving share above 0.6; find patch distance below the hunter's baseline patch distance. A reading that hunters sit and wait is a moving share under 0.4.",
+  "targets": [],
+  "before": "E284: no reading of where or how a hunter's blind stretch ends",
+  "after": "npm run eval -- --seeds 32 --ticks 200000 --policy map-elites-v6 --workers 8 --out evals/decisions/E285-search-or-wait/defaults-floor-on.json",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Falsified on both parts: moving share median 0.405 (0.331 to 0.664; 1 of 32 seeds over 0.6, 14 under 0.4), so neither search nor waiting; find patch distance 788 px against a 750 px baseline (finds farther on 25 of 32 seeds), the sighted prey in a patch on 0.259 of finds against 0.386 of prey samples. Hunters do not ambush at patches. The sighted prey is the nearest biteable body, not the ray's hit. Next: store the ray hit and re-read.",
+  "stream": "coordinator",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "falsified",
+  "reports": ["evals/decisions/E284-hunter-search/results.md"]
+}

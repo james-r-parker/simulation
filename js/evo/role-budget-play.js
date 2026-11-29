@@ -4,7 +4,7 @@
 
 import { detCos, detSin } from '../sim/det-math.js';
 import { JINK_RANGE, EVADER_SPRINT_JINKS } from './chase-oracles.js';
-import { aboveFloor, speedOf } from './role-budget-body.js';
+import { aboveFloor, fatOf, speedOf } from './role-budget-body.js';
 import { norm } from './role-budget-kinematics.js';
 
 /** The longest the pursuer leads its aim, in ticks of the evader's motion (`LEAD_MAX` of chase-oracles.js). */
@@ -66,7 +66,14 @@ function steerXY(b, ax, ay) {
     if (dot < 0) {
         return Math.sign(cross) || 1;
     }
-    return Math.max(-1, Math.min(1, cross / b.p.turnRate.max));
+    // The body carries `turnInertia` of last tick's turn: `carriedTurn` of turn-command.js, with the live turn rate the sim reads
+    // (the base lane under the fat factor) for the carried share.
+    const { inertia } = b.p.turnRate;
+    if (inertia === 0) {
+        return Math.max(-1, Math.min(1, cross / b.p.turnRate.max));
+    }
+    const live = b.p.turnRate.max * fatOf(b);
+    return Math.max(-1, Math.min(1, (cross / b.p.turnRate.max - (inertia * b.turnRate) / live) / (1 - inertia)));
 }
 
 /**

@@ -35,6 +35,7 @@ const ALIGNED = 0.999;
  * @property {number} ch the cosine of its heading
  * @property {number} sh the sine of its heading
  * @property {number} angle its heading
+ * @property {number} turnRate the turn it carries into the tick (`turnInertia`)
  */
 
 /**

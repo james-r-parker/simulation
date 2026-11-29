@@ -51,17 +51,30 @@ function thrustFrom(world, i) {
 }
 
 /**
+ * The turn an agent makes this tick: its output times its `maxTurn` lane with its effects applied, blended with last
+ * tick's turn by `turnInertia` (chase-physics: a body cannot flip its heading in one tick; 0 is the snap heading).
+ * @param {import('./world.js').World} world the world
+ * @param {number} i the agent slot
+ * @returns {number} the turn rate, radians a tick
+ */
+function turnOf(world, i) {
+    const turn = world.outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
+    const inertia = world.config.turnInertia;
+    return inertia === 0 ? turn : inertia * world.turnRate[i] + (1 - inertia) * turn;
+}
+
+/**
  * Turns every alive agent by its output times its `maxTurn` lane with its effects applied, wraps the heading to [-PI, PI) and adds thrust
  * along the new heading.
  * @param {import('./world.js').World} world the world
  * @returns {void}
  */
 export function actAll(world) {
-    const { alive, angle, turnRate, vx, vy, outputs } = world;
+    const { alive, angle, turnRate, vx, vy } = world;
     for (let i = 0; i < alive.length; i++) {
         if (alive[i] === 1) {
             motionFactors(world, i); // each effect level is read once for the turn and the thrust
-            turnRate[i] = outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
+            turnRate[i] = turnOf(world, i);
             let a = angle[i] + turnRate[i];
             if (a >= PI) {
                 a -= 2 * PI;
