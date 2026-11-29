@@ -1,0 +1,21 @@
+{
+  "stream": "coordinator",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "date": "2026-11-29",
+  "branch": "batch/2026-11-29-fair-chase-4",
+  "targets": [],
+  "verdicts": {},
+  "effect": "no-difference",
+  "outcome": "falsified",
+  "plan": "senses-and-motor.md",
+  "id": "E283",
+  "task": "T13",
+  "hypothesis": "senses-and-motor Phase 4 (plan id E-SM-4): E-SM-3's learn probe drew its start population without the instinct prior every live newborn carries; with it, the kill drills have a gradient and most populations reach them.",
+  "prediction": "prey-ahead, prey-crossing and prey-weak each reached by 5 or more of 8 populations, prey-mid by 3 or more, pack-converge by 2 to 5, kin-spared by 0 to 2, food-ahead 8 of 8; the instinct bar alone wins prey-ahead on 0.10 to 0.60. Falsified when prey-ahead is reached by 2 or fewer, or any other clause fails.",
+  "before": "E282 (bare random start population): kill drills 0 of 8",
+  "after": "npm run probe:learn -- --lessons food-ahead,prey-ahead,prey-crossing,prey-weak,prey-mid,pack-converge,kin-spared --workers 12; node scripts/lesson-table.mjs --trials 64 (seed 1); commit c5068452",
+  "note": "Reading held (prey-ahead 7/8, prey-crossing 5/8, prey-weak 8/8, prey-mid 7/8, kin-spared 0/8, food 8/8) but two clauses failed: pack-converge 7/8 (predicted 2 to 5) and the instinct bar alone scores 0.00 on prey-ahead (predicted 0.10 to 0.60). E282's no-gradient reading was an artefact of the start population. Silent calls recorded as E-SM-4b with rows R1 to R3.",
+  "reports": ["evals/decisions/E-SM-4/results.md"]
+}
