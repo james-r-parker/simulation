@@ -13,6 +13,7 @@ import {
     benchConfig,
     formatLines,
     formatMetrics,
+    loadOverrides,
     median,
     parseArgs,
     recordMetrics,
@@ -40,6 +41,40 @@ describe('parseArgs', () => {
     it('rejects a bad size and an unknown flag', () => {
         expect(() => parseArgs(['--sizes=10,abc'])).toThrow('--sizes');
         expect(() => parseArgs(['--fast'])).toThrow('unknown argument');
+    });
+});
+
+describe('--config', () => {
+    it('parses both spellings and rejects a missing path', () => {
+        expect(parseArgs(['--config', 'a.json']).config).toBe('a.json');
+        expect(parseArgs(['--config=b.json']).config).toBe('b.json');
+        expect(() => parseArgs(['--config'])).toThrow('--config needs');
+    });
+
+    it('loads overrides from a JSON object and puts them under the bench config', () => {
+        const dir = mkdtempSync(join(tmpdir(), 'bench-config-'));
+        const file = join(dir, 'o.json');
+        writeFileSync(file, '{"coldStackRate": 0}');
+        expect(loadOverrides(undefined)).toEqual({});
+        expect(loadOverrides(file)).toEqual({ coldStackRate: 0 });
+        expect(benchConfig(8, loadOverrides(file)).coldStackRate).toBe(0);
+        writeFileSync(file, '[1]');
+        expect(() => loadOverrides(file)).toThrow('must hold a JSON object');
+    });
+
+    it('the shipped neutral file zeroes every social number the adopted defaults turn on', () => {
+        const config = benchConfig(8, loadOverrides('bench/configs/neutral-effects.json'));
+        for (const key of [
+            'coldStackRate',
+            'rallyThrust',
+            'rallyBurn',
+            'staggerThrust',
+            'huddleWarmth',
+            'woundThrust',
+        ]) {
+            expect(config[key]).toBe(0);
+        }
+        expect(config.hoarseFactor).toBe(1);
     });
 });
 

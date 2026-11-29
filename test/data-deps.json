@@ -42,6 +42,7 @@
         "scripts/bench-check.mjs"
     ],
     "test/bench-compare.test.js": [
+        "bench/configs/neutral-effects.json",
         "package-lock.json",
         "package.json"
     ],
@@ -52,6 +53,9 @@
         "vitest.config.js",
         "wasm",
         "wasm/blob-kernels.wasm"
+    ],
+    "test/bench.test.js": [
+        "bench/configs/neutral-effects.json"
     ],
     "test/build-base.slow.test.js": [
         "index.html"
