@@ -74,10 +74,12 @@ export function applyHunterReflex(row, layout, { weight, prey, kinPull }) {
  * @param {Readonly<Record<string, any>>} layout a `brainLayout(config)` result
  * @param {{weight: number, canHunt: boolean, herdWary: number, kinPull?: number}} options `weight` is
  *   `config.instinctWeight`; 0 or `herdWary` 0 leaves its corresponding terms unchanged; `kinPull` (default 0) is the kin pull
- *   floor of a hunter, `kinPullWeight`
+ *   floor of a hunter, `kinPullWeight`; `alarm` (`instinctAlarm`, default 0) adds a non-hunter's threat-strength-into-ALARM skip
+ *   term and `huntCall` (`instinctHuntCall`, default 0) a hunter's prey-strength-into-HUNT one, each x `weight` and clamped,
+ *   the silent bias kept (the first call within reach of a newborn that nothing pays to call)
  * @returns {void}
  */
-export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull = 0 }) {
+export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull = 0, alarm = 0, huntCall = 0 }) {
     if (weight === 0) {
         return;
     }
@@ -87,9 +89,11 @@ export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull 
     addSkip(row, layout, { channel: 'food', part: SINE, output: TURN, amount: w });
     if (canHunt) {
         applyHunterReflex(row, layout, { weight: w, prey: true, kinPull });
+        addSkip(row, layout, { channel: 'prey', part: STRENGTH, output: HUNT, amount: huntCall * w });
     } else {
         addSkip(row, layout, { channel: 'threat', part: STRENGTH, output: THRUST, amount: w });
         addSkip(row, layout, { channel: 'threat', part: SINE, output: TURN, amount: -w });
+        addSkip(row, layout, { channel: 'threat', part: STRENGTH, output: ALARM, amount: alarm * w });
     }
     addSkip(row, layout, { channel: 'megafauna', part: STRENGTH, output: THRUST, amount: herdWary * w });
     addSkip(row, layout, { channel: 'megafauna', part: SINE, output: TURN, amount: -herdWary * w });
@@ -114,6 +118,8 @@ export function drawInstinctGenome(row, { layout, rng }, { config, canHunt }) {
         herdWary: config.herdWary,
         canHunt,
         kinPull: config.kinPullWeight,
+        alarm: config.instinctAlarm,
+        huntCall: config.instinctHuntCall,
     });
 }
 

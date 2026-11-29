@@ -102,6 +102,8 @@ export const FEATURE_RULES = {
     smokeSightRange: num(0, 4),
     leakGeneStart: num(-4, 4),
     instinctWeight: num(0, 4),
+    instinctAlarm: num(0, 4),
+    instinctHuntCall: num(0, 4),
     leakMin: { type: 'num', gt: 0, lt: 1 },
     visionCost: num(0),
     birthWindowTicks: int(1),
