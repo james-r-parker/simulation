@@ -41,7 +41,8 @@ const length = (x, y) => Math.sqrt(x * x + y * y);
  * @param {number} slot the steering body
  * @param {{x: number, y: number}} aim the direction wanted (not unit)
  * @returns {number} the `TURN` output that closes the gap to the aim in one tick: the sine of the gap over the turn rate
- *   (its angle for a small gap), clamped to [-1, 1]; a full turn to the nearer side when the aim is behind
+ *   (its angle for a small gap), less the turn the body carries (`turnInertia`), clamped to [-1, 1]; a full turn to the
+ *   nearer side when the aim is behind
  */
 export function steer(world, slot, aim) {
     const rate = world.lanes.maxTurn[slot];
@@ -53,7 +54,14 @@ export function steer(world, slot, aim) {
     if (dot < 0) {
         return Math.sign(cross) || 1;
     }
-    return Math.max(-1, Math.min(1, cross / rate));
+    // With `turnInertia` the body keeps part of last tick's turn, so the command that closes the gap in one tick is the
+    // wanted rate less that carried share, over the share the command still sets (the snap heading at 0).
+    const inertia = world.config.turnInertia;
+    if (!inertia) {
+        return Math.max(-1, Math.min(1, cross / rate));
+    }
+    const wanted = (cross - inertia * world.turnRate[slot]) / (1 - inertia);
+    return Math.max(-1, Math.min(1, wanted / rate));
 }
 
 /**
