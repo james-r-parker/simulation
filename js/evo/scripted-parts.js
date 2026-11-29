@@ -12,7 +12,6 @@ import {
 } from '../sim/brain-layout.js';
 import { detCos, detSin } from '../sim/det-math.js';
 import { turnTowards } from '../sim/merit-state.js';
-import { carriedTurn } from './turn-command.js';
 import { nextFloat } from '../sim/rng.js';
 import { nearestClassRay } from './observer-tick.js';
 
@@ -56,19 +55,6 @@ export const SCRIPTED_SPLIT = 1;
  * @returns {void}
  */
 export function write(world, slot, thrust, turn) {
-    writeHeld(world, slot, thrust, carriedTurn(world, slot, turn));
-}
-
-/**
- * `write` for a controller whose behaviour is a fixed `TURN` output (a circler, a drift), not a turn it wants: the output is
- * held as given and the body's `turnInertia` only slows how fast the turn it gives is reached.
- * @param {Record<string, any>} world the world
- * @param {number} slot the agent
- * @param {number} thrust thrust output
- * @param {number} turn turn output
- * @returns {void}
- */
-export function writeHeld(world, slot, thrust, turn) {
     const o = slot * OUTPUT_COUNT;
     world.outputs.fill(0, o, o + OUTPUT_COUNT);
     world.outputs[o + OUTPUT_INDEX.THRUST] = thrust;
@@ -88,19 +74,6 @@ export function writeHeld(world, slot, thrust, turn) {
  */
 export function writeForage(world, slot, thrust, turn) {
     write(world, slot, thrust, turn);
-    world.outputs[slot * OUTPUT_COUNT + OUTPUT_INDEX.BITE] = 1;
-}
-
-/**
- * `writeForage` for a fixed turn output (`writeHeld`).
- * @param {Record<string, any>} world the world
- * @param {number} slot the agent
- * @param {number} thrust thrust output
- * @param {number} turn turn output
- * @returns {void}
- */
-export function writeHeldForage(world, slot, thrust, turn) {
-    writeHeld(world, slot, thrust, turn);
     world.outputs[slot * OUTPUT_COUNT + OUTPUT_INDEX.BITE] = 1;
 }
 
@@ -147,8 +120,7 @@ export function seekFood(world, slot, bite = true) {
  * @returns {void}
  */
 export function setOutput(world, slot, output, value) {
-    world.outputs[slot * OUTPUT_COUNT + output] =
-        output === OUTPUT_INDEX.TURN ? carriedTurn(world, slot, value) : value;
+    world.outputs[slot * OUTPUT_COUNT + output] = value;
 }
 
 /** `wanderer`'s slow random turn: the per-tick step and the bound, as fractions of `maxTurn`. */
@@ -170,11 +142,7 @@ export function createWander(world, rng) {
             Math.min(WANDER_BOUND, drift[slot] + (nextFloat(rng) - 0.5) * 2 * WANDER_STEP),
         );
         const k = nearestClassRay(w, slot, CH_FOOD, CH_FOOD);
-        if (k < 0) {
-            writeHeldForage(w, slot, 1, drift[slot]);
-        } else {
-            writeForage(w, slot, 1, -turnTowards(k, w.config.rayCount));
-        }
+        writeForage(w, slot, 1, k < 0 ? drift[slot] : -turnTowards(k, w.config.rayCount));
     };
 }
 
