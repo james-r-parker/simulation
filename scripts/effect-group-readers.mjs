@@ -42,29 +42,52 @@ export function effectsOfGroup(list, code) {
 /**
  * @param {readonly import('../js/sim/effects.js').Effect[]} list the effects
  * @param {number} e an effect's index
- * @returns {string[]} the statements that read the effect's level into `levels[e]` and add its size to `any`
+ * @returns {string} the name of the function that reads the effect
  */
-function readStatements(list, e) {
+function readerName(list, e) {
+    return `read${list[e].name[0].toUpperCase()}${list[e].name.slice(1)}`;
+}
+
+/**
+ * @param {readonly import('../js/sim/effects.js').Effect[]} list the effects
+ * @param {number} e an effect's index
+ * @returns {string[]} one function that reads the effect's level into `levels[e]` and returns its size
+ */
+function renderEffect(list, e) {
     const effect = list[e];
+    /** @type {string[]} */
+    let body;
     if (effect.level === 'stacks') {
         const row = list.slice(0, e).filter((other) => other.level === 'stacks').length;
-        return [`const v = world.effectStacks[${row}][slot];`, `levels[${e}] = v;`, 'any += Math.abs(v);'];
+        body = [`const v = world.effectStacks[${row}][slot];`, `levels[${e}] = v;`, 'return Math.abs(v);'];
+    } else {
+        const name = /** @type {Function} */ (effect.read).name;
+        body =
+            effect.level === 'share'
+                ? [`${name}(world, slot);`, `levels[${e}] = SHARE[0];`, 'return Math.abs(SHARE[0]);']
+                : [`const v = ${name}(world, slot);`, `levels[${e}] = v;`, 'return Math.abs(v);'];
     }
-    const name = /** @type {Function} */ (effect.read).name;
-    if (effect.level === 'share') {
-        return [`${name}(world, slot);`, `levels[${e}] = SHARE[0];`, 'any += Math.abs(SHARE[0]);'];
-    }
-    return [`const v = ${name}(world, slot);`, `levels[${e}] = v;`, 'any += Math.abs(v);'];
+    return [
+        '/**',
+        ' * @param {any} world the world',
+        ' * @param {number} slot the agent slot',
+        " * @param {Float64Array} levels the group's level row",
+        ` * @returns {number} the size of \`${effect.name}\`'s level, left in \`levels[${e}]\``,
+        ' */',
+        `function ${readerName(list, e)}(world, slot, levels) {`,
+        ...body.map((line) => `    ${line}`),
+        '}',
+        '',
+    ];
 }
 
 /**
  * @param {string} name the function's name
  * @param {string} what what it reads, for its doc
  * @param {string[]} body the statements after the common head
- * @param {boolean} [needsOn] whether the body reads the group's `on` flags
  * @returns {string[]} one function, ending with a blank line
  */
-function renderFunction(name, what, body, needsOn = true) {
+function renderFunction(name, what, body) {
     return [
         '/**',
         ` * ${what}`,
@@ -74,7 +97,7 @@ function renderFunction(name, what, body, needsOn = true) {
         ' * @returns {number} the sum of the sizes of the levels read: 0 exactly when each is 0',
         ' */',
         `function ${name}(world, slot, group) {`,
-        ...(needsOn ? ['    const { on, levels } = group;'] : ['    const { levels } = group;']),
+        '    const { on, levels } = group;',
         '    let any = 0;',
         ...body,
         '    return any;',
@@ -89,12 +112,7 @@ function renderFunction(name, what, body, needsOn = true) {
  * @returns {string[]} the guarded read of one effect
  */
 function guarded(list, e) {
-    return [
-        `    if (on[${e}] !== 0) {`,
-        `        // ${list[e].name}`,
-        ...readStatements(list, e).map((l) => `        ${l}`),
-        '    }',
-    ];
+    return [`    if (on[${e}] !== 0) {`, `        any += ${readerName(list, e)}(world, slot, levels);`, '    }'];
 }
 
 /**
@@ -197,6 +215,12 @@ export function renderGroupReaders(list = EFFECTS) {
         "} from './effect-levels.js';",
         '',
     ];
+    const bandAt = BAND_EFFECTS.map((name) => list.findIndex((effect) => effect.name === name));
+    for (const e of new Set(used.map((effect) => list.indexOf(effect))).values()) {
+        if (!bandAt.includes(e)) {
+            out.push(...renderEffect(list, e));
+        }
+    }
     for (const code of Object.values(GROUP)) {
         out.push(...renderReader(list, code));
     }

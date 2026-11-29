@@ -16,6 +16,186 @@ import {
 } from './effect-levels.js';
 
 /**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `fat`'s level, left in `levels[0]`
+ */
+function readFat(world, slot, levels) {
+    fatLevel(world, slot);
+    levels[0] = SHARE[0];
+    return Math.abs(SHARE[0]);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `grazing`'s level, left in `levels[6]`
+ */
+function readGrazing(world, slot, levels) {
+    const v = grazingLevel(world, slot);
+    levels[6] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `handling`'s level, left in `levels[7]`
+ */
+function readHandling(world, slot, levels) {
+    const v = handlingLevel(world, slot);
+    levels[7] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `resting`'s level, left in `levels[10]`
+ */
+function readResting(world, slot, levels) {
+    const v = restingLevel(world, slot);
+    levels[10] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `sick`'s level, left in `levels[12]`
+ */
+function readSick(world, slot, levels) {
+    const v = sickLevel(world, slot);
+    levels[12] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `wounded`'s level, left in `levels[23]`
+ */
+function readWounded(world, slot, levels) {
+    const v = world.effectStacks[1][slot];
+    levels[23] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `shaken`'s level, left in `levels[24]`
+ */
+function readShaken(world, slot, levels) {
+    const v = world.effectStacks[2][slot];
+    levels[24] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `panicked`'s level, left in `levels[25]`
+ */
+function readPanicked(world, slot, levels) {
+    const v = world.effectStacks[3][slot];
+    levels[25] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `rallied`'s level, left in `levels[26]`
+ */
+function readRallied(world, slot, levels) {
+    const v = world.effectStacks[4][slot];
+    levels[26] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `alert`'s level, left in `levels[29]`
+ */
+function readAlert(world, slot, levels) {
+    const v = world.effectStacks[7][slot];
+    levels[29] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `alertGrazing`'s level, left in `levels[30]`
+ */
+function readAlertGrazing(world, slot, levels) {
+    const v = alertGrazingLevel(world, slot);
+    levels[30] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `staggered`'s level, left in `levels[32]`
+ */
+function readStaggered(world, slot, levels) {
+    const v = world.effectStacks[9][slot];
+    levels[32] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `juvenile`'s level, left in `levels[14]`
+ */
+function readJuvenile(world, slot, levels) {
+    const v = juvenileLevel(world, slot);
+    levels[14] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `chilled`'s level, left in `levels[22]`
+ */
+function readChilled(world, slot, levels) {
+    const v = world.effectStacks[0][slot];
+    levels[22] = v;
+    return Math.abs(v);
+}
+
+/**
+ * @param {any} world the world
+ * @param {number} slot the agent slot
+ * @param {Float64Array} levels the group's level row
+ * @returns {number} the size of `huddled`'s level, left in `levels[31]`
+ */
+function readHuddled(world, slot, levels) {
+    const v = world.effectStacks[8][slot];
+    levels[31] = v;
+    return Math.abs(v);
+}
+
+/**
  * Reads effects fat, grazing, handling, resting, sick, wounded, shaken, panicked.
  * @param {any} world the world
  * @param {number} slot the agent slot
@@ -26,52 +206,28 @@ function motion0(world, slot, group) {
     const { on, levels } = group;
     let any = 0;
     if (on[0] !== 0) {
-        // fat
-        fatLevel(world, slot);
-        levels[0] = SHARE[0];
-        any += Math.abs(SHARE[0]);
+        any += readFat(world, slot, levels);
     }
     if (on[6] !== 0) {
-        // grazing
-        const v = grazingLevel(world, slot);
-        levels[6] = v;
-        any += Math.abs(v);
+        any += readGrazing(world, slot, levels);
     }
     if (on[7] !== 0) {
-        // handling
-        const v = handlingLevel(world, slot);
-        levels[7] = v;
-        any += Math.abs(v);
+        any += readHandling(world, slot, levels);
     }
     if (on[10] !== 0) {
-        // resting
-        const v = restingLevel(world, slot);
-        levels[10] = v;
-        any += Math.abs(v);
+        any += readResting(world, slot, levels);
     }
     if (on[12] !== 0) {
-        // sick
-        const v = sickLevel(world, slot);
-        levels[12] = v;
-        any += Math.abs(v);
+        any += readSick(world, slot, levels);
     }
     if (on[23] !== 0) {
-        // wounded
-        const v = world.effectStacks[1][slot];
-        levels[23] = v;
-        any += Math.abs(v);
+        any += readWounded(world, slot, levels);
     }
     if (on[24] !== 0) {
-        // shaken
-        const v = world.effectStacks[2][slot];
-        levels[24] = v;
-        any += Math.abs(v);
+        any += readShaken(world, slot, levels);
     }
     if (on[25] !== 0) {
-        // panicked
-        const v = world.effectStacks[3][slot];
-        levels[25] = v;
-        any += Math.abs(v);
+        any += readPanicked(world, slot, levels);
     }
     return any;
 }
@@ -87,28 +243,16 @@ function motion1(world, slot, group) {
     const { on, levels } = group;
     let any = 0;
     if (on[26] !== 0) {
-        // rallied
-        const v = world.effectStacks[4][slot];
-        levels[26] = v;
-        any += Math.abs(v);
+        any += readRallied(world, slot, levels);
     }
     if (on[29] !== 0) {
-        // alert
-        const v = world.effectStacks[7][slot];
-        levels[29] = v;
-        any += Math.abs(v);
+        any += readAlert(world, slot, levels);
     }
     if (on[30] !== 0) {
-        // alertGrazing
-        const v = alertGrazingLevel(world, slot);
-        levels[30] = v;
-        any += Math.abs(v);
+        any += readAlertGrazing(world, slot, levels);
     }
     if (on[32] !== 0) {
-        // staggered
-        const v = world.effectStacks[9][slot];
-        levels[32] = v;
-        any += Math.abs(v);
+        any += readStaggered(world, slot, levels);
     }
     return any;
 }
@@ -165,28 +309,16 @@ function cost0(world, slot, group) {
     const { on, levels } = group;
     let any = 0;
     if (on[14] !== 0) {
-        // juvenile
-        const v = juvenileLevel(world, slot);
-        levels[14] = v;
-        any += Math.abs(v);
+        any += readJuvenile(world, slot, levels);
     }
     if (on[22] !== 0) {
-        // chilled
-        const v = world.effectStacks[0][slot];
-        levels[22] = v;
-        any += Math.abs(v);
+        any += readChilled(world, slot, levels);
     }
     if (on[25] !== 0) {
-        // panicked
-        const v = world.effectStacks[3][slot];
-        levels[25] = v;
-        any += Math.abs(v);
+        any += readPanicked(world, slot, levels);
     }
     if (on[26] !== 0) {
-        // rallied
-        const v = world.effectStacks[4][slot];
-        levels[26] = v;
-        any += Math.abs(v);
+        any += readRallied(world, slot, levels);
     }
     return any;
 }
@@ -242,22 +374,13 @@ function heat0(world, slot, group) {
     const { on, levels } = group;
     let any = 0;
     if (on[25] !== 0) {
-        // panicked
-        const v = world.effectStacks[3][slot];
-        levels[25] = v;
-        any += Math.abs(v);
+        any += readPanicked(world, slot, levels);
     }
     if (on[26] !== 0) {
-        // rallied
-        const v = world.effectStacks[4][slot];
-        levels[26] = v;
-        any += Math.abs(v);
+        any += readRallied(world, slot, levels);
     }
     if (on[31] !== 0) {
-        // huddled
-        const v = world.effectStacks[8][slot];
-        levels[31] = v;
-        any += Math.abs(v);
+        any += readHuddled(world, slot, levels);
     }
     return any;
 }

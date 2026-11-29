@@ -9,7 +9,8 @@ import { levelOfEffect } from '../../js/sim/effect-dispatch.js';
 import { GROUP_READERS } from '../../js/sim/effect-group-readers.js';
 import { BAND, bandLevels } from '../../js/sim/effect-levels.js';
 import { LEVEL } from '../../js/sim/effect-refs.js';
-import { GROUP } from '../../js/sim/effects.js';
+import { GROUP, SYSTEM } from '../../js/sim/effects.js';
+import { foldGroup } from '../../js/sim/effect-group.js';
 import { createWorld } from '../../js/sim/spawn.js';
 import { step } from '../../js/sim/step.js';
 
@@ -32,7 +33,7 @@ function naiveRead(world, slot, group) {
     }
     if (group.banded) {
         bandLevels(world, slot);
-        group.band.forEach((e, k) => {
+        group.band.forEach((/** @type {number} */ e, /** @type {number} */ k) => {
             if (e >= 0) {
                 levels[e] = BAND[k];
                 any |= BAND[k] !== 0 ? 1 : 0;
@@ -71,13 +72,56 @@ function compareRun(over) {
                 }
                 compared += 1;
             }
-            world.effectStacks.forEach((row) => (row[slot] = 0));
+            world.effectStacks.forEach((/** @type {Float64Array} */ row) => (row[slot] = 0));
         }
     }
     return { compared, differ };
 }
 
+/**
+ * @param {boolean} on whether every effect is read
+ * @param {boolean} [banded] whether the group reads a temperature effect
+ * @returns {any} a group row that reads every effect (`on` all 1) or none, with a temperature band
+ */
+function allGroup(on, banded = true) {
+    return { on: new Uint8Array(40).fill(on ? 1 : 0), levels: new Float64Array(40), banded };
+}
+
 describe('GROUP_READERS', () => {
+    it('read every effect of the group when all are on, and none when all are off', () => {
+        const world = createWorld(createConfig({ seed: 3, initialAgents: 40, maxAgents: 60 }), cloneWithNoisePolicy());
+        world.effectStacks.forEach((/** @type {Float64Array} */ row) => (row[0] = 2));
+        for (const read of GROUP_READERS) {
+            const off = allGroup(false);
+            expect(read(world, 0, off)).toBe(0);
+            expect(off.levels.every((/** @type {number} */ level) => level === 0)).toBe(true);
+            expect(read(world, 0, allGroup(true))).toBeGreaterThan(0);
+            expect(read(world, 0, allGroup(true, false))).toBeGreaterThan(0);
+        }
+    });
+
+    it('fold the same group through the dispatch loop when the group has no generated reader', () => {
+        const policy = cloneWithNoisePolicy();
+        const world = createWorld(createConfig({ seed: 11, initialAgents: 30, maxAgents: 50, ...ON }), policy);
+        for (let t = 0; t < 30; t++) {
+            step(world, policy);
+        }
+        for (const [code, temperature] of [...Object.values(GROUP), ...Object.values(GROUP)].map((c, i) => [
+            c,
+            i < 3 ? -40 : 400,
+        ])) {
+            world.temperature[0] = temperature;
+            const group = world.effectGroups[code];
+            foldGroup(SYSTEM.dispatch, world, 0, code);
+            const fast = { any: group.any, live: Array.from(group.live) };
+            const { read } = group;
+            group.read = null;
+            foldGroup(SYSTEM.dispatch, world, 0, code);
+            group.read = read;
+            expect({ any: group.any, live: Array.from(group.live) }).toEqual(fast);
+        }
+    });
+
     it.each([
         ['the defaults', {}],
         ['neutral numbers', NEUTRAL],
