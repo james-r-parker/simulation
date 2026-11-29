@@ -44,10 +44,30 @@ function thrustFrom(world, i) {
     if (outputs[o + OUTPUT_INDEX.SPRINT] > 0) {
         thrust *= 1 + config.sprintMultiplier * world.sprintBySpec[world.spec[i]] * world.sprintFactor[i];
     }
+    if (thrust < 0 && config.reverseThrustShare !== 1) {
+        thrust *= config.reverseThrustShare; // chase-physics: backing up is weaker than going on
+    }
     if (world.restTimer !== undefined && world.restTimer[i] > 0) {
         world.restTimer[i] -= 1; // realistic-keepers T2: a hunter lies up after a kill
     }
     return thrust;
+}
+
+/**
+ * The turn an agent makes this tick: its output times its `maxTurn` lane, shrunk by its speed (`speedTurnDrag`), then
+ * blended with last tick's turn (`turnInertia`). With both keys at their neutral defaults this is the snap heading.
+ * @param {import('./world.js').World} world the world
+ * @param {number} i the agent slot
+ * @returns {number} the turn rate, radians a tick
+ */
+function turnOf(world, i) {
+    const { config, vx, vy, turnRate } = world;
+    let turn = world.outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
+    if (config.speedTurnDrag !== 0) {
+        turn /= 1 + (config.speedTurnDrag * Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i])) / config.maxVelocity;
+    }
+    const inertia = config.turnInertia;
+    return inertia === 0 ? turn : inertia * turnRate[i] + (1 - inertia) * turn;
 }
 
 /**
@@ -57,11 +77,11 @@ function thrustFrom(world, i) {
  * @returns {void}
  */
 export function actAll(world) {
-    const { alive, angle, turnRate, vx, vy, outputs } = world;
+    const { alive, angle, turnRate, vx, vy } = world;
     for (let i = 0; i < alive.length; i++) {
         if (alive[i] === 1) {
             motionFactors(world, i); // each effect level is read once for the turn and the thrust
-            turnRate[i] = outputs[i * OUTPUT_COUNT + OUTPUT_INDEX.TURN] * liveIn(world, i, MOTION, MAX_TURN_LANE);
+            turnRate[i] = turnOf(world, i);
             let a = angle[i] + turnRate[i];
             if (a >= PI) {
                 a -= 2 * PI;

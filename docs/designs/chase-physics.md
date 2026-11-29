@@ -58,7 +58,7 @@ The premise table of Phase 1 opened none of its levers, and the readings do not 
 
 **Targets:** eval.chase_catch_share, eval.chase_escape_share, eval.hunt_abort_rate
 
-Add `turnInertia`, `speedTurnDrag` and `reverseThrustShare` in `js/sim/physics.js` behind `kinematicsEnabled`. Re-run `npm run audit:chase` to verify the fair band widens, screen arms (`E-CP-2`, 16 seeds) and run the 64-seed keep rule (`E-CP-3`).
+Add `turnInertia`, `speedTurnDrag` and `reverseThrustShare` in `js/sim/physics.js` as numeric keys whose neutral defaults (0, 0, 1) are the snap heading, so no boolean switch is added (coordinator, 2026-11-29). `wasm/src/physics.rs` has no turn or thrust code (`move_agent` integrates velocity), so no Rust change is needed. Re-run `npm run audit:chase` to verify the fair band widens, screen arms (`E-CP-2`, 16 seeds) and run the 64-seed keep rule (`E-CP-3`).
 
 #### Chunks
 
@@ -124,7 +124,7 @@ T1a read (`E-CP-1`, 2026-11-29, ledger E287, [results](../../evals/decisions/E-C
 
 ### One lever per arm
 
-Phase 2's three mechanisms sit behind three numbers, and `kinematicsEnabled` only gates them. The screen isolates each, so a verdict names a mechanism.
+Phase 2's three mechanisms are three numbers with neutral defaults. The screen isolates each, so a verdict names a mechanism.
 
 | Arm       | `turnInertia` | `speedTurnDrag` | `reverseThrustShare` |
 | --------- | ------------- | --------------- | -------------------- |
@@ -181,7 +181,7 @@ Every staged tool was tuned on the snap heading. With the switch on, T4a re-runs
 | Performance budget      | `bench.step_ms@500` within `bench-check` margin; Phase 2 adds two multiply-adds per alive agent in `actAll`; Phase 3 one zone lookup/drag multiply in `move_agent`                                                                            |
 | Evolution metrics       | Phase 1: `E-CP-1` (32 seeds x 200,000 ticks, E280 run). `E-CP-2` to `E-CP-5` not run (Phase 2 not yet run, Phase 3 unscheduled). Phases 2–3: 16-seed screens (`E-CP-2`, `E-CP-4`) and 64-seed `eval:compare --keep-rule` (`E-CP-3`, `E-CP-5`) |
 | Determinism             | Deterministic arithmetic in `actAll` and `move_agent`; no new RNG stream                                                                                                                                                                      |
-| Config and persistence  | New keys: `kinematicsEnabled` (boolean switch with `scripts/flag-ledger.json` entry, deleted at Phase 2 switch), `turnInertia`, `speedTurnDrag`, `reverseThrustShare`, `coverDrag`. Saved genomes and `BRAIN_LAYOUT_NAME` unchanged           |
+| Config and persistence  | New keys: `turnInertia`, `speedTurnDrag`, `reverseThrustShare`, `coverDrag`. Saved genomes and `BRAIN_LAYOUT_NAME` unchanged                                                                                                                  |
 | Logging and diagnostics | No per-tick log event; `npm run audit:chase` prints the updated catch envelope; `npm run replay` reproduces deterministically                                                                                                                 |
 | Browser compatibility   | Verified with `npm run browser:hash` after each WASM/physics switch                                                                                                                                                                           |
 | Docs                    | [metrics.md](metrics.md) regenerated; `evals/decisions/E-CP-1/results.md` for the Phase 1 verdict; a [sim-notes.md](sim-notes.md) entry only for a surprise                                                                                   |
@@ -202,11 +202,11 @@ Every staged tool was tuned on the snap heading. With the switch on, T4a re-runs
 
 | #   | Task                                                                                                                                                                                                                                           | Nature       | Depends on |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
-| T4  | Implement `turnInertia`, `speedTurnDrag` and `reverseThrustShare` in `js/sim/physics.js` behind `kinematicsEnabled`; add `test/sim/physics-kinematics.test.js`                                                                                 | [judgement]  | T3         |
+| T4  | Implement `turnInertia`, `speedTurnDrag` and `reverseThrustShare` in `js/sim/physics.js` as numeric keys with neutral defaults (built, `turnOf` and `thrustFrom`); add `test/sim/physics-kinematics.test.js`                                   | [judgement]  | T3         |
 | T4a | With the switch on, re-run the interface-motor tests, each reference's and oracle's drill win share, the gate validity check, the reflex turn gain and `probe:learn` on `food-ahead` and `prey-ahead`; record what broke and what was re-tuned | [judgement]  | T4         |
 | T5  | Write `evals/screens/chase-kinematics.grid.json` (the six arms of Test design) and prediction; run `audit:chase` per arm and the 16-seed screen `E-CP-2` at 200000 ticks                                                                       | [judgement]  | T4, T4a    |
 | T6  | Run finalist vs. control on 64 matched seeds with `--keep-rule` (`E-CP-3`)                                                                                                                                                                     | [mechanical] | T5         |
-| T7  | Switch: adopt winning kinematics defaults, delete `kinematicsEnabled`, open new season, re-pin goldens and `browser:hash`                                                                                                                      | [mechanical] | T6         |
+| T7  | Switch: adopt winning kinematics defaults, set the keys' defaults, open new season, re-pin goldens and `browser:hash`                                                                                                                          | [mechanical] | T6         |
 | T8  | Conformance review of Phase 2 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                                            | [judgement]  | T7         |
 
 ### Phase 3 - Terrain drag zones

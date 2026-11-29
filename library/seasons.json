@@ -70,5 +70,17 @@
     },
     "opened": "2026-11-21",
     "major": 12
+  },
+  {
+    "season": 13,
+    "rulesHash": "c81805bec4d6d7d7",
+    "layout": {
+      "name": "pooled-v6",
+      "inputCount": 106,
+      "brainHidden": 32,
+      "outputCount": 11
+    },
+    "opened": "2026-11-29",
+    "major": 13
   }
 ]
