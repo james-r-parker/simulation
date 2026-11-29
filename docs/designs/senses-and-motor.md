@@ -1,6 +1,6 @@
 # Senses and motor
 
-**Status:** In progress - Phases 1, 2, 3 and 5 are built (interface checks; `audit:chase`, E185; the census and lesson probes with `E-SM-2` and `E-SM-3` run, 2026-11-28; hunter eyes adopted, E186). Phase 4 is not. An audit of what a brain is told and what its outputs do.
+**Status:** In progress - Phases 1, 2, 3 and 5 are built (interface checks, E185; census and lesson probes, E-SM-2 and E-SM-3; hunter eyes, E186). Phase 4 started: the T13 records E-SM-4a (kill drills learnable from the live instinct prior, E283) and E-SM-4b (call outputs born silent) are written; T14 is not built.
 **Validated:** f5ebac76 (2026-11-15)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 4 - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
 **Depends on:** [training.md](training.md)
