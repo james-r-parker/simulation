@@ -9,13 +9,19 @@
   "targets": ["eval.chase_catch_share", "eval.chase_escape_share", "eval.hunt_abort_rate"],
   "before": "evals/decisions/E289-chase-kinematics-keep/control.json (64 seeds x 200000, snap heading)",
   "after": "evals/decisions/E291-chase-inertia-025/inertia25.json (turnInertia 0.25)",
-  "verdicts": {},
+  "verdicts": {
+    "guard.keep_rule": "no-difference",
+    "eval.chase_turn_jitter": "better",
+    "eval.hunter_catches_per_1k": "no-difference",
+    "eval.births_per_1k": "worse",
+    "eval.food_energy_per_1k": "worse"
+  },
   "effect": "no-difference",
-  "note": "Run in flight (cp4-inertia25).",
+  "note": "Prediction held except the off-guard reads, which match E289: keep rule no harm detected on 64 matched seeds; jitter 0.2238 to 0.1754 (-21.6%); catch, escape, abort and hunter catches per 1k inside their intervals; scout fitness +5%. Off the guards births_per_1k -6.0%, food_energy_per_1k -5.3%, qd_score -10.4% read worse. Adoption bar not met (44/64), as for the control.",
   "stream": "chase-physics",
-  "kind": "characterisation",
+  "kind": "compare",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",
-  "outcome": "no-verdict",
+  "outcome": "finding",
   "reports": ["evals/decisions/E291-chase-inertia-025/results.md"]
 }

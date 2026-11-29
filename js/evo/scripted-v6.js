@@ -17,7 +17,7 @@ import {
     eachAlive,
     rayTowardPoint,
     seekFood,
-    writeHeldForage,
+    writeForage,
     setOutput,
     turnTowards,
     write,
@@ -105,7 +105,7 @@ function gateThenIdle({ world }) {
  * @type {ControllerFactory}
  */
 function splitSpammer() {
-    return eachAlive((w, slot) => writeHeldForage(w, slot, SEEK_THRUST, SPAMMER_TURN));
+    return eachAlive((w, slot) => writeForage(w, slot, SEEK_THRUST, SPAMMER_TURN));
 }
 
 /**
