@@ -100,7 +100,7 @@ Partly built - the note says which phases are real.
 - [Realistic keepers](realistic-keepers.md) - Phases 1 and 2 are built: E137 and E138 kept every mechanism but provisioning (deleted); the six kept switches are always on, goldens re-pinned, and `bench/base... _(validated edd4cd4, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [refuge.md](refuge.md))_
 - [Registries](registries.md) - All three phases are built and reviewed (T12, 2026-11-26): the events, spec names, per-slot state and the 46 scene detectors are each one declared list with con... _(validated 23e8cc6, 2026-11-21)_
 - [Scent trails and carrion scent](scent-trails.md) - Phase 1 detectors and E-ST2-1 baseline complete (E210); the trail probe remains before Phase 2 _(validated 3a150d7, 2026-11-17)_ _(depends on [honest-budgets.md](honest-budgets.md), [senses-and-motor.md](senses-and-motor.md))_
-- [Senses and motor](senses-and-motor.md) - Phases 1, 2, 3 and 5 are built (interface checks, E185; census and lesson probes, E-SM-2 and E-SM-3; hunter eyes, E186). Phase 4 started: T13 records E-SM-4a (k... _(validated f5ebac7, 2026-11-15)_ _(depends on [training.md](training.md))_
+- [Senses and motor](senses-and-motor.md) - Phases 1, 2, 3 and 5 are built. Phase 4 started: T13 records E-SM-4a (kill drills learnable from the instinct prior, E283), E-SM-4b (call outputs born silent),... _(validated f5ebac7, 2026-11-15)_ _(depends on [training.md](training.md))_
 - [Status effects](status-effects.md) - Phases 1 and 2 built and reviewed (T8, T14; E270 predates T30, after which neutral `eval.effect_share.*` reads 0). Phase 3 built and reviewed (T19, 2026-11-27;... _(validated 549bf6e, 2026-11-27)_ _(depends on [body-genes.md](body-genes.md))_
 - [Stillness](stillness.md) - Phase 1 detectors and E210 baseline complete; Phase 2 gate met _(validated 3ca2b1f, 2026-11-17)_ _(depends on [honest-budgets.md](honest-budgets.md), [habitat-cover.md](habitat-cover.md), [training-stages.md](training-stages.md))_
 - [Throughput](throughput.md) - Phase 3 T6, T7a and T7b are built (`grazeHerds` +432%, the field phase +136% at 500 agents); T7, T7c and the review T8 are open. Phase 1 (measure, T1, T1a and T... _(validated e354962, 2026-11-22)_ _(depends on [wasm-kernels.md](wasm-kernels.md))_
@@ -131,7 +131,7 @@ Not designs of the simulation - audits, research, learnings and guides.
 
 - [Headless sim core - implementation contracts](headless-sim-core-contracts.md) - exact rules for building [headless-sim-core.md](headless-sim-core.md); that doc carries the status, phases and tasks
 - [Legacy audit](legacy-audit.md) - defects and inefficiencies in the legacy app (`js/*.js`), by file and symbol, each with the doc that removes it
-- [Metrics](metrics.md) - the 449 eval metrics of a live report, generated from `js/evo/metric-registry/`: 209 verified, 237 unverified, 3 deprecated
+- [Metrics](metrics.md) - the 454 eval metrics of a live report, generated from `js/evo/metric-registry/`: 209 verified, 242 unverified, 3 deprecated
 - [Simulation notes](sim-notes.md) - verified platform and library facts, and learnings from each phase
 - [Training research](training-research.md) - a survey for [training-stages.md](training-stages.md): what the training tools are today, what their runs showed, how staged multi-agent training is done and ju...
 
