@@ -35,4 +35,12 @@ Guards:
 ## Verdict
 
 `turnInertia` 0.5 is not adopted: the keep rule reads WORSE on the under-80 guard against the live 0.25. The chase
-metrics do not move apart from jitter, while more worlds end small. 0.25 stays the default.
+metrics do not move apart from jitter (better) and `eval.pursuit_kill_share` (worse, -5.7%), while more worlds end
+small. 0.25 stays the default.
+
+## The tools at 0.5
+
+None blocked 0.5. No oracle or reference bar moves (E-CP-8, ledger E293). Every agreement cell of T7e reads no drift at
+an explicit 0.5. D8 (`steeredFleer` against `foodSeeker`, seeds 1 to 6) and the scout premise of
+`test/evo/drill-role-living.test.js` passed with an explicit 0.5 case added (9 of 9 tests); those cases are not
+committed, since 0.5 is not adopted.
