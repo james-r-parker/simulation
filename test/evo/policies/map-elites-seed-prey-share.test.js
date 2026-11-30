@@ -10,10 +10,12 @@ const PREDATOR = 1;
  * Seeds `count` slots in order through `initSpec`, marking each alive as the world's spawn does.
  * @param {Record<string, any>} options policy options (`preyShare`)
  * @param {number} count agents to seed
+ * @param {number} [tick] the world's tick while they are seeded (default 0, the founders)
  * @returns {{counts: number[], specs: number[]}} the specialisations seeded and how many of each
  */
-function seed(options, count) {
+function seed(options, count, tick = 0) {
     const world = smallWorld({ brainHidden: 4, maxAgents: 100 });
+    world.tick = tick;
     const policy = createMapElitesV1({ config: world.config, ...options });
     const rng = createRng(7);
     const specs = [];
@@ -70,5 +72,23 @@ describe('preyShare', () => {
         for (const bad of [-0.1, 1.5, Number.NaN, '0.5']) {
             expect(() => createSeeder({ ...parts, preyShare: /** @type {any} */ (bad) })).toThrow(/preyShare/);
         }
+    });
+});
+
+describe('founderPreyShare', () => {
+    it('sets the founders at tick 0 like preyShare', () => {
+        expect(seed({ founderPreyShare: 0.9 }, 60).specs).toEqual(seed({ preyShare: 0.9 }, 60).specs);
+    });
+
+    it('leaves the agents seeded after tick 0 to the default rule, so a lost hunter is not refilled', () => {
+        expect(seed({ founderPreyShare: 0.9 }, 20, 5).specs).toEqual(seed({}, 20, 5).specs);
+        expect(seed({ founderPreyShare: 0 }, 20, 5).counts[PREDATOR]).toBeLessThan(20);
+    });
+
+    it('refuses a share outside 0 to 1', () => {
+        const world = smallWorld({ brainHidden: 4, maxAgents: 8 });
+        const policy = createMapElitesV1({ config: world.config });
+        const parts = { archive: policy.archive, birth: {}, clones: {} };
+        expect(() => createSeeder({ ...parts, founderPreyShare: 1.5 })).toThrow(/preyShare/);
     });
 });

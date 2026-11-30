@@ -7,11 +7,13 @@ import { FITNESS_V6 } from './fitness-v6.js';
 import { ARCHIVE_SHARE, CLONE_SHARE_END } from './policies/map-elites-seed.js';
 
 const MIX_KEYS = ['archiveShare', 'cloneShareEnd'];
+/** The founder quota: the share of prey specialisations among the agents placed at tick 0 (`quotaSpec`). */
+const SEED_KEYS = ['founderPreyShare'];
 
 /** The option keys each policy takes; a policy not listed takes none. */
 const ACCEPTED = Object.freeze({
-    'map-elites-v6': [...MIX_KEYS, 'fitnessOverrides', 'descriptor'],
-    'champions-v1': [...MIX_KEYS, 'fitnessOverrides', 'descriptor', 'championsDir'],
+    'map-elites-v6': [...MIX_KEYS, ...SEED_KEYS, 'fitnessOverrides', 'descriptor'],
+    'champions-v1': [...MIX_KEYS, ...SEED_KEYS, 'fitnessOverrides', 'descriptor', 'championsDir'],
 });
 
 /**
@@ -77,6 +79,22 @@ function checkMix(options) {
 /**
  * @param {Record<string, any>} options the options
  * @returns {void}
+ * @throws {Error} when `founderPreyShare` is not a share from 0 to 1
+ */
+function checkPreyShare(options) {
+    if (!Object.hasOwn(options, 'founderPreyShare')) {
+        return;
+    }
+    const share = options.founderPreyShare;
+    needNumber(share, 'founderPreyShare');
+    if (!(share >= 0 && share <= 1)) {
+        throw new Error(`policyOptions: founderPreyShare ${share} must be a share from 0 to 1`);
+    }
+}
+
+/**
+ * @param {Record<string, any>} options the options
+ * @returns {void}
  * @throws {Error} naming the option when the descriptor is not registered or `championsDir` is not a non-empty path
  */
 function checkNames(options) {
@@ -101,7 +119,7 @@ function checkNames(options) {
  * @param {unknown} options the `policyOptions` object (`undefined` for none)
  * @returns {Record<string, any>} the options (`{}` for none)
  * @throws {Error} naming the bad key or value: an option the policy does not take, a fitness weight that is not in
- *   `FITNESS_V6`, a descriptor that is not registered, or shares out of order
+ *   `FITNESS_V6`, a descriptor that is not registered, shares out of order, or a `founderPreyShare` outside 0 to 1
  */
 export function validatePolicyOptions(policyName, options) {
     if (options === undefined) {
@@ -123,6 +141,7 @@ export function validatePolicyOptions(policyName, options) {
     }
     checkNames(given);
     checkMix(given);
+    checkPreyShare(given);
     return given;
 }
 
