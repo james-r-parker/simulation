@@ -1,6 +1,6 @@
 # Chase physics and terrain
 
-**Status:** In progress - Phases 1 and 2 are built: `turnInertia` 0.25 is the default (T7, season 13 `rulesHash` moved in place, E291). Inertia 0.5 stays a recorded follow-up, waiting for the agreement cells at that value. Phase 3 waits for patch-rim cover.
+**Status:** In progress - Phases 1 and 2 are built: `turnInertia` 0.25 is the default (T7, season 13 `rulesHash` moved in place, E291). Phase 2b (inertia 0.5: keep rule against 0.25, then the tools at 0.5) is started. Phase 3 waits for patch-rim cover.
 **Validated:** 3f5fa3f3 (2026-11-30)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 5 - heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle
 **Depends on:** [senses-and-motor.md](senses-and-motor.md), [sprint-burst.md](sprint-burst.md), [fair-chase.md](fair-chase.md)
@@ -65,6 +65,18 @@ Add `turnInertia`, `speedTurnDrag` and `reverseThrustShare` in `js/sim/physics.j
 | Chunk | Tasks                                   | Contents                                                                                                                                 |
 | ----- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | B     | T4 to T8, T4a, T6a, T7a to T7e, then T7 | `physics.js` kinematics + WASM parity if needed, `audit:chase` check, `E-CP-2` screen, `E-CP-3` keep rule, switch and conformance review |
+
+### Phase 2b - Turning inertia 0.5
+
+**Targets:** eval.chase_catch_share, eval.chase_escape_share, eval.hunt_abort_rate
+
+`turnInertia` moves from 0.25 to 0.5, the value the E289 inertia arm read no harm at against the snap heading. The keep rule is read again against the live 0.25 on one sha (`E-CP-7`); a `WORSE` guard stops the phase. The tools are settled by the rules of "Tools under turn lag" with 0.5 as a third reading: a bar is the rounded Wilson lower bound of the lowest of the readings at 0, 0.25 and 0.5 (`E-CP-8`); D8, the scout premise and the agreement cells hold at an explicit 0.5 beside their 0 and 0.25 cases.
+
+#### Chunks
+
+| Chunk | Tasks                     | Contents                                                                    |
+| ----- | ------------------------- | --------------------------------------------------------------------------- |
+| C     | T7f to T7i, then T7j, T8b | Keep rule at 0.5, the tools at 0.5, the adoption and the conformance review |
 
 ### Phase 3 - Terrain drag zones (not scheduled)
 
@@ -184,6 +196,8 @@ At `turnInertia` 0.25 the scripted tools read the slower turn as a failure in th
 | E-CP-3 | T6   | Does the finalist harm on 64 matched seeds?                       | No guard `WORSE`; `eval.hunter_catches_per_1k` inside its interval                                                                                      |
 | E-CP-4 | T10  | Does drag in cover make prey use it?                              | `eval.chase_cover_use_share` rises at 0.05 and not at 0.02; `eval.refuge_prey_use_under_threat` rises with it                                           |
 | E-CP-6 | T7a  | How far does each oracle fall at `turnInertia` 0.25 (Wilson 95%)? | Every oracle reads inside its 0 interval except prey-weak and prey-crossing, which fall by at most 0.1; no bar drops to the random brains' upper bound  |
+| E-CP-7 | T7f  | Does `turnInertia` 0.5 harm on 64 matched seeds against 0.25?     | No guard `WORSE`; jitter falls from about 0.175 to 0.11 to 0.15; hunter catches per 1,000 inside their interval                                         |
+| E-CP-8 | T7g  | How far does each oracle fall at `turnInertia` 0.5 (Wilson 95%)?  | prey-weak and prey-crossing fall by at most a further 0.1 from 0.25; no bar drops to the random brains' upper bound                                     |
 
 ## Delivery requirements
 
@@ -228,6 +242,17 @@ At `turnInertia` 0.25 the scripted tools read the slower turn as a failure in th
 | T7d | Built (the drill premise is read from `simChase` for every prey at 0 and 0.25). Read the scout drill premise in `test/evo/drill-role-living.test.js` from `simChase` and `gapAtAwareness` for every prey, with the forager case's bearing for `angle: 0.7`; the no-kill case uses a prey and angle `simChase` says escapes at the live defaults, checked at 0 and an explicit 0.25                                                                                                                                                                                                                      | [judgement]  | T7e                |
 | T7  | Built (`feat(sim)!:`, season 13 `rulesHash` moved in place). Adopt `turnInertia` 0.25: set the default; re-derive the pins that move (role-budget frame, herd, warn, warn-flight, defence, reflex-bars, drill-role-row, memory-probe-run) and list each old to new; `turnInertia: 0` only for the deliberate snap-path pins; check survivable-world seed 4; re-pin goldens, WASM fixtures, `BUSY_EFFECT_HASH`, `npm run browser:hash` and the trainer digest and curve; season 13's `rulesHash` moves in place while it is unreleased (`node scripts/release-check.mjs`), else season 14; `feat(sim)!:` | [judgement]  | T7b, T7c, T7d, T7e |
 | T8  | Built (2026-11-30, fresh agent: no blocking findings). Conformance review of Phase 2 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [judgement]  | T7                 |
+
+### Phase 2b - Turning inertia 0.5
+
+| #   | Task                                                                                                                                                                                                                                                                                                                                                    | Nature       | Depends on         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------ |
+| T7f | Run the keep rule at `turnInertia` 0.5 against the default 0.25 on one sha (64 matched seeds x 200000, `--keep-rule`, `--allow-config-diff turnInertia`, `E-CP-7`); stop and report on a `WORSE` guard                                                                                                                                                  | [mechanical] | T8                 |
+| T7g | Measure every oracle and the two references of T7a at 128 trials at `turnInertia` 0.5 (`E-CP-8`); re-derive each bar from the lowest of the 0, 0.25 and 0.5 readings by the rule of "Tools under turn lag"; check the 32-trial reading at an explicit 0.5                                                                                               | [judgement]  | T8                 |
+| T7h | Add an explicit `turnInertia: 0.5` case to D8 in `test/evo/deliberate-controllers.slow.test.js` and to the scout premise of `test/evo/drill-role-living.test.js`; stop and report if D8 fails with `steeredFleer`                                                                                                                                       | [judgement]  | T8                 |
+| T7i | Run the agreement cells of T7e at an explicit `turnInertia: 0.5`; trace each that fails to the step where model and sim differ and fix the model, or apply the cliff rule; the pins at 0 and 0.25 stay green                                                                                                                                            | [judgement]  | T8                 |
+| T7j | Adopt `turnInertia` 0.5: set the default; re-derive the pins that move, each old to new in the commit body; re-pin goldens, WASM fixtures, `BUSY_EFFECT_HASH`, `npm run browser:hash` and the trainer digest and curve; season 13's `rulesHash` moves in place while it is unreleased (`node scripts/release-check.mjs`), else season 14; `feat(sim)!:` | [judgement]  | T7f, T7g, T7h, T7i |
+| T8b | Conformance review of Phase 2b by a fresh agent, in parallel with `scripts/check.sh`; move the Status line                                                                                                                                                                                                                                              | [judgement]  | T7j                |
 
 ### Phase 3 - Terrain drag zones
 
