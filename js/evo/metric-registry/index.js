@@ -13,6 +13,7 @@ import { SCENES_ECOLOGY } from './scenes-ecology.js';
 import { SCENES_ECOLOGY_2 } from './scenes-ecology-2.js';
 import { SCENES_ECOLOGY_3 } from './scenes-ecology-3.js';
 import { SCENES_ECOLOGY_4 } from './scenes-ecology-4.js';
+import { SCENES_ECOLOGY_5 } from './scenes-ecology-5.js';
 import { SCENES_EFFECTS } from './scenes-effects.js';
 import { SCENES_SPRINT } from './scenes-sprint.js';
 import { SCENES_STILLNESS } from './scenes-stillness.js';
@@ -90,6 +91,7 @@ export const METRICS = withHeadlines(
         ...withPower(withLiveness(INTENT)),
         ...withPower(withLiveness(SCENES_ECOLOGY)),
         ...withPower(withLiveness(SCENES_ECOLOGY_4)),
+        ...withPower(withLiveness(SCENES_ECOLOGY_5)),
         ...withPower(withLiveness(SCENES_ECOLOGY_2)),
         ...withPower(withLiveness(SCENES_ECOLOGY_3)),
         ...withPower(withLiveness(SCENES_EFFECTS)),

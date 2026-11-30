@@ -1,0 +1,19 @@
+{
+  "id": "E295",
+  "plan": "senses-and-motor.md",
+  "task": "T14",
+  "date": "2026-11-30",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "E-SM-7 (R4, R5): read from the ray's own body, a hunter's long blind stretch still ends by prey arriving on most endings, and the split by prey kind and by the prey sprinting says whether prey arrives fast or the hunter closes slowly.",
+  "prediction": "Written before the run: eval.hunter_find_by_moving_share stays between 0.33 and 0.5; eval.hunter_find_prey_sprint_share is under 0.25; the scout's moving share is the lowest of the four kinds.",
+  "targets": [],
+  "before": "evals/decisions/E285-search-or-wait/defaults-floor-on.json (the nearest body the hunter could bite)",
+  "after": "evals/decisions/E295-ray-prey/defaults.json (the body on the nearest prey ray)",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Moving share 0.415 against E285's 0.405: the nearest-body guess did not bias it. By kind 0.400 (forager) to 0.436 (defender). Sighted prey sprinting on 0.581 of finds against 0.173 of prey ticks (3.4x), flee lift 0.961, so prey arrives fast by sweeping ground, not fleeing this hunter. Prediction held on the moving share, falsified on sprint share and the scout. R4 condition met: next is a hunter-side keep-on-lost-prey term on a switch.",
+  "stream": "senses-and-motor",
+  "kind": "characterisation",
+  "outcome": "finding",
+  "reports": ["evals/decisions/E295-ray-prey/results.md"]
+}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CH_PREY, RAY_CHANNELS } from '../../js/sim/brain-layout.js';
+import { CH_PREY, OUTPUT_COUNT, OUTPUT_INDEX, RAY_CHANNELS } from '../../js/sim/brain-layout.js';
 import { BURN_IN_TICKS } from '../../js/evo/burn-in.js';
 import { createSearchScene, LONG_STRETCH, searchMetrics, tickSearch } from '../../js/evo/scene-search.js';
-import { BASE_EVERY, MOVE_TICKS, patchDistance, sightedPrey } from '../../js/evo/scene-search-find.js';
+import { BASE_EVERY, MOVE_TICKS, PREY_KINDS, patchDistance, sightedPrey } from '../../js/evo/scene-search-find.js';
 
 const RAYS = 2;
 const RAW = RAYS * RAY_CHANNELS + 2;
@@ -24,6 +24,8 @@ function makeWorld() {
         parentB: new Uint32Array(N),
         lanes: { huntSizeRatio: new Float64Array(N).fill(1.2), visionRange: new Float64Array(N).fill(1000) },
         inputs: new Float32Array(N * RAW),
+        rayHitSlot: new Int32Array(N * RAYS).fill(-1),
+        outputs: new Float32Array(N * OUTPUT_COUNT),
         layout: { rawInputCount: RAW },
         patchX: Float64Array.of(0, 1000),
         patchY: Float64Array.of(0, 0),
@@ -55,9 +57,15 @@ function findAfter(/** @type {number} */ blind, /** @type {number[]} */ v, world
     for (let t = 0; t < blind; t++) {
         step(scene, world, v);
     }
-    world.inputs[CH_PREY] = 0.5;
+    sight(world, 1);
     step(scene, world, v);
     return /** @type {Record<string, any>} */ (searchMetrics(scene));
+}
+
+/** Puts `body` on the hunter's ray 0 as prey at proximity 0.5, the way the ray march writes it. */
+function sight(/** @type {Record<string, any>} */ world, /** @type {number} */ body) {
+    world.inputs[CH_PREY] = 0.5;
+    world.rayHitSlot[0] = body;
 }
 
 describe('scene-search-find: who moved', () => {
@@ -82,7 +90,7 @@ describe('scene-search-find: who moved', () => {
             world.alive[1] = t < LONG_STRETCH ? 0 : 1;
             step(scene, world, [3, 0, 0]);
         }
-        world.inputs[CH_PREY] = 0.5;
+        sight(world, 1);
         step(scene, world, [3, 0, 0]);
         const m = /** @type {Record<string, any>} */ (searchMetrics(scene));
         expect(m['eval.hunter_find_by_moving_share'].value).toBeNull();
@@ -127,14 +135,68 @@ describe('scene-search-find: where', () => {
 });
 
 describe('scene-search-find: the sighted prey', () => {
-    it('is the nearest body the hunter could bite in range, not kin, not too big, not itself', () => {
+    it("is the body on the hunter's nearest prey ray, not the nearest body it could bite", () => {
         const world = makeWorld();
-        world.x[2] = 600;
+        world.x[2] = 505; // nearer than slot 1, but on no ray
+        world.inputs[CH_PREY] = 0.3; // ray 0 holds slot 1
+        world.rayHitSlot[0] = 1;
         expect(sightedPrey(world, 0)).toBe(1);
-        world.parentA[1] = 1; // slot 1 is the hunter's child
+        world.inputs[RAY_CHANNELS + CH_PREY] = 0.6; // ray 1 holds slot 2, nearer on its ray
+        world.rayHitSlot[1] = 2;
         expect(sightedPrey(world, 0)).toBe(2);
-        world.lanes.visionRange[0] = 50;
+    });
+
+    it('is -1 for a prey ray with no body (a smoke decoy) and for a body that died after the sense pass', () => {
+        const world = makeWorld();
+        world.inputs[CH_PREY] = 0.5;
         expect(sightedPrey(world, 0)).toBe(-1);
+        world.rayHitSlot[0] = 1;
+        world.alive[1] = 0;
+        expect(sightedPrey(world, 0)).toBe(-1);
+    });
+
+    it('ignores a body on a ray that does not read it as prey', () => {
+        const world = makeWorld();
+        world.rayHitSlot[0] = 1; // a kin or other hit: no CH_PREY proximity
+        expect(sightedPrey(world, 0)).toBe(-1);
+    });
+});
+
+describe('scene-search-find: by prey kind and sprint (R5)', () => {
+    it('splits who moved by the prey kind, and reads no other kind', () => {
+        const m = findAfter(LONG_STRETCH + 5, [3, 0, 0]);
+        expect(m['eval.hunter_find_by_moving_share.forager'].value).toBe(1);
+        const others = {
+            reproducer: 'eval.hunter_find_by_moving_share.reproducer',
+            scout: 'eval.hunter_find_by_moving_share.scout',
+            defender: 'eval.hunter_find_by_moving_share.defender',
+        };
+        for (const [kind, name] of Object.entries(others)) {
+            expect(m[name]).toEqual({
+                value: null,
+                reason: `no such ending had a sighted ${kind} with enough history`,
+            });
+        }
+        const world = makeWorld();
+        world.spec[1] = 3; // a scout walking in
+        const scout = findAfter(LONG_STRETCH + 5, [0, 3, 0], world);
+        expect(scout['eval.hunter_find_by_moving_share.scout'].value).toBe(0);
+        expect(scout['eval.hunter_find_by_moving_share.forager'].value).toBeNull();
+    });
+
+    it('reads the share of sightings whose prey sprints, from its SPRINT output', () => {
+        expect(findAfter(LONG_STRETCH + 5, [0, 3, 0])['eval.hunter_find_prey_sprint_share'].value).toBe(0);
+        const world = makeWorld();
+        world.outputs[OUTPUT_COUNT + OUTPUT_INDEX.SPRINT] = 0.4;
+        expect(findAfter(LONG_STRETCH + 5, [0, 3, 0], world)['eval.hunter_find_prey_sprint_share'].value).toBe(1);
+        expect(findAfter(LONG_STRETCH - 5, [0, 3, 0])['eval.hunter_find_prey_sprint_share']).toEqual({
+            value: null,
+            reason: 'no such ending had a sighted prey',
+        });
+    });
+
+    it('names every prey kind but the predator', () => {
+        expect(PREY_KINDS).toEqual(['forager', 'reproducer', 'scout', 'defender']);
     });
 });
 
