@@ -60,35 +60,36 @@ describe('the make-a-living drill', () => {
         ).toBe(true);
     });
 
-    it('plays the chase of simChase for the oracle hunter: the same net energy at the kill, turned', () => {
-        const a = preStep5Arena(REACHABLE);
-        for (const prey of ['forager', 'reproducer', 'defender']) {
-            const gap = gapAtAwareness(roleParams(a, 'predator'), roleParams(a, prey));
-            const sim = simChase(a, { hunter: 'predator', prey, distance: gap, bearing: 0, straight: false });
-            const { won, trace } = play(REACHABLE, { angle: 0.7, prey });
-            expect(won).toBe(true);
-            expect(trace.net).toBeCloseTo(/** @type {number} */ (sim.net), 3);
-            expect(trace).toMatchObject({ prey, reason: null });
-        }
-    });
+    it.each([0, 0.25])(
+        'plays the chase of simChase for the oracle hunter at turnInertia %s: every prey, the same net energy at the kill, turned',
+        (turnInertia) => {
+            const reach = { ...REACHABLE, turnInertia };
+            const a = preStep5Arena(reach);
+            for (const prey of PREYS) {
+                const gap = gapAtAwareness(roleParams(a, 'predator'), roleParams(a, prey));
+                const sim = simChase(a, { hunter: 'predator', prey, distance: gap, bearing: 0, straight: false });
+                const { won, trace } = play(reach, { angle: 0.7, prey });
+                expect(sim.net).not.toBeNull();
+                expect(won).toBe(true);
+                expect(trace.net).toBeCloseTo(/** @type {number} */ (sim.net), 3);
+                expect(trace).toMatchObject({ prey, reason: null });
+            }
+        },
+    );
 
-    it('plays the same chase at an explicit turnInertia 0.25: the hunter reads the live turn of its own body, so the net energy still agrees', () => {
-        const lagged = { ...REACHABLE, turnInertia: 0.25 };
-        const a = preStep5Arena(lagged);
-        for (const prey of ['forager', 'reproducer', 'defender']) {
-            const gap = gapAtAwareness(roleParams(a, 'predator'), roleParams(a, prey));
-            const sim = simChase(a, { hunter: 'predator', prey, distance: gap, bearing: 0, straight: false });
-            const { won, trace } = play(lagged, { angle: 0.7, prey });
-            expect(won).toBe(true);
-            expect(trace.net).toBeCloseTo(/** @type {number} */ (sim.net), 3);
-        }
-    });
-
-    it('loses the scout a slower hunter cannot catch, and says it did not kill', () => {
-        const { won, trace } = play({ biteEnergy: 400 }, { angle: 0.7, prey: 'scout' });
-        expect(won).toBe(false);
-        expect(trace).toEqual({ prey: 'scout', net: null, reason: 'no-kill' });
-    });
+    it.each([0, 0.25])(
+        'loses the scout a slower hunter cannot catch at turnInertia %s: simChase says it escapes, and the drill says it did not kill',
+        (turnInertia) => {
+            const slow = { biteEnergy: 400, turnInertia };
+            const a = preStep5Arena(slow);
+            const gap = gapAtAwareness(roleParams(a, 'predator'), roleParams(a, 'scout'));
+            const sim = simChase(a, { hunter: 'predator', prey: 'scout', distance: gap, bearing: 0, straight: false });
+            expect(sim).toEqual({ killTick: null, net: null });
+            const { won, trace } = play(slow, { angle: 0.7, prey: 'scout' });
+            expect(won).toBe(false);
+            expect(trace).toEqual({ prey: 'scout', net: null, reason: 'no-kill' });
+        },
+    );
 
     it('wins nothing at the defaults, where a chase costs more than a kill returns', () => {
         for (const prey of PREYS) {
