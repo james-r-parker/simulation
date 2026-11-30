@@ -3,6 +3,7 @@ import { OUTPUT_COUNT, OUTPUT_INDEX, RAY_CHANNELS } from '../../js/sim/brain-lay
 import { createConfig } from '../../js/sim/config.js';
 import { createRng, fork } from '../../js/sim/rng.js';
 import { createWorld } from '../../js/sim/spawn.js';
+import { actAll } from '../../js/sim/physics.js';
 import { plainBrain } from '../../js/evo/plain-brain.js';
 import { COMBAT_CONTROLLERS } from '../../js/evo/scripted-combat.js';
 import { SCRIPTED_CONTROLLERS, SEEK_THRUST } from '../../js/evo/scripted.js';
@@ -54,6 +55,66 @@ function body(world, slot, offset, value) {
 function out(world, slot = 0) {
     return Array.from(world.outputs.subarray(slot * OUTPUT_COUNT, (slot + 1) * OUTPUT_COUNT));
 }
+
+/**
+ * @param {number} inertia the `turnInertia`
+ * @returns {{world: any, run: (w: any) => void}} a steeredFleer on a world whose bodies turn up to 1 rad a tick
+ */
+function inertial(inertia) {
+    const config = createConfig({ seed: 1, initialAgents: 3, maxAgents: 6, minAgents: 0, turnInertia: inertia });
+    const world = createWorld(config, plainBrain);
+    world.lanes.maxTurn.fill(1);
+    world.angle.fill(0);
+    world.turnRate.fill(0);
+    return { world, run: COMBAT_CONTROLLERS.steeredFleer({ world, rng: fork(createRng(1), 'scripted') }) };
+}
+
+describe('steeredFleer', () => {
+    it('reaches the away heading in one tick under inertia, though the body carries a turn', () => {
+        const { world, run } = inertial(0.25);
+        world.turnRate[0] = 0.1;
+        hit(world, 0, 7, CH.threat);
+        run(world);
+        actAll(world);
+        // ray 7 is 157.5 degrees to the left; away is 22.5 degrees to the right (the output is the sine of the gap)
+        // within the body's fat factor on the turn lane (`steer` divides by the base lane, the sim turns by the live one)
+        expect(world.angle[0]).toBeCloseTo(-Math.sin(Math.PI / 8), 1);
+        expect(out(world, 0)[O.SPRINT]).toBe(1);
+    });
+
+    it('holds a threat dead behind: the carried turn is cancelled where the fleer lets it carry on', () => {
+        const { world, run } = inertial(0.25);
+        world.turnRate[0] = 0.1;
+        hit(world, 0, RAYS / 2, CH.threat);
+        run(world);
+        actAll(world);
+        expect(Math.abs(world.angle[0])).toBeLessThan(0.002);
+        const plain = inertial(0.25);
+        plain.world.turnRate[0] = 0.1;
+        hit(plain.world, 0, RAYS / 2, CH.threat);
+        COMBAT_CONTROLLERS.fleer({ world: plain.world, rng: fork(createRng(1), 'scripted') })(plain.world);
+        actAll(plain.world);
+        expect(plain.world.angle[0]).toBeGreaterThan(0.02);
+    });
+
+    it('turns the fleer way at turnInertia 0 when the threat is to the side, and sprints', () => {
+        const { world, run } = inertial(0);
+        const plain = inertial(0);
+        hit(world, 0, 5, CH.threat);
+        hit(plain.world, 0, 5, CH.threat);
+        run(world);
+        COMBAT_CONTROLLERS.fleer({ world: plain.world, rng: fork(createRng(1), 'scripted') })(plain.world);
+        expect(Math.sign(out(world, 0)[O.TURN])).toBe(Math.sign(out(plain.world, 0)[O.TURN]));
+        expect(out(world, 0)[O.SPRINT]).toBe(1);
+    });
+
+    it('seeks food as the fleer does when nothing threatens', () => {
+        const { world, run } = inertial(0.25);
+        hit(world, 0, 1, CH.food);
+        run(world);
+        expect(out(world, 0)).toEqual([Math.fround(SEEK_THRUST), 1, 0, 0, 1, 0, 0, 0, 1, 0, 0]);
+    });
+});
 
 describe('combat controllers', () => {
     it('are merged into SCRIPTED_CONTROLLERS', () => {
