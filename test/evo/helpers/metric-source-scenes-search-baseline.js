@@ -17,6 +17,23 @@ export default {
     'eval.hunter_find_patch_distance': { value: null, reason: NO_FIND },
     'eval.hunter_patch_distance': { value: null, reason: 'no living food patch at a sampled tick' },
     'eval.hunter_find_prey_in_patch_share': { value: null, reason: NO_FIND },
+    'eval.hunter_find_by_moving_share.forager': {
+        value: null,
+        reason: 'no such ending had a sighted forager with enough history',
+    },
+    'eval.hunter_find_by_moving_share.reproducer': {
+        value: null,
+        reason: 'no such ending had a sighted reproducer with enough history',
+    },
+    'eval.hunter_find_by_moving_share.scout': {
+        value: null,
+        reason: 'no such ending had a sighted scout with enough history',
+    },
+    'eval.hunter_find_by_moving_share.defender': {
+        value: null,
+        reason: 'no such ending had a sighted defender with enough history',
+    },
+    'eval.hunter_find_prey_sprint_share': { value: null, reason: 'no such ending had a sighted prey' },
     'eval.hunter_travel_per_1k': { value: null, reason: NO_HUNTER_STRETCH },
     'eval.hunter_range_per_1k': { value: null, reason: NO_HUNTER_STRETCH },
     'eval.forager_travel_per_1k': { value: null, reason: NO_FORAGER_STRETCH },

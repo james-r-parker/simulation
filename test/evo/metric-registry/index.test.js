@@ -19,7 +19,7 @@ const REPORT_NAMES = JSON.parse(readFileSync(new URL('../../fixtures/metric-name
 describe('METRICS', () => {
     it('is frozen and keyed by exactly the names of the live report', () => {
         expect(Object.isFrozen(METRICS)).toBe(true);
-        expect(REPORT_NAMES).toHaveLength(449);
+        expect(REPORT_NAMES).toHaveLength(454);
         expect(Object.keys(METRICS).sort()).toEqual(REPORT_NAMES);
     });
 
@@ -286,6 +286,11 @@ const ADDED_AFTER_T8 = [
     'eval.hunter_find_patch_distance',
     'eval.hunter_find_prey_in_patch_share',
     'eval.hunter_patch_distance',
+    'eval.hunter_find_by_moving_share.forager',
+    'eval.hunter_find_by_moving_share.reproducer',
+    'eval.hunter_find_by_moving_share.scout',
+    'eval.hunter_find_by_moving_share.defender',
+    'eval.hunter_find_prey_sprint_share',
     'eval.hunter_travel_per_1k',
     'eval.hunter_range_per_1k',
     'eval.forager_travel_per_1k',
@@ -293,6 +298,7 @@ const ADDED_AFTER_T8 = [
 ];
 /** Watch metrics registered after the snapshot whose intended direction is lower. */
 const ADDED_INTENDED_LOWER = [
+    'eval.hunter_find_prey_sprint_share',
     'eval.hunter_find_patch_distance',
     'eval.hunter_patch_distance',
     'eval.hunter_blind_stretch_p50',

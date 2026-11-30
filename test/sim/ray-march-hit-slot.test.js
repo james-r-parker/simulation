@@ -18,7 +18,7 @@ describe('rayHitSlot', () => {
     it('is -1 on every ray before any cast', () => {
         const w = senseWorld();
         expect(w.rayHitSlot.length).toBe(w.config.maxAgents * w.config.rayCount);
-        expect(w.rayHitSlot.every((s) => s === -1)).toBe(true);
+        expect(w.rayHitSlot.every((/** @type {number} */ s) => s === -1)).toBe(true);
     });
 
     it('holds the slot of the agent ray 0 hits, the nearer of two bodies on its line', () => {

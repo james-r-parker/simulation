@@ -29,6 +29,7 @@ function makeWorld() {
         x: new Float64Array(N),
         y: new Float64Array(N),
         inputs: new Float32Array(N * RAW),
+        rayHitSlot: new Int32Array(N * RAYS).fill(-1),
         layout: { rawInputCount: RAW },
         size: new Float64Array(N).fill(5),
         genomeId: Uint32Array.of(1, 2, 3),
