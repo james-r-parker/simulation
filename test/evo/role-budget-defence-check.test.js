@@ -99,6 +99,13 @@ describe('defenceCheck with other models', () => {
         }
     });
 
+    it('reads the walk with no drift at an explicit turnInertia 0.25: the walk steers by the live turn of the defender', () => {
+        const run = defenceCheck(preStep5Arena({ turnInertia: 0.25 }), FAR);
+        const walk = run.readings.filter((r) => r.row === 'smoke:defender walk');
+        expect(walk.length).toBe(3);
+        expect(run.readings.filter((r) => r.drift)).toEqual([]);
+    });
+
     it('a defender out of earshot is never heard, in the formula and in the scene alike', () => {
         const far = defenceCheck(preStep5Arena(), { ...MODEL_DEFAULTS, escortGap: 300 });
         expect(far.drift).toBe(0);

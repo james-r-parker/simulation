@@ -32,6 +32,7 @@ const ALIGNED = 0.999;
  * @property {number} vx
  * @property {number} vy
  * @property {number} size
+ * @property {number} energy its energy, for the fat factor of its live turn rate
  * @property {number} ch the cosine of its heading
  * @property {number} sh the sine of its heading
  * @property {number} angle its heading
