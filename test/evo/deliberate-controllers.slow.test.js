@@ -181,13 +181,17 @@ describe('chance-or-waste controllers score below skill on the intent metrics', 
  * Sums the classified and undefended bite episodes of one prey arm against hunters over seeds.
  * @param {string} prey the prey arm
  * @param {number[]} seeds the world seeds
+ * @param {Record<string, any>} [extra] config keys added to the world's, such as `turnInertia`
  * @returns {{classified: number, undefended: number}} the pooled episode counts
  */
-function pooledEpisodes(prey, seeds) {
+function pooledEpisodes(prey, seeds, extra = {}) {
     const total = { classified: 0, undefended: 0 };
     for (const seed of seeds) {
-        const { run } = playPredatorWorld(seed, SHORT.ticks, { predator: 'hunter', prey, config: PRE_E186_EYE })
-            .observer.intent;
+        const { run } = playPredatorWorld(seed, SHORT.ticks, {
+            predator: 'hunter',
+            prey,
+            config: { ...PRE_E186_EYE, ...extra },
+        }).observer.intent;
         total.classified += run.episodesClassified;
         total.undefended += run.undefendedEpisodes;
     }
@@ -206,13 +210,15 @@ const PRE_E186_EYE = {
 // A fleer world classifies only about four bite episodes a seed, so one episode moves its share by a quarter; D8 holds
 // on the episodes pooled over the seeds. Seeds 1 to 3 pooled 16 skill episodes, and the smoke decoy (docs/designs/smoke-decoy.md)
 // moved one of them (8 of 16 against the bar of 7.7); the bar is unchanged and seeds 1 to 6 pool twice the episodes.
+// The skill arm is `steeredFleer`, which allows for the carried turn, so D8 holds at 0 and at an explicit 0.25
+// (chase-physics, "Tools under turn lag").
 describe('D8 eval.undefended_bite_share', () => {
-    it(
-        'foodSeeker prey vs skill on the episodes pooled over seeds 1 to 6',
-        () => {
+    it.each([{ turnInertia: 0 }, { turnInertia: 0.25 }])(
+        'foodSeeker prey vs skill on the episodes pooled over seeds 1 to 6 at $turnInertia',
+        (extra) => {
             const seeds = [1, 2, 3, 4, 5, 6];
-            const chance = pooledEpisodes('foodSeeker', seeds);
-            const skill = pooledEpisodes('fleer', seeds);
+            const chance = pooledEpisodes('foodSeeker', seeds, extra);
+            const skill = pooledEpisodes('steeredFleer', seeds, extra);
             expect(skill.classified).toBeGreaterThanOrEqual(12);
             const shares = {
                 chance: chance.undefended / chance.classified,

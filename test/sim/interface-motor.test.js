@@ -20,8 +20,9 @@ const { THRUST, TURN, SPRINT, MATE, BITE, ALARM, SMOKE, HUNT } = OUTPUT_INDEX;
  * @param {number} [spec] the subject's specialisation
  * @returns {{w: any, me: number, set: (o: Record<number, number>) => void}} an open-field world and its one subject
  */
+// `turnInertia: 0` is the snap-path pin: a motor test reads one tick's turn as the output times the lane (chase-physics T7)
 function field(over = {}, spec = FORAGER) {
-    const w = stageSubject({ worldWidth: 20000, worldHeight: 20000, ...over });
+    const w = stageSubject({ worldWidth: 20000, worldHeight: 20000, turnInertia: 0, ...over });
     const me = addSubject(w, { spec });
     const set = (/** @type {Record<number, number>} */ o) => {
         for (const [k, v] of Object.entries(o)) {

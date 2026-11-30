@@ -28,8 +28,9 @@ const SMALL = {
  * @param {Record<string, number>} [extra]
  * @returns {any} a world with no agents
  */
+// `turnInertia: 0` is the snap-path pin: these tests read the turn of one tick as the output times the lane (chase-physics T7)
 function setup(extra = {}) {
-    return allocateWorld(createConfig({ ...SIMPLE_WORLD, ...SMALL, ...extra }));
+    return allocateWorld(createConfig({ ...SIMPLE_WORLD, ...SMALL, turnInertia: 0, ...extra }));
 }
 
 /**

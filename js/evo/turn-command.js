@@ -3,7 +3,7 @@
 // share carried, over the share the output still sets. The oracles and scene brains that steer to a target use it (`steer`);
 // a reactive controller (`write` of scripted-parts: turn toward a ray, a circler) holds the turn it gives and the body ramps to it.
 
-import { GROUP, LANE_ID, liveIn } from '../sim/effects.js';
+import { GROUP, LANE_ID, liveIn, motionFactors } from '../sim/effects.js';
 
 /**
  * @param {Record<string, any>} world the world
@@ -18,6 +18,8 @@ export function carriedTurn(world, slot, wanted) {
     if (!inertia) {
         return wanted;
     }
+    // `liveIn` is the last fold, whichever body's it was: fold this body's levels (the sim folds them again when it acts)
+    motionFactors(world, slot);
     const live = liveIn(world, slot, GROUP.MOTION, LANE_ID.maxTurn);
     const carried = live > 0 ? (inertia * world.turnRate[slot]) / live : 0;
     return Math.max(-1, Math.min(1, (wanted - carried) / (1 - inertia)));

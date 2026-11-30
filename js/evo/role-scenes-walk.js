@@ -22,6 +22,7 @@ function walkerOf(world, { slot, p }) {
         vx: world.vx[slot],
         vy: world.vy[slot],
         size: world.size[slot],
+        energy: world.energy[slot], // the fat factor of the live turn the carried share is read against (`steerOut`)
         ch: detCos(angle),
         sh: detSin(angle),
         angle,

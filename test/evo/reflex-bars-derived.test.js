@@ -3,6 +3,7 @@ import { createPreStep5Config } from '../helpers/pre-step5.js';
 import { SPEC_NAMES } from '../../js/sim/specs.js';
 import { HAND_SET } from '../../js/evo/reflex-bars-hand.js';
 import { herdBars, leastCruiseShare, turnAwayBars, turnShare } from '../../js/evo/reflex-bars-derived.js';
+import { swingTicks } from '../../js/evo/role-budget-kinematics.js';
 import { clearTicks } from '../../js/evo/role-budget-herd.js';
 import { matrix } from '../../js/evo/role-budget-matrix.js';
 import { validateModel } from '../../js/evo/role-budget-model.js';
@@ -83,7 +84,9 @@ describe('herdBars at the defaults', () => {
             rowStatus: 'tight',
         });
         expect(bars.herdTurn.forager).toBeCloseTo(
-            turnShare(Math.PI / 2 / roleParams(config, 'forager').turnRate.start, 46.528024),
+            // the swing at the turn rate the body carries into the turn (turnInertia 0.25: 10.8053 ticks, 10.472 at the snap
+            // heading), and the 46.194691 ticks of slack the row leaves (46.528024 at the snap heading)
+            turnShare(swingTicks(Math.PI / 2, roleParams(config, 'forager').turnRate.start, 0.25), 46.194691),
             5,
         );
         expect(of('role.herdThrust.scout')).toMatchObject({ source: 'budget', row: 'scout:herd' });

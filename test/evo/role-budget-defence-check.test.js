@@ -62,10 +62,12 @@ describe('defenceCheck with other models', () => {
     });
 
     it('with the shove on the kill tick agrees: the hunter bites the defender dead, rests, then kills the caller (T12a)', () => {
-        const run = defenceCheck(preStep5Arena(SLOW), FAR);
+        // 152 px off, not 150: at turnInertia 0.25 the hunter touches the defender at 151 and 152 and not at 150 (the cliff
+        // test of role-budget-defend.slow.test.js), so the cell is the nearest one with a hit on both sides
+        const run = defenceCheck(preStep5Arena(SLOW), { ...FAR, escortGap: 152 });
         expect(run.readings.filter((r) => r.drift)).toEqual([]);
         const kill = run.readings.find((r) => r.what === 'kill tick');
-        expect([kill?.formula, kill?.scene, kill?.tolerance]).toEqual([201, 201, '2 ticks']);
+        expect([kill?.formula, kill?.scene, kill?.tolerance]).toEqual([210, 210, '2 ticks']);
     });
 
     it('with the shove off the kill tick is read within the plan tolerance of 2 ticks', () => {
@@ -97,6 +99,13 @@ describe('defenceCheck with other models', () => {
             const run = defenceCheck(preStep5Arena(), { ...MODEL_DEFAULTS, escortGap: gap });
             expect(run.readings.some((r) => r.row === 'smoke:defender walk')).toBe(false);
         }
+    });
+
+    it('reads the walk with no drift at an explicit turnInertia 0.25: the walk steers by the live turn of the defender', () => {
+        const run = defenceCheck(preStep5Arena({ turnInertia: 0.25 }), FAR);
+        const walk = run.readings.filter((r) => r.row === 'smoke:defender walk');
+        expect(walk.length).toBe(3);
+        expect(run.readings.filter((r) => r.drift)).toEqual([]);
     });
 
     it('a defender out of earshot is never heard, in the formula and in the scene alike', () => {

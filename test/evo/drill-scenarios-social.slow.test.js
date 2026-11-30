@@ -8,7 +8,7 @@ import { oracleSubject } from '../../js/evo/lesson-oracles.js';
 import { referenceSubject } from '../../js/evo/memory-probe-references.js';
 import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
 
-const TRIALS = 8;
+const TRIALS = 32;
 const byName = (/** @type {string} */ name) => /** @type {any} */ (SOCIAL_DRILLS.find((d) => d.name === name));
 const zeroBrain = () => ({
     name: 'zero',

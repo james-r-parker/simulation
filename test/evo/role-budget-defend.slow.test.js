@@ -35,7 +35,7 @@ const ARMS = [
     { name: 'a hunter with a short view, brains with no reaction', config: BLIND, model: { reactionTicks: 0 } },
     { name: 'defaults, plain smoke (no decoy)', config: { smokeDecoyTicks: 0 }, model: {} },
 ];
-const [DEFAULTS, , NEAR, FAR, , , QUICK] = ARMS;
+const [DEFAULTS, , NEAR, , , , QUICK] = ARMS;
 
 const memo = /** @type {Map<string, any>} */ (new Map());
 const checked = (/** @type {Arm} */ arm) => {
@@ -53,9 +53,21 @@ describe('the defender budget against the scenes', () => {
         expect(drifted.map((/** @type {any} */ r) => r.what)).toEqual([]);
     });
 
-    it('the kill tick with the shove on is 201 in the formula and in the sim: the hunter kills the defender, rests, then the caller', () => {
-        const kill = reading(FAR, (w) => w === 'kill tick');
-        expect([kill.formula, kill.scene]).toEqual([201, 201]);
+    // At turnInertia 0.25 whether the hunter touches the defender is a cliff in the start gap: one px flips the sim's kill tick.
+    it('the defender 150 px off sits on a cliff: 150 px and 151 px give kill ticks 102 and 207 in the sim, the formula agreeing', () => {
+        const kill = (/** @type {number} */ escortGap) =>
+            defenceCheck(preStep5Arena(SLOW), { ...MODEL_DEFAULTS, escortGap }).readings.find(
+                (r) => r.what === 'kill tick',
+            );
+        expect([kill(150)?.scene, kill(150)?.formula]).toEqual([102, 102]);
+        expect([kill(151)?.scene, kill(151)?.formula]).toEqual([207, 207]);
+    });
+
+    it('the kill tick with the shove on is 210 in the formula and in the sim 152 px off, the nearest cell with a hit on both sides: the hunter kills the defender, rests, then the caller', () => {
+        const kill = defenceCheck(preStep5Arena(SLOW), { ...MODEL_DEFAULTS, escortGap: 152 }).readings.find(
+            (r) => r.what === 'kill tick',
+        );
+        expect([kill?.formula, kill?.scene]).toEqual([210, 210]);
     });
 
     it('the call, the hearing and the first move agree exactly in every arm', () => {

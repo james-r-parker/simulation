@@ -31,8 +31,8 @@ function setup(extra = {}) {
 }
 
 describe('angular inertia (turnInertia)', () => {
-    it('defaults to 0, the snap heading, until the adoption of E289 lands', () => {
-        expect(setup().config.turnInertia).toBe(0);
+    it('defaults to 0.25 (adopted at chase-physics T7); 0 is the snap heading', () => {
+        expect(setup().config.turnInertia).toBe(0.25);
     });
 
     it('is the snap heading at 0', () => {

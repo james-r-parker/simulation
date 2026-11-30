@@ -176,8 +176,8 @@ describe('maxCatchableGap', () => {
             preyStart: { speed: 0, offset: 0 },
         });
         expect(rest).toBe(base);
-        expect(base).toBeCloseTo(242.7, 1);
-        expect(maxCatchableGap(courser.hunter, courser.prey, { model, effort: 1 })).toBeCloseTo(945.6, 1);
+        expect(base).toBeCloseTo(239.65, 1);
+        expect(maxCatchableGap(courser.hunter, courser.prey, { model, effort: 1 })).toBeCloseTo(946.99, 1);
     });
 
     it('reaches less far for a prey that is already flying than for one that is standing (T15a)', () => {

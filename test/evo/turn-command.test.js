@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { OUTPUT_INDEX } from '../../js/sim/brain-layout.js';
 import { stageArena } from '../../js/evo/chase-arena.js';
+import { GROUP, LANE_ID, liveIn, motionFactors } from '../../js/sim/effects.js';
 import { actAll } from '../../js/sim/physics.js';
 import { write } from '../../js/evo/scripted-parts.js';
 import { carriedTurn } from '../../js/evo/turn-command.js';
@@ -70,5 +71,29 @@ describe('carriedTurn with no live turn rate', () => {
         w.lanes.maxTurn[0] = 0;
         w.turnRate[0] = 0.04;
         expect(carriedTurn(w, 0, 0.3)).toBeCloseTo(0.6, 12);
+    });
+});
+
+describe('carriedTurn with another body folded last', () => {
+    it('reads the live turn rate of its own body, not of the body the sim folded last (a fat body at slot 0, a lean one at slot 1)', () => {
+        const w = stageArena(preStep5Arena({ turnInertia: 0.25, fatSlowShare: 0.5 }), [
+            { spec: 1, x: 4000, y: 4000, angle: 0 },
+            { spec: 1, x: 4400, y: 4000, angle: 0 },
+        ]).world;
+        w.energy[0] = 0.9 * w.lanes.maxEnergy[0];
+        w.energy[1] = 0;
+        actAll(w); // the last fold is slot 1's
+        w.turnRate[0] = 0.04;
+        w.turnRate[1] = 0.04;
+        motionFactors(w, 0);
+        const own = liveIn(w, 0, GROUP.MOTION, LANE_ID.maxTurn);
+        motionFactors(w, 1);
+        expect(liveIn(w, 1, GROUP.MOTION, LANE_ID.maxTurn)).toBeGreaterThan(own * 1.1);
+        const wanted = 0.3;
+        w.outputs[OUTPUT_INDEX.TURN] = carriedTurn(w, 0, wanted);
+        const at = w.angle[0];
+        actAll(w);
+        expect(w.turnRate[0]).toBeCloseTo(wanted * own, 9);
+        expect(w.angle[0] - at).toBeCloseTo(wanted * own, 9);
     });
 });

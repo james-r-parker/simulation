@@ -32,7 +32,7 @@ describe('warnCheck at the defaults', () => {
         const turned = readings.find((r) => r.what === 'gap when the forager has turned and runs');
         expect(turned?.tolerance).toBe('1 px');
         expect(turned?.drift).toBe(false);
-        expect(turned?.formula).toBeCloseTo(314.64, 1);
+        expect(turned?.formula).toBeCloseTo(313.32, 1);
         expect(turned?.formula).toBeGreaterThan(289.06 + 20);
     });
 

@@ -6,8 +6,9 @@ import { setSpec } from './helpers/body.js';
 
 const FORAGER = 0;
 const PREDATOR = 1;
-const NEUTRAL = { specialisations: { predator: { turnMultiplier: 1, sprintBoost: 1 } } };
-const TUNED = { specialisations: { predator: { turnMultiplier: 0.7, sprintBoost: 1.6 } } };
+// `turnInertia: 0` is the snap-path pin: the tables are read as one tick's turn (chase-physics T7)
+const NEUTRAL = { turnInertia: 0, specialisations: { predator: { turnMultiplier: 1, sprintBoost: 1 } } };
+const TUNED = { turnInertia: 0, specialisations: { predator: { turnMultiplier: 0.7, sprintBoost: 1.6 } } };
 
 /**
  * Adds an agent with a specialisation and outputs `[thrust, turn, sprint, mate, bite]`.
