@@ -21,9 +21,9 @@ import { LIVE_POLICY } from '../../js/evo/policies/index.js';
 import { runSeed } from '../../scripts/eval-worker.mjs';
 import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
 
-const RECORDED_WORLD_HASH = 'fa3ecff34a26f467';
+const RECORDED_WORLD_HASH = '734872ba7ae65c48';
 const CARCASS_KEY = /carcass|scavenge/;
-const RECORDED_METRICS_SHA256 = 'f1fb96d4909df9013d57c42f053c6bb82bbd1d6aa8ece02036b3bb144e5aecd0';
+const RECORDED_METRICS_SHA256 = '9d393b52ebd4b7802955177dfb92865dc28d9ef03ae1449e22b63ff2a0561d0a';
 
 describe('trackCarcasses skipping empty slots', () => {
     it(

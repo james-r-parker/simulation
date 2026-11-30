@@ -54,6 +54,8 @@ describe('the scatter nursery world', () => {
             // items (the shipped screen file keeps its own 90). Population at tick 11000 on 200 items, offers in the
             // window: seed 1 has 48 and 4, seed 2 has 36 and 2, seed 3 has 32 and 3, seed 4 has 30 and 3. The lever is
             // chaotic (seed 1 at 220 items has 1 alive), so 200 was picked for living on all four seeds.
+            // The fixture holds `instinctLastSeen` 0: with the hunter's last-seen unit on (the default since E296) this floorless
+            // world dies out by the window on 10 of 24 seeds, against 1 of 24 with it off (evals/decisions/E296-last-seen).
             const snapshot = snapshotArchive(createTrainerArchive(createConfig(OVERRIDES)));
             const ticks = OFFER_FROM_TICK + 1000;
             const result = runTrainTask({ seed: 1, overrides: OVERRIDES, snapshot, ticks });

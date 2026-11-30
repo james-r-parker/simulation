@@ -5,6 +5,7 @@
 
 import { GENE_OUTPUTS, HIT_STRIDE, OUTPUT_INDEX, POOLED_CHANNELS, POOLED_STRIDE } from '../sim/brain-layout.js';
 import { specParams } from '../sim/spec-params.js';
+import { applyLastSeen } from './instinct-last-seen.js';
 import { WEIGHT_CLAMP, randomWeights } from './mutation.js';
 
 /** Bias of a call output at weight 1, per unit of weight: the newborn is silent (tanh(-2) is -0.96). */
@@ -72,12 +73,13 @@ export function applyHunterReflex(row, layout, { weight, prey, kinPull }) {
  * weight. A hunter: thrust, turn towards and bite prey (`applyHunterReflex`), and under `kinPull` a floor on the kin cells. Every body: the alarm, hunt-call and smoke biases start at -2 x weight.
  * @param {Float32Array} row the weight row (a random genome)
  * @param {Readonly<Record<string, any>>} layout a `brainLayout(config)` result
- * @param {{weight: number, canHunt: boolean, herdWary: number, kinPull?: number}} options `weight` is
+ * @param {{weight: number, canHunt: boolean, herdWary: number, kinPull?: number, lastSeen?: number}} options `weight` is
  *   `config.instinctWeight`; 0 or `herdWary` 0 leaves its corresponding terms unchanged; `kinPull` (default 0) is the kin pull
- *   floor of a hunter, `kinPullWeight`
+ *   floor of a hunter, `kinPullWeight`; `lastSeen` (`instinctLastSeen`, default 0) wires a hunter's last-seen-prey unit
+ *   (`applyLastSeen`) at `lastSeen` x `weight`
  * @returns {void}
  */
-export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull = 0 }) {
+export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull = 0, lastSeen = 0 }) {
     if (weight === 0) {
         return;
     }
@@ -87,6 +89,7 @@ export function applyInstinct(row, layout, { weight, canHunt, herdWary, kinPull 
     addSkip(row, layout, { channel: 'food', part: SINE, output: TURN, amount: w });
     if (canHunt) {
         applyHunterReflex(row, layout, { weight: w, prey: true, kinPull });
+        applyLastSeen(row, layout, lastSeen * w);
     } else {
         addSkip(row, layout, { channel: 'threat', part: STRENGTH, output: THRUST, amount: w });
         addSkip(row, layout, { channel: 'threat', part: SINE, output: TURN, amount: -w });
@@ -114,6 +117,7 @@ export function drawInstinctGenome(row, { layout, rng }, { config, canHunt }) {
         herdWary: config.herdWary,
         canHunt,
         kinPull: config.kinPullWeight,
+        lastSeen: config.instinctLastSeen,
     });
 }
 
