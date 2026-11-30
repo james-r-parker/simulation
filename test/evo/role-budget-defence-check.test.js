@@ -76,7 +76,9 @@ describe('defenceCheck with other models', () => {
     });
 
     it('for a release before the hunter reaches the cloud it also reads the cloud, the blind ticks and the caller escape', () => {
-        const quick = { smokeDecoyTicks: 0, maxVelocity: 5, specialisations: { predator: { visionRange: 100 } } };
+        // maxVelocity 4.5, not 5: at 5 the defender's slack is 0 at turnInertia 0 and 0.25 and -1 at 0.5 (it turns one tick
+        // slower, formula and scene both releasing at 13), so the cell sat on the edge; 4.5 releases early at all three
+        const quick = { smokeDecoyTicks: 0, maxVelocity: 4.5, specialisations: { predator: { visionRange: 100 } } };
         const run = defenceCheck(preStep5Arena(quick), { ...MODEL_DEFAULTS, reactionTicks: 0 });
         expect(run.drift).toBe(0);
         const names = run.readings.filter((r) => r.row === 'smoke:defender').map((r) => r.what);
