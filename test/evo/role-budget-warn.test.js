@@ -39,9 +39,9 @@ describe('warnTimeline at the defaults', () => {
         const gain = chain.gapAtRun - (chain.gapAtStart - sprint[11]);
         expect(gain).toBeGreaterThan(20);
         expect(gain).toBeLessThan(30);
-        expect(chain.gapAtRun).toBeCloseTo(314.64, 1);
-        expect(chain.flight?.preyStart.speed).toBeCloseTo(5.84, 2);
-        expect(chain.flight?.preyStart.offset).toBeCloseTo(0.075, 3);
+        expect(chain.gapAtRun).toBeCloseTo(313.32, 1);
+        expect(chain.flight?.preyStart.speed).toBeCloseTo(5.8148, 3);
+        expect(chain.flight?.preyStart.offset).toBeCloseTo(0.082, 3);
     });
 
     it('a tick of delay before the forager acts costs 8 px, one while it turns or waits costs the hunter sprint travel', () => {

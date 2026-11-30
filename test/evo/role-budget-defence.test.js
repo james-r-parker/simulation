@@ -99,11 +99,13 @@ describe('defenceTimeline', () => {
     });
 
     it('a hunter bites the defender dead when it touches it, and lies up predatorRestTicks before it goes on to the caller', () => {
-        const run = play(SLOW, { side: 150 });
+        // 152 px, not 150: at turnInertia 0.25 whether the hunter touches the defender flips with one px of side (it does at
+        // 148 and 151, not at 149 and 150), and 152 has hits on both neighbours (chase-physics, T7)
+        const run = play(SLOW, { side: 152 });
         const killed = /** @type {number} */ (run.defenderKillTick);
-        expect(killed).toBe(111);
-        expect(run.killTick).toBe(201);
-        const unrested = play({ ...SLOW, predatorRestTicks: 0 }, { side: 150 });
+        expect(killed).toBe(128);
+        expect(run.killTick).toBe(210);
+        const unrested = play({ ...SLOW, predatorRestTicks: 0 }, { side: 152 });
         expect(/** @type {number} */ (run.killTick) - /** @type {number} */ (unrested.killTick)).toBeGreaterThanOrEqual(
             50,
         );

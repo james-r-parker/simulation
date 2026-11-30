@@ -10,6 +10,8 @@
 // huddled share reads 0). The digest then covered every metric and moved for unrelated ones (agent-workflow.md T44), so
 // it now covers only the carcass and scavenge metrics (CARCASS_KEY): what the skip can change. Their entries are
 // unchanged since the whole-set pin, which the world hash (every world state) still backs. Both re-pinned for the step 5
+// turn inertia adoption (chase-physics T7: seed 2 no longer eats any meat in 20000 ticks, so the test moves to seed 1,
+// where the unskipped loop gives the same world hash and digest as the skip) and again for the step 5
 // defaults (the sprint store, the shove and the status effects are on): the world steps differently, and the unskipped loop
 // (the skip disabled) gives the same world hash and digest as the skip.
 
@@ -19,16 +21,16 @@ import { LIVE_POLICY } from '../../js/evo/policies/index.js';
 import { runSeed } from '../../scripts/eval-worker.mjs';
 import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
 
-const RECORDED_WORLD_HASH = 'e3310c8df373f4c2';
+const RECORDED_WORLD_HASH = 'fa3ecff34a26f467';
 const CARCASS_KEY = /carcass|scavenge/;
-const RECORDED_METRICS_SHA256 = '34d638495a3bdeaa07cc91d338562b3162b32e17246ee59418a508c3deeb7be7';
+const RECORDED_METRICS_SHA256 = 'f1fb96d4909df9013d57c42f053c6bb82bbd1d6aa8ece02036b3bb144e5aecd0';
 
 describe('trackCarcasses skipping empty slots', () => {
     it(
         'leaves every metric of a 20000-tick seed identical to the unskipped loop',
         { timeout: scaleTimeout(120_000) },
         () => {
-            const result = runSeed({ seed: 2, ticks: 20000, policy: LIVE_POLICY, overrides: {} });
+            const result = runSeed({ seed: 1, ticks: 20000, policy: LIVE_POLICY, overrides: {} });
             expect(result.metrics['eval.carcass_meal_share'].value).toBeGreaterThan(0);
             expect(result.metrics['eval.reward_events_per_1k.scavenge'].value).toBeGreaterThan(0);
             expect(result.worldHash).toBe(RECORDED_WORLD_HASH);

@@ -101,15 +101,15 @@ describe('budgetHerd at the defaults', () => {
         expect(f.worst.sight).toBe(271);
         expect(f.worst.warning).toBe(59);
         expect(f.worst.constant).toBeCloseTo(41.69, 2);
-        expect(f.worst.turn).toBeCloseTo(10.47, 2);
+        expect(f.worst.turn).toBeCloseTo(10.805, 2);
     });
 
-    it('is tight for the forager, binding on the tramples it survives, and run has 7.5 ticks to spare after the sprint', () => {
+    it('is tight for the forager, binding on the tramples it survives, and run has 7.2 ticks to spare after the sprint', () => {
         const f = b('forager');
         expect(f.row.status).toBe('tight');
         expect(f.row.binding).toBe('survive');
         expect(f.cells.survive.margin).toBe(3);
-        expect(f.cells.run.margin).toBeCloseTo(59 - 2 - 10.47 - 39, 1);
+        expect(f.cells.run.margin).toBeCloseTo(59 - 2 - 10.805 - 39, 1);
         expect(f.trample.survives).toBe(3);
         expect(f.trample.walkSurvives).toBe(61);
     });

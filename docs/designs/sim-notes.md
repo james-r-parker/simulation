@@ -159,6 +159,7 @@ in the same commit.
 - 2026-11-26 - The BCa interval under-covers pooled ratios and skewed per-seed metrics at 16 to 64 seeds - [2026-11](../notes/2026-11/2026-11-26-pooled-ratio-interval-undercovers.md)
 - 2026-11-28 - bench-compare across 32cb7779 compares two different worlds - [2026-11](../notes/2026-11/2026-11-28-bench-compare-across-the-held-population.md)
 - 2026-11-28 - Signal census and lesson table on the live defaults - [2026-11](../notes/2026-11/2026-11-28-signal-census-and-lesson-table-on-the-live-defaults.md)
+- 2026-11-30 - `liveIn` returns the last body folded, not the body asked for - [2026-11](../notes/2026-11/2026-11-30-live-in-reads-the-last-fold.md)
 - 2026-10-11 - Git hooks export GIT_DIR and GIT_INDEX_FILE - [2026-10](../notes/2026-10/2026-10-11-git-hooks-export-git-dir-and-git-index-file.md)
 - 2026-10-11 - jscpd 5 has no exitCode option - [2026-10](../notes/2026-10/2026-10-11-jscpd-5-has-no-exitcode-option.md)
 - 2026-10-11 - WebGPU in WSL Chromium is SwiftShader only - [2026-10](../notes/2026-10/2026-10-11-webgpu-in-wsl-chromium-is-swiftshader-only.md)

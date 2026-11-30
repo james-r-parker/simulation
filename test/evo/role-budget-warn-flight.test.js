@@ -13,9 +13,9 @@ describe('flightAfter', () => {
     it('has the forager gain on the hunter while it turns, and fly at the end of the turn', () => {
         const flight = flightAfter(bodies, start);
         // the hunter alone sprints about 115 px in 11 ticks from a creep; the forager moving away gives back about 25 of them
-        expect(flight.gap).toBeCloseTo(314.64, 1);
-        expect(flight.preyStart.speed).toBeCloseTo(5.84, 2);
-        expect(flight.preyStart.offset).toBeCloseTo(0.075, 3);
+        expect(flight.gap).toBeCloseTo(313.32, 1);
+        expect(flight.preyStart.speed).toBeCloseTo(5.8148, 3);
+        expect(flight.preyStart.offset).toBeCloseTo(0.082, 3);
     });
 
     it('holds the forager still for the ticks of a delay, so the hunter closes on it and it has turned less', () => {
