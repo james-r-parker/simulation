@@ -1,0 +1,19 @@
+{
+  "id": "E292",
+  "plan": "chase-physics.md",
+  "task": "T7a",
+  "date": "2026-11-30",
+  "branch": "eval/inertia-oracle-bars",
+  "hypothesis": "E-CP-6: how far does each oracle and scripted reference fall at turnInertia 0.25 against 0 (128 trials each, seeds 1 and 1001, Wilson 95%), and does any re-derived bar reach the pooled random brains' upper bound.",
+  "prediction": "Written before the run: every oracle reads inside its 0 interval except prey-weak and prey-crossing, which fall by at most 0.1; no bar drops to the random brains' upper bound.",
+  "targets": ["drill.oracle_win_share"],
+  "before": "turnInertia 0 (drillSubject, 128 trials per cell)",
+  "after": "turnInertia 0.25 (drillSubject, 128 trials per cell)",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Every oracle inside its 0 interval at 0.25; prey-weak 96 to 86 of 128, prey-crossing 62 to 56. Rule bars move for two-foods (0.9 to 0.8) and prey-weak (0.7 to 0.5). prey-too-big flagged: random brains win 1022/1024 at both arms, so no bar clears the random upper bound (drill property, not turn lag). Prediction held on the first clause; the second clause failed on prey-too-big only.",
+  "stream": "chase-physics",
+  "kind": "characterisation",
+  "outcome": "finding",
+  "reports": ["evals/decisions/E-CP-6/results.md"]
+}
