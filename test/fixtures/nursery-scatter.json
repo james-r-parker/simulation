@@ -10,5 +10,6 @@
   "herdCount": 0,
   "refugeCount": 0,
   "coldMarginWidth": 0,
-  "foodBackgroundShare": 1
+  "foodBackgroundShare": 1,
+  "instinctLastSeen": 0
 }

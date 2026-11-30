@@ -1,6 +1,6 @@
 # Senses and motor
 
-**Status:** In progress - Phases 1, 2, 3 and 5 are built. Phase 4 started: T13 records E-SM-4a (kill drills learnable from the instinct prior, E283), E-SM-4b (call outputs born silent), E-SM-5 (hunter search, E284) and E-SM-6 (E285); T14 R1 to R3 refused (E286, switches deleted); R4 and R5 built (E295: prey arrives sprinting), R6 next.
+**Status:** In progress - Phases 1, 2, 3 and 5 are built. Phase 4 started: T13 records E-SM-4a (kill drills learnable from the instinct prior, E283), E-SM-4b (call outputs born silent), E-SM-5 (hunter search, E284) and E-SM-6 (E285); T14 R1 to R3 refused (E286, switches deleted); R4 and R5 built (E295: prey arrives sprinting); R6 adopted (E296, no harm), R7 next.
 **Validated:** f5ebac76 (2026-11-15)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 4 - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
 **Depends on:** [training.md](training.md)
@@ -285,8 +285,11 @@ Outcome to task (`E-SM-8 last seen`, R6: a hunter's innate last-seen-prey unit, 
 | 2 Theory          | A stalking predator turns after where its prey went. `applyLastSeen` (`js/evo/instinct-last-seen.js`, `instinctLastSeen`) wires one hidden unit of a newborn hunter: the prey sine in, its own turn rate in negative (turning toward the held side spends it), a self weight under 1 (it fades within about 25 ticks) and the unit into `TURN`. Ordinary weights, inherited and mutated. |
 | 3 Principle check | No lane, no new input, no reward and no script: an innate prior in the brain, as the prey reflexes are; evolution can keep, retune or drop it.                                                                                                                                                                                                                                           |
 | 4 Prediction      | Written before the run (64 matched floor-on seeds x 200000, `instinctLastSeen` 1 against the defaults): no guard reads WORSE; the moving share rises above 0.45; the blind stretch p50 falls below 600; hunter catches per 1,000 do not fall outside their interval. A moving share inside 0.38 to 0.45 says the unit is lost to mutation or never steers a chase.                       |
+| 5 Task rows       | R7 below, now open; the verdict follows.                                                                                                                                                                                                                                                                                                                                                 |
 
 Done when each confirmed finding has a verdict: adopted with its switch deleted, refused with its code deleted, or handed to the plan that owns the mechanism.
+
+Verdict for R6 (E296, `evals/decisions/E296-last-seen/results.md`): the keep rule reads no harm on 64 matched seeds, so `instinctLastSeen` 1 is the default (kept as a realistic harmless prior); the prediction failed on the mechanism, the moving share (0.437 against 0.431) and the blind stretch p50 (918 against 987) inside their intervals, and `eval.diversity` fell 13%. In the floorless scatter nursery fixture worlds die out on 10 of 24 seeds with the unit on against 1 of 24 off, which the floor-on keep rule cannot read; the fixture holds it off.
 
 #### Chunks
 

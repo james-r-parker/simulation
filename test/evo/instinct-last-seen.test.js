@@ -129,8 +129,9 @@ describe('a hunter that loses prey', () => {
 });
 
 describe('instinctLastSeen', () => {
-    it('defaults to 0 and is bounded 0 to 4', () => {
-        expect(config.instinctLastSeen).toBe(0);
+    it('defaults to 1 (adopted, E296) and is bounded 0 to 4', () => {
+        expect(config.instinctLastSeen).toBe(1);
+        expect(createConfig({ instinctLastSeen: 0 }).instinctLastSeen).toBe(0);
         expect(createConfig({ instinctLastSeen: 4 }).instinctLastSeen).toBe(4);
         expect(() => createConfig({ instinctLastSeen: 4.5 })).toThrow(/instinctLastSeen/);
         expect(() => createConfig({ instinctLastSeen: -1 })).toThrow(/instinctLastSeen/);

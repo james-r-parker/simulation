@@ -118,7 +118,7 @@ with one and not the other when the world starts. 268 keys.
 | `initialAgents`                     | 100       | int >= 0                      |
 | `initialEnergy`                     | 800       | num > 0                       |
 | `initialFood`                       | 300       | int >= 0                      |
-| `instinctLastSeen`                  | 0         | num >= 0 <= 4                 |
+| `instinctLastSeen`                  | 1         | num >= 0 <= 4                 |
 | `instinctWeight`                    | 1         | num >= 0 <= 4                 |
 | `juvenileBurn`                      | 0.6       | num >= 0 <= 1                 |
 | `juvenilePlantShare`                | 0         | num >= 0 <= 1                 |
