@@ -12,8 +12,9 @@ import { none, ok } from './metrics-stats.js';
 
 /**
  * @param {Readonly<Record<string, any>>} layout a `brainLayout(config)` result
- * @param {{weight: number, canHunt: boolean, herdWary: number, kinPull?: number, lastSeen?: number}} options the instinct
- *   weight, whether the body hunts, the kin pull floor and the last-seen strength of a hunter
+ * @param {{weight: number, canHunt: boolean, herdWary: number, kinPull?: number, lastSeen?: number,
+ *   lastSeenThreat?: number}} options the instinct weight, whether the body hunts, the kin pull floor and the last-seen
+ *   strengths of a hunter and a non-hunter
  * @returns {{cells: Int32Array, prior: Float32Array}} the cells `applyInstinct` writes and their value on a zero row
  */
 export function instinctCells(layout, options) {
@@ -47,7 +48,12 @@ export function createInstinctPools(config) {
             kinPull: config.kinPullWeight,
             lastSeen: config.instinctLastSeen,
         }),
-        other: instinctCells(layout, { weight, canHunt: false, herdWary }),
+        other: instinctCells(layout, {
+            weight,
+            canHunt: false,
+            herdWary,
+            lastSeenThreat: config.instinctLastSeenThreat,
+        }),
         founders: NaN,
         ratioSum: 0,
         ratios: 0,
