@@ -1,0 +1,19 @@
+{
+  "id": "E293",
+  "plan": "chase-physics.md",
+  "task": "T7g",
+  "date": "2026-11-30",
+  "branch": "batch/2026-11-30-inertia-half",
+  "hypothesis": "E-CP-8: how far does each oracle and scripted reference fall at turnInertia 0.5 against 0.25 and 0 (128 trials each, seeds 1 and 1001, Wilson 95%), and does any re-derived bar move or reach the random brains' upper bound.",
+  "prediction": "Written before the run: prey-weak and prey-crossing fall by at most a further 0.1 from 0.25; no bar drops to the random brains' upper bound.",
+  "targets": ["drill.oracle_win_share"],
+  "before": "turnInertia 0.25 (E-CP-6, drillSubject, 128 trials per cell)",
+  "after": "turnInertia 0.5 (drillSubject, 128 trials per cell)",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "No bar moves at 0.5: every reading's Wilson lower bound is at or above its current bar. prey-weak 86/128 and prey-mid 73/128 as at 0.25; prey-crossing 56 to 50, two-foods 118 to 112, input-reader 114 to 110, all inside their 0.25 interval. prey-too-big stays flagged (random brains 511/512). Prediction held.",
+  "stream": "chase-physics",
+  "kind": "characterisation",
+  "outcome": "finding",
+  "reports": ["evals/decisions/E-CP-8/results.md"]
+}
