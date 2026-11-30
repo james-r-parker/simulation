@@ -68,8 +68,8 @@ function isDecoy(world, cloud) {
 }
 
 /**
- * Writes the current ray's best hit as `RAY_CHANNELS` input values at `base`, and its food hue (0 when the hit is not food);
- * the sense kernel writes its body lanes.
+ * Writes the current ray's best hit as `RAY_CHANNELS` input values at `base`, its food hue (0 when the hit is not food)
+ * and the slot of the agent it hit (-1 when it is not an agent); the sense kernel writes its body lanes.
  * @param {World} world the world
  * @param {number} slot the casting agent
  * @param {number} base index of the ray's first value in `world.inputs`
@@ -77,9 +77,10 @@ function isDecoy(world, cloud) {
  * @returns {void}
  */
 function writeRay(world, slot, base, ray) {
-    const { inputs, rayScratch: s, rayHue } = world;
+    const { inputs, rayScratch: s, rayHue, rayHitSlot } = world;
     const hue = slot * world.config.rayCount + ray;
     rayHue[hue] = 0;
+    rayHitSlot[hue] = -1;
     for (let ch = 0; ch < RAY_CHANNELS; ch++) {
         inputs[base + ch] = 0;
     }
@@ -95,6 +96,7 @@ function writeRay(world, slot, base, ray) {
     }
     if (kind === AGENT) {
         const other = key - kind * KIND_STRIDE;
+        rayHitSlot[hue] = other;
         inputs[base + agentChannel(world, slot, other)] = proximity;
     } else {
         inputs[base + CHANNEL_OF_KIND[kind]] = 1;
