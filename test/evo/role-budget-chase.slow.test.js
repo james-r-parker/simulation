@@ -87,6 +87,19 @@ describe('the broken bound against the breaking oracle', () => {
     });
 });
 
+describe('under turn lag (chase-physics T7e)', () => {
+    it.each(ARMS)(
+        'the %s arm at an explicit turnInertia 0.25: no cell of the straight or the broken bound drifts, the 80 px side cells included',
+        (/** @type {string} */ name) => {
+            const config = arenaConfig({ ...arm(name), turnInertia: 0.25 });
+            for (const straight of [true, false]) {
+                const cells = chaseCells(config, { ...pair, straight });
+                expect(cells.filter((/** @type {any} */ c) => c.drift)).toEqual([]);
+            }
+        },
+    );
+});
+
 describe('the margin against the catch share over the arms', () => {
     it('ranks the arms as the oracle does, inside the 0.2 an audit share of 2 trials a cell can move by', () => {
         const rows = configs.map(([name, config]) => {
