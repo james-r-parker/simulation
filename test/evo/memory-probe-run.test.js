@@ -185,9 +185,9 @@ describe('playTrial with an opponent', () => {
     it('leaves a trial without an opponent unchanged: the scripted fleer drives the prey', () => {
         const world = after30();
         expect(world.tick).toBe(30);
-        // The prey position the scripted fleer reached on this plan before the opponent option existed.
-        expect(world.x[1]).toBeCloseTo(1742.38916015625, 3);
-        expect(world.y[1]).toBeCloseTo(2298.2890625, 3);
+        // The prey position the scripted fleer reached on this plan (turnInertia 0.25: the reactive fleer ramps to its turn; 1742.389, 2298.289 at the snap heading).
+        expect(world.x[1]).toBeCloseTo(1731.373291015625, 3);
+        expect(world.y[1]).toBeCloseTo(2292.0703125, 3);
         const same = after30({ opponent: undefined });
         expect(same.x[1]).toBe(world.x[1]);
     });

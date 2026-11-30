@@ -261,7 +261,7 @@ with one and not the other when the world starts. 267 keys.
 | `traitMutationSigma`                | 0.1       | num >= 0                      |
 | `trampleDamage`                     | 400       | num >= 0                      |
 | `turnCost`                          | 0.1       | num >= 0                      |
-| `turnInertia`                       | 0         | num >= 0 < 1                  |
+| `turnInertia`                       | 0.25      | num >= 0 < 1                  |
 | `unitKnockoutRate`                  | 0         | num >= 0 <= 1                 |
 | `visionCost`                        | 0.5       | num >= 0                      |
 | `wallDamage`                        | 50        | num >= 0                      |

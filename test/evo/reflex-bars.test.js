@@ -14,7 +14,8 @@ describe('reflexBars at the defaults', () => {
     const bars = defaultBars();
 
     it('derives the forager turn away from the scout row: the swing over the swing plus the turn step slack', () => {
-        const swing = swingTicks(FORAGER_TURN, roleParams(createPreStep5Config(), 'forager').turnRate.start);
+        const { start, inertia } = roleParams(createPreStep5Config(), 'forager').turnRate;
+        const swing = swingTicks(FORAGER_TURN, start, inertia);
         const source = bar(bars, 'role.turnAway.forager');
         expect(source).toMatchObject({ source: 'budget', row: 'scout:predator', rowStatus: 'tight' });
         expect(bars.role.turnAway.forager).toBeCloseTo(swing / (Math.ceil(swing) + 3), 12);

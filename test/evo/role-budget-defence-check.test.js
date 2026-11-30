@@ -62,10 +62,12 @@ describe('defenceCheck with other models', () => {
     });
 
     it('with the shove on the kill tick agrees: the hunter bites the defender dead, rests, then kills the caller (T12a)', () => {
-        const run = defenceCheck(preStep5Arena(SLOW), FAR);
+        // 152 px off, not 150: at turnInertia 0.25 the hunter touches the defender at 151 and 152 and not at 150 (the cliff
+        // test of role-budget-defend.slow.test.js), so the cell is the nearest one with a hit on both sides
+        const run = defenceCheck(preStep5Arena(SLOW), { ...FAR, escortGap: 152 });
         expect(run.readings.filter((r) => r.drift)).toEqual([]);
         const kill = run.readings.find((r) => r.what === 'kill tick');
-        expect([kill?.formula, kill?.scene, kill?.tolerance]).toEqual([201, 201, '2 ticks']);
+        expect([kill?.formula, kill?.scene, kill?.tolerance]).toEqual([210, 210, '2 ticks']);
     });
 
     it('with the shove off the kill tick is read within the plan tolerance of 2 ticks', () => {
