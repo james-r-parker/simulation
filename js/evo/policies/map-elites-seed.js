@@ -127,16 +127,18 @@ export function quotaSpec(world, slot, { counts, preyShare }) {
 }
 
 /**
- * The specialisation for a new lineage, in order: the `preyShare` quota (a stage world), a random elite's
+ * The specialisation for a new lineage, in order: the `preyShare` quota (a stage world), the `founderPreyShare` quota
+ * while the world is at tick 0 (its founders only, so a lost role is never refilled by the quota), a random elite's
  * (`specMutationRate` above 0), the least populated.
  * @param {{world: Record<string, any>, slot: number, rng: any, archive: Record<string, any>, counts: Int32Array,
- *   preyShare?: number}} what the world, the slot being seeded, the `spawn` stream, the archive, scratch counts and the
- *   `preyShare` option (none: no quota)
+ *   preyShare?: number, founderPreyShare?: number}} what the world, the slot being seeded, the `spawn` stream, the
+ *   archive, scratch counts and the two quota options (none: no quota)
  * @returns {number} the specialisation index
  */
-function chooseSpec({ world, slot, rng, archive, counts, preyShare }) {
-    if (preyShare !== undefined) {
-        return quotaSpec(world, slot, { counts, preyShare });
+function chooseSpec({ world, slot, rng, archive, counts, preyShare, founderPreyShare }) {
+    const quota = preyShare ?? (world.tick === 0 ? founderPreyShare : undefined);
+    if (quota !== undefined) {
+        return quotaSpec(world, slot, { counts, preyShare: quota });
     }
     if (world.config.specMutationRate > 0) {
         return randomEliteSpec(archive, rng);
@@ -269,7 +271,8 @@ function seedBrain({ archive, birth, clones, log, mix, own, pool, championSource
  *   drawn from them as unmutated clones of an elite of the chosen specialisation, from `fork(rng, 'opponent-pool')`
  *   (none, or a share of 0: no draw); `championSource` is `{ draw(spec, rng) }` (`createChampionSource`), the source of the
  *   mutated champion a random draw becomes (none: the random brain); `preyShare` (0 to 1) is a stage world's quota of
- *   prey specialisations among its seeded agents (`quotaSpec`; none: the archive's elite mix)
+ *   prey specialisations among its seeded agents (`quotaSpec`; none: the archive's elite mix); `founderPreyShare` (0 to 1)
+ *   is the same quota for the founders only, the agents placed at tick 0
  * @returns {{initSpec: Function, initBrain: Function, poolFounders: Set<number>}} the two seeding hooks and the genome
  *   ids of the founders drawn from the pool
  * @throws {Error} naming the option when the shares are not `0 <= archiveShare <= cloneShareEnd <= 1`, or the
@@ -286,9 +289,11 @@ export function createSeeder({
     opponents,
     championSource,
     preyShare,
+    founderPreyShare,
 }) {
     checkShares(archiveShare, cloneShareEnd);
     checkPreyShare(preyShare);
+    checkPreyShare(founderPreyShare);
     checkOpponents(opponents);
     const mix = { cellDraws, archiveShare, cloneShareEnd };
     const counts = new Int32Array(SPEC_NAMES.length);
@@ -306,7 +311,7 @@ export function createSeeder({
 
     return {
         initSpec: (/** @type {any} */ world, /** @type {number} */ slot, /** @type {any} */ rng) =>
-            chooseSpec({ world, slot, rng, archive, counts, preyShare }),
+            chooseSpec({ world, slot, rng, archive, counts, preyShare, founderPreyShare }),
         initBrain: (/** @type {any} */ world, /** @type {number} */ slot, /** @type {any} */ rng) =>
             seedBrain(seeder, world, slot, rng),
         poolFounders: pool.founders,

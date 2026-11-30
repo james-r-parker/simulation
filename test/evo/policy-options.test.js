@@ -50,6 +50,18 @@ describe('validatePolicyOptions', () => {
         );
     });
 
+    it('takes a founderPreyShare from 0 to 1 and names one outside it', () => {
+        expect(validatePolicyOptions('map-elites-v6', { founderPreyShare: 0.9 })).toEqual({ founderPreyShare: 0.9 });
+        expect(validatePolicyOptions('champions-v1', { founderPreyShare: 1 })).toEqual({ founderPreyShare: 1 });
+        expect(() => validatePolicyOptions('map-elites-v6', { founderPreyShare: 1.2 })).toThrow(
+            /founderPreyShare 1.2 must be a share from 0 to 1/,
+        );
+        expect(() => validatePolicyOptions('map-elites-v6', { founderPreyShare: '0.9' })).toThrow(
+            /founderPreyShare must be a finite number/,
+        );
+        expect(() => validatePolicyOptions('map-elites-v6', { preyShare: 0.9 })).toThrow(/does not take "preyShare"/);
+    });
+
     it('names an option the policy does not take, and a non-object', () => {
         expect(() => validatePolicyOptions('map-elites-v6', { cellsDraw: 2 })).toThrow(/does not take "cellsDraw"/);
         expect(() => validatePolicyOptions('map-elites-v6', [])).toThrow(/must be an object/);

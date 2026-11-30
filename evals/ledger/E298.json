@@ -1,0 +1,26 @@
+{
+  "id": "E298",
+  "plan": "senses-and-motor.md",
+  "stream": "hunter-sight",
+  "date": "2026-11-30",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "About a quarter of the default founders are hunters (the uniform draw), and they eat the opening crowd and starve, crashing the world from 100 to about 50 by tick 5000 (E297). With one founder hunter in ten (founderPreyShare 0.9) or twenty (0.95), as in nature where predators are a small share of their prey, the boom is smaller, the prey keep breeding, and enough hunters live through the opening; later entrants keep the default rule, so no lost role is refilled.",
+  "prediction": "Written before the run: trace population at tick 5000 above 65 against 49; seeds with no hunter at tick 10000 fewer than 18 of 32; eval.population_mean rises 10% or more; eval.diversity no worse; eval.hunter_catches_per_1k no worse. Either arm counts. If hunters do not survive the opening more often, the founder share is not the cause.",
+  "targets": ["eval.population_mean", "eval.hunter_catches_per_1k", "eval.diversity"],
+  "before": "evals/decisions/E297-start-density/ctl.json",
+  "after": "evals/decisions/E298-founder-hunters/p90.json and p95.json (founderPreyShare 0.9 and 0.95)",
+  "verdicts": {
+    "eval.population_mean": "-",
+    "eval.hunter_catches_per_1k": "no-difference",
+    "eval.diversity": "no-difference",
+    "eval.food_energy_per_1k": "better",
+    "eval.median_lifespan": "no-difference"
+  },
+  "effect": "no-difference",
+  "note": "Fewer founder hunters soften the opening prey crash (tick 5000 population 61 and 63 against 49) but the founder hunters still starve at the same rate (about four in five dead by tick 5000) and hunters are gone at tick 10000 on 19 and 14 of 32 seeds against 18; population_mean +5.1% and -4.7%, no verdict. The opening hunter loss is founder hunting skill, not overkill. 0.95: median_lifespan -6.5% worse.",
+  "kind": "compare",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "reports": ["evals/decisions/E298-founder-hunters/results.md"],
+  "outcome": "falsified"
+}
