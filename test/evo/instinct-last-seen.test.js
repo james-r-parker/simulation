@@ -225,8 +225,9 @@ describe('a forager that loses a hunter', () => {
 });
 
 describe('instinctLastSeenThreat', () => {
-    it('defaults to 0 (off) and is bounded 0 to 4', () => {
-        expect(config.instinctLastSeenThreat).toBe(0);
+    it('defaults to 1 (adopted, E299) and is bounded 0 to 4', () => {
+        expect(config.instinctLastSeenThreat).toBe(1);
+        expect(createConfig({ instinctLastSeenThreat: 0 }).instinctLastSeenThreat).toBe(0);
         expect(createConfig({ instinctLastSeenThreat: 4 }).instinctLastSeenThreat).toBe(4);
         expect(() => createConfig({ instinctLastSeenThreat: 4.5 })).toThrow(/instinctLastSeenThreat/);
         expect(() => createConfig({ instinctLastSeenThreat: -1 })).toThrow(/instinctLastSeenThreat/);

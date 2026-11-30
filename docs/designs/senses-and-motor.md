@@ -1,6 +1,6 @@
 # Senses and motor
 
-**Status:** In progress - Phases 1, 2, 3 and 5 are built. Phase 4 started: T13 records E-SM-4a (kill drills learnable from the instinct prior, E283), E-SM-4b (call outputs born silent), E-SM-5 (hunter search, E284) and E-SM-6 (E285); T14 R1 to R3 refused (E286, switches deleted); R4 and R5 built (E295: prey arrives sprinting); R6 adopted (E296, no harm), R7 next.
+**Status:** In progress - Phases 1, 2, 3 and 5 are built. Phase 4 started: T13 records E-SM-4a (kill drills learnable from the instinct prior, E283), E-SM-4b (call outputs born silent), E-SM-5 (hunter search, E284) and E-SM-6 (E285); T14 R1 to R3 refused (E286, switches deleted); R4 and R5 built (E295: prey arrives sprinting); R6 and R7 adopted (E296, E299, no harm), R8 next.
 **Validated:** f5ebac76 (2026-11-15)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 4 - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
 **Depends on:** [training.md](training.md)
@@ -132,6 +132,8 @@ Outcome to task (`E-SM-9 last threat`, R7: a non-hunter's innate last-seen-threa
 | 3 Principle check | No lane, no new input, no reward and no script: an innate prior in the brain, the mirror of R6; evolution can keep, retune or drop it. The hunt chain stays closed: a hunter that loses prey is not helped or pardoned.                                                                                                                                                  |
 | 4 Prediction      | Written before the run (64 matched floor-on seeds x 200000, `instinctLastSeenThreat` 1 against the defaults): no guard reads WORSE; the chase shaken share rises by 0.02 or more; the chase escape share rises; hunter catches per 1,000 fall by under a tenth. A shaken share inside its interval says prey that lose a hunter were not being caught by it.             |
 | 5 Task rows       | The verdict follows (T14).                                                                                                                                                                                                                                                                                                                                               |
+
+Verdict for R7 (E299, `evals/decisions/E299-last-threat/results.md`): the keep rule reads no harm on 64 matched seeds, so `instinctLastSeenThreat` 1 is the default (kept as a realistic harmless prior, the user's call). The prediction held on the prey side and failed on the hunter side: the chase shaken share rose 0.629 to 0.672 and the escape share 0.320 to 0.422, but hunter catches per 1,000 fell 26.7% (0.931 against 1.269), with births -10.8% and `eval.spec_effective` -10.9%. Hunters now meet prey that remember them; a hunter that does not adapt starves, as selection rule 6 wants.
 
 #### Chunks
 

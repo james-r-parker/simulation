@@ -20,10 +20,10 @@
     "eval.median_lifespan": "better"
   },
   "effect": "worse",
-  "note": "Keep rule no harm at 64 seeds (alive 18 harmed vs 11, p 0.265; under 80 15 vs 12; held 1 vs 3; settled catches interval [-0.314, 0.078]). Prey shake more chases (shaken share 0.629 to 0.672) and escape more bites (escape share +31.9%), but hunter catches per 1k fall 26.7% (worse, prediction under a tenth), births -10.8%, spec_effective -10.9%. Not adopted while the target reads worse; the switch stays at 0 pending the user.",
+  "note": "Keep rule no harm at 64 seeds (alive 18 harmed vs 11, p 0.265; under 80 15 vs 12; held 1 vs 3; settled catches interval [-0.314, 0.078]). Prey shake more chases (shaken share 0.629 to 0.672) and escape more bites (escape share +31.9%), but hunter catches per 1k fall 26.7% (worse, prediction under a tenth), births -10.8%, spec_effective -10.9%. Adopted at 1 on the user's call under the keep rule as a realistic harmless prior, though the catch target reads worse.",
   "kind": "compare",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",
   "reports": ["evals/decisions/E299-last-threat/results.md"],
-  "outcome": "not-adopted"
+  "outcome": "adopted"
 }
