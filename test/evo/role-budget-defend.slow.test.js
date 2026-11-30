@@ -16,8 +16,12 @@ const SLOW = {
     defenderRepelCost: 2,
     specialisations: { predator: { sprintBoost: 0.5 } },
 };
-/** A hunter with a short view: smoke can hide the body for good. Plain smoke: the decoy has its own arm below. */
-const BLIND = { smokeDecoyTicks: 0, maxVelocity: 5, specialisations: { predator: { visionRange: 100 } } };
+/**
+ * A hunter with a short view: smoke can hide the body for good. Plain smoke: the decoy has its own arm below. At
+ * maxVelocity 5 the defender's release slack is 0 at turnInertia 0 and 0.25 and -1 at 0.5 (E294), an edge, so the world
+ * sits at 4.5, where the release is early at all three.
+ */
+const BLIND = { smokeDecoyTicks: 0, maxVelocity: 4.5, specialisations: { predator: { visionRange: 100 } } };
 
 /** @typedef {{name: string, config: Record<string, any>, model: Record<string, number>}} Arm */
 /** @type {Arm[]} */
@@ -53,10 +57,11 @@ describe('the defender budget against the scenes', () => {
         expect(drifted.map((/** @type {any} */ r) => r.what)).toEqual([]);
     });
 
-    // At turnInertia 0.25 whether the hunter touches the defender is a cliff in the start gap: one px flips the sim's kill tick.
-    it('the defender 150 px off sits on a cliff: 150 px and 151 px give kill ticks 102 and 207 in the sim, the formula agreeing', () => {
+    // At turnInertia 0.25 whether the hunter touches the defender is a cliff in the start gap: one px flips the sim's kill
+    // tick. The cliff is read at an explicit 0.25, where it was found.
+    it('the defender 150 px off sits on a cliff at turnInertia 0.25: 150 px and 151 px give kill ticks 102 and 207 in the sim, the formula agreeing', () => {
         const kill = (/** @type {number} */ escortGap) =>
-            defenceCheck(preStep5Arena(SLOW), { ...MODEL_DEFAULTS, escortGap }).readings.find(
+            defenceCheck(preStep5Arena({ ...SLOW, turnInertia: 0.25 }), { ...MODEL_DEFAULTS, escortGap }).readings.find(
                 (r) => r.what === 'kill tick',
             );
         expect([kill(150)?.scene, kill(150)?.formula]).toEqual([102, 102]);
