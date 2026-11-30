@@ -2,6 +2,8 @@
 // that hold one call output on every tick. Each zeroes the agent's output row, then writes all it needs.
 
 import { BODY_INPUT, OUTPUT_INDEX, RAY_CHANNELS } from '../sim/brain-layout.js';
+import { detCos, detSin } from '../sim/det-math.js';
+import { steer } from './chase-oracles.js';
 import { nearestClassRay } from './observer-tick.js';
 import { CH_THREAT, CH_PREY, eachAlive, seekFood, setOutput, turnTowards, write } from './scripted-parts.js';
 
@@ -129,6 +131,30 @@ function fleer({ world }) {
 }
 
 /**
+ * A fleer that allows for `turnInertia`: it aims through `steer` (which less the carried turn) at the point opposite the
+ * nearest threat's ray and sprints, so the heading it reaches is the away heading at any inertia. With no threat it
+ * seeks food as `fleer` does. It raises no alarm and no smoke: it is a skill arm for the flee drill (D8), not a call model.
+ * @type {import('./scripted-parts.js').ControllerFactory}
+ */
+function steeredFleer() {
+    return eachAlive((w, slot) => {
+        const k = nearestClassRay(w, slot, CH_THREAT, CH_THREAT);
+        if (k < 0) {
+            seekFood(w, slot);
+            return;
+        }
+        const cos = detCos(w.angle[slot]);
+        const sin = detSin(w.angle[slot]);
+        const aim = {
+            x: -(cos * w.rayCos[k] - sin * w.raySin[k]),
+            y: -(sin * w.rayCos[k] + cos * w.raySin[k]),
+        };
+        write(w, slot, 1, steer(w, slot, aim));
+        setOutput(w, slot, OUTPUT_INDEX.SPRINT, 1);
+    });
+}
+
+/**
  * A prey that flees as `fleer` does but raises the alarm output on every tick a "can bite me" ray fires, and is silent
  * otherwise (no smoke): the forced honest caller of alarm-calls.md, so reach, receiver and benefit can be read with
  * calls guaranteed.
@@ -160,6 +186,7 @@ function spammer(output) {
 export const COMBAT_CONTROLLERS = Object.freeze({
     hunter,
     fleer,
+    steeredFleer,
     alarmOnSight,
     alarmSpammer: spammer(OUTPUT_INDEX.ALARM),
     smokeSpammer: spammer(OUTPUT_INDEX.SMOKE),

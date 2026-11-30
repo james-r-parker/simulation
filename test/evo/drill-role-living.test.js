@@ -72,6 +72,18 @@ describe('the make-a-living drill', () => {
         }
     });
 
+    it('plays the same chase at an explicit turnInertia 0.25: the hunter reads the live turn of its own body, so the net energy still agrees', () => {
+        const lagged = { ...REACHABLE, turnInertia: 0.25 };
+        const a = preStep5Arena(lagged);
+        for (const prey of ['forager', 'reproducer', 'defender']) {
+            const gap = gapAtAwareness(roleParams(a, 'predator'), roleParams(a, prey));
+            const sim = simChase(a, { hunter: 'predator', prey, distance: gap, bearing: 0, straight: false });
+            const { won, trace } = play(lagged, { angle: 0.7, prey });
+            expect(won).toBe(true);
+            expect(trace.net).toBeCloseTo(/** @type {number} */ (sim.net), 3);
+        }
+    });
+
     it('loses the scout a slower hunter cannot catch, and says it did not kill', () => {
         const { won, trace } = play({ biteEnergy: 400 }, { angle: 0.7, prey: 'scout' });
         expect(won).toBe(false);

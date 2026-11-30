@@ -23,6 +23,14 @@ describe('playDefenderSmoke with a walking defender', () => {
         expect(run.outcome.cloud.x).not.toBeCloseTo(178, 0);
     });
 
+    it("walks at an explicit turnInertia 0.25 too: the walk reads the body's energy for its live turn, so no output is NaN", () => {
+        const run = playDefenderSmoke(arenaConfig({ turnInertia: 0.25 }), WALK);
+        expect(run.ticks.heardTick).toBe(3);
+        expect(run.ticks.startTick).toBe(5);
+        expect(run.ticks.releaseTick).toBeGreaterThan(40);
+        expect(Number.isFinite(run.outcome.cloud.x)).toBe(true);
+    });
+
     it('replays bit for bit', () => {
         expect(playDefenderSmoke(arenaConfig(), WALK)).toEqual(playDefenderSmoke(arenaConfig(), WALK));
     });
