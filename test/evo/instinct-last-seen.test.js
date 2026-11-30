@@ -1,5 +1,5 @@
-// The hunter's last-seen-prey unit (senses-and-motor.md R6): the cells it writes, and in a staged world a hunter that loses
-// prey off its rays keeps turning toward the side it went, then stops.
+// The last-seen units (senses-and-motor.md R6 and R7): the cells they write; in a staged world a hunter that loses prey
+// off its rays keeps turning toward the side it went, then stops, and prey that lose a hunter keep turning away from it.
 import { describe, expect, it } from 'vitest';
 import { applyInstinct } from '../../js/evo/instinct.js';
 import { LAST_SEEN_HOLD, TURN_SPEND, applyLastSeen, lastSeenCells } from '../../js/evo/instinct-last-seen.js';
@@ -24,6 +24,45 @@ function hunterRow(lastSeen) {
     const row = new Float32Array(layout.weightCount);
     applyInstinct(row, layout, { weight: 1, canHunt: true, herdWary: config.herdWary, lastSeen });
     return row;
+}
+
+/**
+ * @param {number} lastSeenThreat
+ * @returns {Float32Array} a zero row with the non-hunter instinct at weight 1
+ */
+function preyRow(lastSeenThreat) {
+    const row = new Float32Array(layout.weightCount);
+    applyInstinct(row, layout, { weight: 1, canHunt: false, herdWary: config.herdWary, lastSeenThreat });
+    return row;
+}
+
+/**
+ * Stages a forager with a still hunter `side` radians off its nose, 150 px away, for `seen` ticks, then moves the hunter
+ * out of vision and runs `blind` ticks.
+ * @param {{lastSeenThreat: number, side: number, seen: number, blind: number}} o
+ * @returns {{turned: number, lastTurn: number}} the forager's heading change over the blind ticks and its last turn rate
+ */
+function shake({ lastSeenThreat, side, seen, blind }) {
+    const prey = { x: 1500, y: 2000, angle: 0, spec: FORAGER, energy: 800, weights: preyRow(lastSeenThreat) };
+    const hunter = {
+        x: 1500 + 150 * Math.cos(side),
+        y: 2000 + 150 * Math.sin(side),
+        angle: 0,
+        spec: PREDATOR,
+        energy: 800,
+        weights: new Float32Array(layout.weightCount),
+    };
+    const { world, policy } = stageWorld({ foods: [], rocks: [], agents: [prey, hunter], seed: 1, config: {} });
+    for (let t = 0; t < seen; t++) {
+        step(world, policy);
+    }
+    world.x[1] = 300;
+    world.y[1] = 300;
+    const start = world.angle[0];
+    for (let t = 0; t < blind; t++) {
+        step(world, policy);
+    }
+    return { turned: world.angle[0] - start, lastTurn: world.turnRate[0] };
 }
 
 /**
@@ -125,6 +164,73 @@ describe('a hunter that loses prey', () => {
         const late = lose({ lastSeen: 1, side: 0.6, seen: 2, blind: 300 });
         expect(Math.abs(late.lastTurn)).toBeLessThan(0.01);
         expect(Math.abs(late.turned)).toBeLessThan(2 * Math.PI);
+    });
+});
+
+describe('the last-seen-threat unit', () => {
+    it('writes the same unit from the threat sine, steering away and spent by turning away', () => {
+        const row = new Float32Array(layout.weightCount);
+        applyLastSeen(row, layout, 1.5, 'threat');
+        const c = lastSeenCells(layout, 'threat');
+        expect(c.seen).not.toBe(lastSeenCells(layout).seen);
+        expect([c.turnRate, c.hold, c.steer]).toEqual([
+            lastSeenCells(layout).turnRate,
+            lastSeenCells(layout).hold,
+            lastSeenCells(layout).steer,
+        ]);
+        expect([row[c.seen], row[c.turnRate], row[c.hold], row[c.steer]]).toEqual([
+            3,
+            Math.fround(-TURN_SPEND),
+            Math.fround(LAST_SEEN_HOLD),
+            -1.5,
+        ]);
+    });
+
+    it('is a non-hunter term only, 0 is bit-identical, and the drift cells include it', () => {
+        const plain = new Float32Array(layout.weightCount);
+        applyInstinct(plain, layout, { weight: 1, canHunt: false, herdWary: config.herdWary });
+        expect(preyRow(0)).toEqual(plain);
+        expect(hunterRow(0)).toEqual(
+            (() => {
+                const row = new Float32Array(layout.weightCount);
+                applyInstinct(row, layout, { weight: 1, canHunt: true, herdWary: config.herdWary, lastSeenThreat: 2 });
+                return row;
+            })(),
+        );
+        const cells = instinctCells(layout, {
+            weight: 1,
+            canHunt: false,
+            herdWary: config.herdWary,
+            lastSeenThreat: 1,
+        });
+        expect(Array.from(cells.cells)).toContain(lastSeenCells(layout, 'threat').steer);
+    });
+});
+
+describe('a forager that loses a hunter', () => {
+    it('keeps turning away from the side the hunter was on, both sides, farther than without the unit', () => {
+        for (const side of [0.6, -0.6]) {
+            const off = shake({ lastSeenThreat: 0, side, seen: 2, blind: 20 });
+            const on = shake({ lastSeenThreat: 1, side, seen: 2, blind: 20 });
+            expect(Math.sign(on.turned)).toBe(-Math.sign(side));
+            expect(Math.abs(on.turned)).toBeGreaterThan(Math.abs(off.turned) + 0.3);
+        }
+    });
+
+    it('stops turning within a few hundred ticks', () => {
+        const late = shake({ lastSeenThreat: 1, side: 0.6, seen: 2, blind: 300 });
+        expect(Math.abs(late.lastTurn)).toBeLessThan(0.01);
+        expect(Math.abs(late.turned)).toBeLessThan(2 * Math.PI);
+    });
+});
+
+describe('instinctLastSeenThreat', () => {
+    it('defaults to 1 (adopted, E299) and is bounded 0 to 4', () => {
+        expect(config.instinctLastSeenThreat).toBe(1);
+        expect(createConfig({ instinctLastSeenThreat: 0 }).instinctLastSeenThreat).toBe(0);
+        expect(createConfig({ instinctLastSeenThreat: 4 }).instinctLastSeenThreat).toBe(4);
+        expect(() => createConfig({ instinctLastSeenThreat: 4.5 })).toThrow(/instinctLastSeenThreat/);
+        expect(() => createConfig({ instinctLastSeenThreat: -1 })).toThrow(/instinctLastSeenThreat/);
     });
 });
 

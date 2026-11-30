@@ -1,0 +1,29 @@
+{
+  "id": "E299",
+  "plan": "senses-and-motor.md",
+  "task": "T14",
+  "stream": "senses-and-motor",
+  "date": "2026-11-30",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "E-SM-9: a non-hunter innate last-seen-threat unit (instinctLastSeenThreat 1) keeps prey turning away from a hunter that left their rays, so more chases end with the prey shaking the hunter, with no harm, 64 matched floor-on seeds x 200000 on one sha.",
+  "prediction": "Written before the run: no guard reads WORSE; eval.chase_shaken_share rises by 0.02 or more from about 0.63; eval.chase_escape_share rises; eval.hunter_catches_per_1k falls by under a tenth.",
+  "targets": ["eval.chase_shaken_share", "eval.chase_escape_share", "eval.hunter_catches_per_1k"],
+  "before": "evals/decisions/E299-last-threat/control.json (64 seeds x 200000, defaults)",
+  "after": "evals/decisions/E299-last-threat/lastthreat.json (instinctLastSeenThreat 1)",
+  "verdicts": {
+    "guard.keep_rule": "no-difference",
+    "eval.chase_shaken_share": "-",
+    "eval.chase_escape_share": "-",
+    "eval.hunter_catches_per_1k": "worse",
+    "eval.births_per_1k": "worse",
+    "eval.spec_effective": "worse",
+    "eval.median_lifespan": "better"
+  },
+  "effect": "worse",
+  "note": "Keep rule no harm at 64 seeds (alive 18 harmed vs 11, p 0.265; under 80 15 vs 12; held 1 vs 3; settled catches interval [-0.314, 0.078]). Prey shake more chases (shaken share 0.629 to 0.672) and escape more bites (escape share +31.9%), but hunter catches per 1k fall 26.7% (worse, prediction under a tenth), births -10.8%, spec_effective -10.9%. Adopted at 1 on the user's call under the keep rule as a realistic harmless prior, though the catch target reads worse.",
+  "kind": "compare",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "reports": ["evals/decisions/E299-last-threat/results.md"],
+  "outcome": "adopted"
+}
