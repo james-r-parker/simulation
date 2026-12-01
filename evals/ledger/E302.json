@@ -1,0 +1,28 @@
+{
+  "id": "E302",
+  "plan": "senses-and-motor.md",
+  "task": "T14",
+  "stream": "senses-and-motor",
+  "date": "2026-12-01",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "R7 at half strength (instinctLastSeenThreat 0.5) keeps most of the prey-side gain of the last-seen-threat unit while letting founder hunters eat through the opening, so hunter presence after burn-in recovers with no keep-rule harm, 64 seeds against both E299 arms.",
+  "prediction": "Written before the run: against R7 at 1 the present guard reads better and no guard reads WORSE, the chase shaken share falls by under 0.03 and hunter catches per 1k rise; against R7 off the shaken share stays higher and present may still read WORSE. 0.5 replaces 1 when, against 1, no guard reads WORSE and present reads better.",
+  "targets": ["eval.chase_shaken_share", "eval.hunter_catches_per_1k"],
+  "before": "evals/decisions/E299-last-threat/lastthreat.json (R7 at 1) and control.json (R7 off), 64 seeds x 200000",
+  "after": "evals/decisions/E302-last-threat-half/lt05.json (instinctLastSeenThreat 0.5)",
+  "verdicts": {
+    "guard.keep_rule": "no-difference",
+    "guard.present": "better",
+    "eval.hunter_catches_per_1k": "better",
+    "eval.births_per_1k": "better",
+    "eval.chase_shaken_share": "-",
+    "eval.spec_effective": "no-difference"
+  },
+  "effect": "better",
+  "note": "Against R7 at 1: present better (45 seeds higher, 14 lower, p 0.0000653), hunter catches +28.9% and births +6.2% better, shaken share 0.672 to 0.658, keep rule no harm. Against R7 off: keep rule no harm with the present guard (35 vs 21, p 0.0814), shaken share 0.629 to 0.658, catches no-difference. Presence 0.483 off, 0.252 at 1, 0.416 at 0.5. Adopted: the default moves from 1 to 0.5.",
+  "kind": "compare",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "adopted",
+  "reports": ["evals/decisions/E302-last-threat-half/results.md"]
+}

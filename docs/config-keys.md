@@ -119,7 +119,7 @@ with one and not the other when the world starts. 269 keys.
 | `initialEnergy`                     | 800       | num > 0                       |
 | `initialFood`                       | 300       | int >= 0                      |
 | `instinctLastSeen`                  | 1         | num >= 0 <= 4                 |
-| `instinctLastSeenThreat`            | 1         | num >= 0 <= 4                 |
+| `instinctLastSeenThreat`            | 0.5       | num >= 0 <= 4                 |
 | `instinctWeight`                    | 1         | num >= 0 <= 4                 |
 | `juvenileBurn`                      | 0.6       | num >= 0 <= 1                 |
 | `juvenilePlantShare`                | 0         | num >= 0 <= 1                 |
