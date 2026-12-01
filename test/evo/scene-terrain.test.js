@@ -146,7 +146,7 @@ describe('eval.gap_crossers_pooled', () => {
             r.world.x[stayer] = 100;
             sampleTerrain(scene, r.observer, r.world);
         }
-        const pooled = read(r, 'gap_crossers_pooled');
+        const pooled = /** @type {any} */ (read(r, 'gap_crossers_pooled'));
         expect(pooled.value).toBe(read(r, 'gap_crossers').value);
         expect(pooled.den).toBe(2);
         expect(pooled.num).toBeGreaterThan(0);
