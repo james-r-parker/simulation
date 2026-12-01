@@ -8,7 +8,6 @@ import {
     survivableWorld,
 } from './helpers/predator-world.js';
 import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
-import { PRE_T15D } from './helpers/pre-t15d.js';
 
 const SHORT = { ticks: 5000, seeds: [1, 2] };
 const LONG = { ticks: 20000, seeds: [1, 2, 3] };
@@ -190,7 +189,7 @@ function pooledEpisodes(prey, seeds, extra = {}) {
         const { run } = playPredatorWorld(seed, SHORT.ticks, {
             predator: 'hunter',
             prey,
-            config: { ...PRE_E186_EYE, ...extra },
+            config: extra,
         }).observer.intent;
         total.classified += run.episodesClassified;
         total.undefended += run.undefendedEpisodes;
@@ -198,15 +197,10 @@ function pooledEpisodes(prey, seeds, extra = {}) {
     return total;
 }
 
-/**
- * The hunter's all-round 350 eye from before senses-and-motor E186, which D8's half-of-chance bar was set on. With the
- * forward 400 eye the fleer is bitten undefended on about half its episodes against 0.95 for the food seeker (seeds 1 to
- * 6 pooled), so the metric still separates the arms but by less than half (sim-notes, 2026-11-16).
- */
-const PRE_E186_EYE = {
-    specialisations: { predator: { ...PRE_T15D.specialisations.predator, visionRange: 350, rearVisionShare: 1 } },
-};
-
+// D8 runs on the hunter's forward 400 eye (senses-and-motor E186). Re-derived for it in senses-and-motor T22: on seeds 1
+// to 24 pooled the steered fleer is bitten undefended on 0.319 of its episodes against 0.889 for the food seeker (ratio
+// 0.358), and every block of six seeds reads 0.31 to 0.39, so the half-of-chance bar holds unchanged; the all-round 350
+// eye it was first set on reads 0.424.
 // A fleer world classifies only about four bite episodes a seed, so one episode moves its share by a quarter; D8 holds
 // on the episodes pooled over the seeds. Seeds 1 to 3 pooled 16 skill episodes, and the smoke decoy (docs/designs/smoke-decoy.md)
 // moved one of them (8 of 16 against the bar of 7.7); the bar is unchanged and seeds 1 to 6 pool twice the episodes.
