@@ -259,6 +259,16 @@
         "test/fixtures/metric-directions.json",
         "test/fixtures/metric-names.json"
     ],
+    "test/evo/metric-registry/rates-pooled.test.js": [
+        "./",
+        "js/evo/scene-herd-metrics.js",
+        "js/evo/scene-strike-miss.js",
+        "js/evo/scene-terrain.js",
+        "test/evo/metric-source-rates-pooled.test.js",
+        "test/evo/scene-herd-metrics.test.js",
+        "test/evo/scene-strike-miss.test.js",
+        "test/evo/scene-terrain.test.js"
+    ],
     "test/evo/metric-registry/scenes-effects.test.js": [
         "js/evo/scene-effects.js",
         "test/evo/scene-effects.test.js"

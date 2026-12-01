@@ -27,6 +27,7 @@ import { WORLD_4 } from './world-4.js';
 import { WORLD_5 } from './world-5.js';
 import { WORLD_6 } from './world-6.js';
 import { SHARES_POOLED } from './shares-pooled.js';
+import { RATES_POOLED } from './rates-pooled.js';
 import { LIVENESS } from './liveness.js';
 import { POWER } from './power.js';
 import { minSeedsFromPower } from './status.js';
@@ -107,6 +108,7 @@ export const METRICS = withHeadlines(
         ...withPower(withLiveness(WORLD_5)),
         ...withPower(withLiveness(WORLD_6)),
         ...withPower(withLiveness(SHARES_POOLED)),
+        ...withPower(withLiveness(RATES_POOLED)),
     }),
     PRINCIPLE_SCENES,
 );

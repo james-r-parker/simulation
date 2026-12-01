@@ -151,6 +151,7 @@ export function terrainMetrics(scene) {
     return {
         'eval.refuge_use_under_threat': refuge,
         'eval.gap_crossers': lineages > 0 ? ok(crossings / lineages) : noLineage,
+        'eval.gap_crossers_pooled': pooledResult(crossings, lineages, noReason),
         'eval.gap_never_share': lineages > 0 ? ok(never / lineages) : noLineage,
         'eval.gap_never_share_pooled': pooledResult(never, lineages, noReason),
     };

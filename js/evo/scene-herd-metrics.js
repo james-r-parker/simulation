@@ -71,6 +71,7 @@ function carcassMetrics(scene, carcassScene, observer) {
     const totalMeat = totals.totalCarcass + totals.hunterBites;
     return {
         'eval.herd_carcass_meal_share': share(totals.eaten, totalMeat, 'no meat eaten after burn-in'),
+        'eval.herd_carcass_meal_share_pooled': pooledResult(totals.eaten, totalMeat, 'no meat eaten after burn-in'),
         'eval.carcass_meal_share': share(totals.totalCarcass, totalMeat, 'no meat eaten after burn-in'),
         'eval.carcass_hunter_share': share(totals.hunters, totals.totalCarcass, 'no carcass eaten after burn-in'),
         'eval.carcass_hunter_share_pooled': pooledResult(

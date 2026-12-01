@@ -136,6 +136,8 @@ const SOURCE_METRICS = [
     // metric-noise T3: the pooled twins, last because shares-pooled.js is the last file the registry spreads
     'eval.carcass_hunter_share_pooled',
     'eval.gap_never_share_pooled',
+    'eval.herd_carcass_meal_share_pooled',
+    'eval.gap_crossers_pooled',
 ];
 
 const FLORA = ['grass', 'berry', 'nut', 'flower', 'fungus', 'toxiccap'];
@@ -209,7 +211,7 @@ describe('ecology metrics from a scripted source run', () => {
         const registryNames = Object.entries(METRICS)
             .filter(([, entry]) => entry.family === 'scenes-ecology')
             .map(([name]) => name);
-        expect(names).toHaveLength(124);
+        expect(names).toHaveLength(126);
         expect(names).toEqual(registryNames);
         expect(Object.fromEntries(names.map((name) => [name, actual[name]]))).toEqual(expected);
         expect(run.observer.deathCount).toBe(2);

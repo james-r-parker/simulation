@@ -19,7 +19,7 @@ const REPORT_NAMES = JSON.parse(readFileSync(new URL('../../fixtures/metric-name
 describe('METRICS', () => {
     it('is frozen and keyed by exactly the names of the live report', () => {
         expect(Object.isFrozen(METRICS)).toBe(true);
-        expect(REPORT_NAMES).toHaveLength(454);
+        expect(REPORT_NAMES).toHaveLength(457);
         expect(Object.keys(METRICS).sort()).toEqual(REPORT_NAMES);
     });
 
@@ -144,6 +144,9 @@ const GENE_METRICS = [
     'eval.carcass_hunter_share_pooled', // metric-noise T3: the pooled twin of the old share
     'eval.mating_share_pooled', // metric-noise T3: the pooled twin of the old share
     'eval.gap_never_share_pooled', // metric-noise T3: the pooled twin of the old share
+    'eval.herd_carcass_meal_share_pooled', // metric-noise T3: the pooled rate family
+    'eval.gap_crossers_pooled', // metric-noise T3: the pooled rate family
+    'eval.strike_miss_energy_ratio_pooled', // metric-noise T3: the pooled rate family
 ];
 /** Metrics registered after the snapshot was taken (T25 added the mean beside the renamed median). */
 const ADDED_AFTER_T8 = [
@@ -295,6 +298,9 @@ const ADDED_AFTER_T8 = [
     'eval.hunter_range_per_1k',
     'eval.forager_travel_per_1k',
     'eval.forager_range_per_1k',
+    'eval.herd_carcass_meal_share_pooled', // metric-noise T3: the pooled rate family
+    'eval.gap_crossers_pooled', // metric-noise T3: the pooled rate family
+    'eval.strike_miss_energy_ratio_pooled', // metric-noise T3: the pooled rate family
 ];
 /** Watch metrics registered after the snapshot whose intended direction is lower. */
 const ADDED_INTENDED_LOWER = [

@@ -81,6 +81,16 @@ describe('herd scene metrics', () => {
     });
 });
 
+describe('eval.herd_carcass_meal_share_pooled', () => {
+    it('carries the herd carcass energy and all meat energy, and reads their ratio like herd_carcass_meal_share', () => {
+        const metrics = build();
+        const pooled = /** @type {any} */ (metrics['eval.herd_carcass_meal_share_pooled']);
+        expect(pooled.value).toBe(metrics['eval.herd_carcass_meal_share']?.value);
+        expect(pooled.den).toBeGreaterThan(0);
+        expect(pooled.num / pooled.den).toBeCloseTo(/** @type {number} */ (pooled.value), 12);
+    });
+});
+
 describe('eval.carcass_hunter_share_pooled', () => {
     it('carries the hunters carcass energy and all carcass energy, and reads their ratio like carcass_hunter_share', () => {
         const metrics = build();

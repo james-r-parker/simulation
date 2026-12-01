@@ -134,6 +134,25 @@ describe('eval.gap_crossers and eval.gap_never_share', () => {
     });
 });
 
+describe('eval.gap_crossers_pooled', () => {
+    it('carries the crossings and the lineages sampled, and reads their ratio like gap_crossers', () => {
+        const r = observed(BASINS);
+        const scene = r.observer.scenes.terrain;
+        const crosser = addBlob(r.world, { lineageId: 7 });
+        const stayer = addBlob(r.world, { lineageId: 8 });
+        for (let i = 0; i < MIN_LINEAGE_SAMPLES; i++) {
+            r.world.tick = T0 + 10 * i;
+            r.world.x[crosser] = i % 2 === 0 ? 100 : 3900;
+            r.world.x[stayer] = 100;
+            sampleTerrain(scene, r.observer, r.world);
+        }
+        const pooled = read(r, 'gap_crossers_pooled');
+        expect(pooled.value).toBe(read(r, 'gap_crossers').value);
+        expect(pooled.den).toBe(2);
+        expect(pooled.num).toBeGreaterThan(0);
+    });
+});
+
 describe('eval.gap_never_share_pooled', () => {
     it('carries the lineages that never crossed and the lineages sampled, and reads their ratio like gap_never_share', () => {
         const r = observed(BASINS);
