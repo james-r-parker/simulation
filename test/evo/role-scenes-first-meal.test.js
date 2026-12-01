@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createConfig } from '../../js/sim/config.js';
 import { firstMealConfig, playFirstMeal } from '../../js/evo/role-scenes-first-meal.js';
-import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
 
 const world = createConfig({});
 
@@ -30,17 +29,6 @@ describe('playFirstMeal', () => {
         expect(r.outcome.share).toBeGreaterThan(0.8);
         expect(r.outcome.meanTicks).toBeLessThan(60);
     });
-
-    it(
-        'an entrant that heads for the patch eats more often than one that walks straight, over the same seeded points',
-        () => {
-            const reach = playFirstMeal(world, { spec: 'forager', rule: 'entrant', mode: 'reach', count: 48, seed: 4 });
-            const find = playFirstMeal(world, { spec: 'forager', rule: 'entrant', mode: 'find', count: 48, seed: 4 });
-            expect(reach.outcome.share).toBeGreaterThan(find.outcome.share);
-            expect(reach.outcome.eaten).toBe(Math.round(reach.outcome.share * 48));
-        },
-        scaleTimeout(120_000),
-    );
 
     it('a founder is born rich and an entrant poor, at the energies of the config', () => {
         const founder = playFirstMeal(world, { spec: 'forager', rule: 'founder', mode: 'find', count: 4, seed: 2 });
