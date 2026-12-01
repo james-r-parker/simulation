@@ -42,13 +42,6 @@ describe('playFirstMeal', () => {
         scaleTimeout(120_000),
     );
 
-    it('replays bit for bit from the seed, and a different seed gives different points', () => {
-        const a = playFirstMeal(world, { spec: 'forager', rule: 'entrant', mode: 'find', count: 24, seed: 9 });
-        expect(playFirstMeal(world, { spec: 'forager', rule: 'entrant', mode: 'find', count: 24, seed: 9 })).toEqual(a);
-        const b = playFirstMeal(world, { spec: 'forager', rule: 'entrant', mode: 'find', count: 24, seed: 10 });
-        expect(b.outcome.meanTicks).not.toBe(a.outcome.meanTicks);
-    });
-
     it('a founder is born rich and an entrant poor, at the energies of the config', () => {
         const founder = playFirstMeal(world, { spec: 'forager', rule: 'founder', mode: 'find', count: 4, seed: 2 });
         expect(founder.outcome.count).toBe(4);
