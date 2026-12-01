@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     BASE_INSTALL_ARGS,
     MIN_MS_DELTA,
+    PHASE_STEP_SHARE,
     SKIP_EXIT,
     compare,
     formatRows,
@@ -43,6 +44,26 @@ describe('compare', () => {
             [{ 'bench.phase_ms.sense@500': 1 + MIN_MS_DELTA * 40 }],
         );
         expect(real[0].ok).toBe(false);
+    });
+
+    it("passes a phase whose rise is under PHASE_STEP_SHARE of its row's step, and fails one above it", () => {
+        // PR #685: the 7680-wide world's field phase read base 0.0589, head 0.0769 (+30.6%) on a 4.96 ms step.
+        const row = (/** @type {number} */ field) => ({
+            'bench.step_ms@500w7680': 4.96,
+            'bench.phase_ms.field@500w7680': field,
+        });
+        const small = compare([row(0.0589)], [row(0.0769)]);
+        expect(small.find((r) => r.metric === 'bench.phase_ms.field@500w7680')?.ok).toBe(true);
+        const large = compare([row(0.0589)], [row(0.0589 + PHASE_STEP_SHARE * 4.96 * 1.5)]);
+        expect(large.find((r) => r.metric === 'bench.phase_ms.field@500w7680')?.ok).toBe(false);
+    });
+
+    it('reads the step floor from the same row only, and never relaxes the step metric', () => {
+        const base = { 'bench.step_ms@500': 100, 'bench.step_ms@500w7680': 1, 'bench.phase_ms.field@500w7680': 0.1 };
+        const head = { 'bench.step_ms@500': 120, 'bench.step_ms@500w7680': 1, 'bench.phase_ms.field@500w7680': 0.2 };
+        const rows = compare([base], [head]);
+        expect(rows.find((r) => r.metric === 'bench.phase_ms.field@500w7680')?.ok).toBe(false);
+        expect(rows.find((r) => r.metric === 'bench.step_ms@500')?.ok).toBe(false);
     });
 
     it('fails a head median 11% above the base median', () => {

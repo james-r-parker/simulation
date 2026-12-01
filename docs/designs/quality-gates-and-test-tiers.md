@@ -267,6 +267,8 @@ This phase is built after [headless-sim-core.md](headless-sim-core.md) Phase 2, 
     - The threshold is `max(0.05, 3 x spread)` of the largest `--self` spread in [sim-notes.md](sim-notes.md): 0.15
       from a spread of at most 4.8% (T18, 2026-11-25). The job has no `continue-on-error`, and `perf` is a required
       check on the `main` ruleset.
+    - A phase metric whose median rises by less than `PHASE_STEP_SHARE` (0.5%) of its row's base step median passes,
+      as a millisecond metric under `MIN_MS_DELTA` does; the step metric keeps the full limit (user, 2026-12-01).
 - **Function microbenchmarks (user, 2026-10-21; built).** `bench/micro/<module>.bench.js` files run with Vitest's
   built-in bench mode (tinybench, already part of the pinned Vitest; no new dependency), one per hot module. A Vitest 5
   bench is a `bench(name, options, fn)` registration taken from the test context inside a `test`, run with `.run()` (not

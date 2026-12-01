@@ -154,20 +154,39 @@ export function relativeNoise(values) {
 export const MIN_MS_DELTA = 0.005;
 
 /**
+ * A phase metric (`bench.phase_ms.<phase>@<size><suffix>`) whose median rises by less than this share of the same row's
+ * base step median (`bench.step_ms@<size><suffix>`) also passes: a rise the whole step cannot feel is a world that does
+ * slightly different work, not a regression; the step metric itself keeps the full limit (user, 2026-12-01).
+ */
+export const PHASE_STEP_SHARE = 0.005;
+
+/**
+ * @param {string} metric a metric name
+ * @returns {string | null} the step metric of a phase metric's row, null for any other metric
+ */
+function stepOfPhase(metric) {
+    const match = /^bench\.phase_ms\.[^@]+(@.+)$/.exec(metric);
+    return match === null ? null : `bench.step_ms${match[1]}`;
+}
+
+/**
  * Judges one metric: the change of the head median over the base median against the limit (the tolerance, widened by
- * measured noise when asked), passing a millisecond metric whose rise is below `MIN_MS_DELTA`.
+ * measured noise when asked), passing a millisecond metric whose rise is below `MIN_MS_DELTA`, and a phase metric whose
+ * rise is below `PHASE_STEP_SHARE` of its row's base step median.
  * @param {string} metric the metric name
- * @param {{baseValues: number[], headValues: number[]}} values the base and head runs' values
+ * @param {{baseValues: number[], headValues: number[], stepBase?: number}} values the base and head runs' values, and
+ *   for a phase metric its row's base step median (0: no step floor)
  * @param {{tolerance: number, noiseMultiplier: number}} limits the tolerance and noise multiplier
  * @returns {{metric: string, base: number, head: number, change: number, limit: number, ok: boolean}} the row
  */
-function judge(metric, { baseValues, headValues }, { tolerance, noiseMultiplier }) {
+function judge(metric, { baseValues, headValues, stepBase = 0 }, { tolerance, noiseMultiplier }) {
     const base = median(baseValues);
     const head = median(headValues);
     const change = base > 0 ? head / base - 1 : head > 0 ? Infinity : 0;
     const noise = Math.max(relativeNoise(baseValues), relativeNoise(headValues));
     const limit = Math.max(tolerance, noiseMultiplier * noise);
-    const negligible = metric.includes('_ms') && head - base < MIN_MS_DELTA;
+    const floor = Math.max(MIN_MS_DELTA, PHASE_STEP_SHARE * stepBase);
+    const negligible = metric.includes('_ms') && head - base < floor;
     return { metric, base, head, change, limit, ok: change <= limit || negligible };
 }
 
@@ -189,7 +208,10 @@ export function compare(baseRuns, headRuns, tolerance = TOLERANCE, noiseMultipli
         if (!metric.startsWith(METRIC_PREFIX) || !present(baseValues) || !present(headValues)) {
             continue;
         }
-        rows.push(judge(metric, { baseValues, headValues }, { tolerance, noiseMultiplier }));
+        const step = stepOfPhase(metric);
+        const stepValues = step === null ? [] : baseRuns.map((run) => run[step]);
+        const stepBase = present(stepValues) ? median(stepValues) : 0;
+        rows.push(judge(metric, { baseValues, headValues, stepBase }, { tolerance, noiseMultiplier }));
     }
     return rows;
 }
