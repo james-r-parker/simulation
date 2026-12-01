@@ -5,6 +5,8 @@
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 9 - trail and carrion scent; it builds on stillness.md and on body-priced carcasses
 **Depends on:** [honest-budgets.md](honest-budgets.md), [senses-and-motor.md](senses-and-motor.md)
 
+> Companion note: senses-and-motor.md row R10 (food trails: a fed forager lays a food scent that antennae read) is handed here (2026-12-01); it is a new grid and new inputs, so a layout change, after this doc's Phase 2.
+
 Today, when a fleeing prey breaks line of sight behind a rock ring or slips between the 16 rays at `300`–`400` px, it ceases to exist for the pursuer. Likewise, a fresh carcass is invisible outside `visionRange`, so scavengers and juvenile predators only find kills by stumbling within sight. Meanwhile, the brain already has left/right scent antennae (`BODY_INPUT.SCENT` and `BODY_INPUT.HUNT_SCENT` in `js/sim/brain-layout.js`) reading `world.danger` and `world.attack` pheromone grids.
 
 This doc makes scent the "off-ray" nervous system of the map: fast-moving or sprinting blobs deposit a faint track scent, and carcasses emit a decaying carrion scent—giving hunters a trail to follow around cover and giving scavengers a beacon to kills, with **zero new brain inputs**.
