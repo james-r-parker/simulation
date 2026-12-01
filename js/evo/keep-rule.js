@@ -1,12 +1,13 @@
 // The no-harm test of docs/principles.md ("A mechanism that adds realistic natural behaviour stays"): tests on the share
 // of seeds with hunters alive at the last tick, the share ending under 80 agents and the share that held 100 agents or
-// more after burn-in, plus every verified guard metric. The three seed guards use an exact McNemar test on the discordant
+// more after burn-in, plus every verified guard metric and the hunter-presence guard (`presenceGuard`). The three seed guards use an exact McNemar test on the discordant
 // seeds (a bootstrap interval fails on sparse 0/1 differences), read in both directions: `worse` when more seeds moved
 // to the harmful side, `better` when more moved to the good side. A metric guard is `worse` only when its paired
 // bootstrap interval excludes 0. Pure.
 
 import { binomialTwoSidedP, exactWorse, leastDetectedLoss, wilsonInterval } from './binomial.js';
 import { BURN_IN_TICKS } from './burn-in.js';
+import { presenceGuard } from './keep-rule-presence.js';
 import { bootstrapInterval, metricDirection } from './compare.js';
 import { statusOf } from './compare-rules.js';
 import { minSeedsFor } from './metric-registry/index.js';
@@ -23,7 +24,7 @@ export const GUARD_METRICS = ['eval.hunter_catches_per_1k_settled'];
 
 /**
  * @typedef {object} Guard
- * @property {string} name `alive`, `under80`, `held` or a metric name
+ * @property {string} name `alive`, `under80`, `held`, `present` or a metric name
  * @property {'worse' | 'better' | 'no-harm' | 'unchecked'} verdict `worse` only when the interval excludes 0 in the bad
  *   direction (a seed guard: the exact test); `better` for a seed guard when the exact test calls the good direction
  * @property {number | null} diff mean paired difference, after minus before (a share, or the metric's unit)
@@ -253,7 +254,8 @@ function count(flags) {
  * @param {{ guards?: string[], status?: (metric: string) => string, seedsFor?: (metric: string) => number }} [options] the guard metrics
  *   (`GUARD_METRICS`), the status lookup (`statusOf`) and the seed minimum lookup (`minSeedsFor`)
  * @returns {{ worse: boolean, guards: Guard[], adoption: ReturnType<typeof adoption> }} `worse` when any guard is
- *   `worse`; the guards (alive share, under-80 share, each verified guard metric) and the adoption bar's counts
+ *   `worse`; the guards (alive share, under-80 share, held share, each verified guard metric, hunter presence) and the
+ *   adoption bar's counts
  * @throws {Error} when the seed lists differ or are shorter than 2
  */
 export function keepRule(
@@ -276,6 +278,7 @@ export function keepRule(
         seedGuard('under80', under.before, under.after, 'lower'),
         seedGuard('held', heldFlags(before), heldFlags(after), 'higher'),
         ...names.map((metric) => metricGuard(metric, before, after, { status, seedsFor })),
+        presenceGuard(before, after),
     ];
     return {
         worse: guards.some((g) => g.verdict === 'worse'),

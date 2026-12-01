@@ -233,6 +233,13 @@
     "test/evo/gate-validity-groups.test.js": [
         "test/evo"
     ],
+    "test/evo/keep-rule-presence.slow.test.js": [
+        "evals/decisions",
+        "evals/decisions/E296-last-seen/control.json",
+        "evals/decisions/E296-last-seen/lastseen.json",
+        "evals/decisions/E299-last-threat/control.json",
+        "evals/decisions/E299-last-threat/lastthreat.json"
+    ],
     "test/evo/memory-probe-lint.test.js": [
         "./"
     ],
