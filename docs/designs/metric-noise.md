@@ -326,6 +326,11 @@ default world. `eval.predator_presence` read 0.90 but is a share of checkpoints,
 seed, so pooling cannot change it. The family's liveness and power reading (T4) follows on 128 seeds per floor setting
 at 200000 ticks.
 
+Prediction for the T4 read, written before the run: `eval.strike_miss_energy_ratio_pooled` and
+`eval.herd_carcass_meal_share_pooled`, whose per-world values track exposure most, detect a smaller change at 64 seeds
+than their old metrics on both floor settings, and at least one of them reaches `verified`; `eval.gap_crossers_pooled`,
+which tracks it least, detects no smaller change than `eval.gap_crossers`.
+
 #### Terminal hunter count
 
 T3 registers `eval.predators_at_end_terminal_window` beside the final-tick count. `terminalHunterCount` in
