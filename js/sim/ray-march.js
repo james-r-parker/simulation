@@ -25,6 +25,7 @@ import { visionOf } from './traits.js';
 import { SENSE_WORD, senseSlot, beginSense } from './wasm-sense.js';
 
 import { noteMatesSeen } from './mate-scarcity.js';
+import { stillFactor } from './still-sight.js';
 
 /** @typedef {import('./world.js').World} World */
 /** @typedef {import('./spatial-hash.js').SpatialHash} SpatialHash */
@@ -68,6 +69,23 @@ function isDecoy(world, cloud) {
 }
 
 /**
+ * @param {World} world the world
+ * @param {number} other the slot of the agent hit
+ * @param {number} proximity the hit's true proximity
+ * @returns {number} the proximity the ray reports for that agent: faded by `stillFactor` while it holds still at range
+ *   (stillness.md), the true proximity when `stillFaint` is 1
+ */
+function agentProximity(world, other, proximity) {
+    const { config } = world;
+    if (config.stillFaint === 1) {
+        return proximity;
+    }
+    const vx = world.vx[other];
+    const vy = world.vy[other];
+    return proximity * stillFactor(Math.sqrt(vx * vx + vy * vy) / config.maxVelocity, proximity, config);
+}
+
+/**
  * Writes the current ray's best hit as `RAY_CHANNELS` input values at `base`, its food hue (0 when the hit is not food)
  * and the slot of the agent it hit (-1 when it is not an agent); the sense kernel writes its body lanes.
  * @param {World} world the world
@@ -97,7 +115,9 @@ function writeRay(world, slot, base, ray) {
     if (kind === AGENT) {
         const other = key - kind * KIND_STRIDE;
         rayHitSlot[hue] = other;
-        inputs[base + agentChannel(world, slot, other)] = proximity;
+        const seen = agentProximity(world, other, proximity);
+        inputs[base] = seen;
+        inputs[base + agentChannel(world, slot, other)] = seen;
     } else {
         inputs[base + CHANNEL_OF_KIND[kind]] = 1;
         if (kind === SMOKE && isDecoy(world, key - kind * KIND_STRIDE)) {

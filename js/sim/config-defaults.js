@@ -198,6 +198,9 @@ export const DEFAULTS = deepFreeze({
     instinctWeight: 1, // brain plan big bang, survival screen (instinct): the innate reflex prior of a random genome (js/evo/instinct.js), as a newborn animal has reflexes before it learns; 0 is random genomes
     instinctLastSeen: 1, // senses-and-motor R6 (adopted, E296): a hunter's innate last-seen-prey unit (js/evo/instinct-last-seen.js), the prey sine held in one hidden unit and steered toward, x instinctWeight, in [0, 4]; 0 is off
     instinctLastSeenThreat: 0.5, // senses-and-motor R7 (adopted, E299; 0.5 from E302): a non-hunter's innate last-seen-threat unit (js/evo/instinct-last-seen.js), the threat sine held in one hidden unit and steered away from, x instinctWeight, in [0, 4]; 0 is off
+    stillSpeed: 0.1, // stillness.md Phase 2: a body under this share of maxVelocity counts as still to another's rays
+    stillFaint: 1, // stillness.md Phase 2: the factor a still body's ray proximity falls to at rest; 1 is off
+    stillNear: 0.6, // stillness.md Phase 2: at this proximity or nearer a still body reads at its true proximity
     traitMutationSigma: 0.1, // body-genes T33: the step of a trait gene's mutation (the constant TRAIT_SIGMA before)
     traitGeneClamp: 3, // body-genes T33: a trait gene is clamped to plus or minus this after mutation; tanh(3) is 0.995, so a gene cannot drift into the flat part of the curve
     turnInertia: 0.25, // chase-physics Phase 2: share of last tick's turn rate kept, in [0, 1); 0 is the snap heading, 0.25 the default (adopted at T7)
