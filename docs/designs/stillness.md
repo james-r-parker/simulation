@@ -73,6 +73,10 @@ With `stillFaint` under 1, the proximity a ray reports for an agent body (its ge
 
 Prediction for `E-ST-2` (`evals/screens/stillness.grid.json`, 16 floor-on seeds x 200000, written before the run): `eval.ambush_kill_share` rises from about 0.001 to 0.01 or more in `faint` and `hidden`, since a hunter that waits is now seen late; `eval.freeze_under_threat` moves up toward 0 as freezing starts to pay; `eval.freeze_survival_gain` reads above 0 in `hidden`; `eval.chase_catch_share` and the keep rule's guards read no worse. `hidden` moves the detectors most and `close` least. An arm whose Done metric reads `better` goes to the keep rule on 64 matched seeds (`E-ST-3`); an arm with no `better` is not a finalist.
 
+Result of `E-ST-2` (E303, `evals/decisions/E-ST-2/results.md`): the prediction held in direction and failed in size. `eval.ambush_kill_share` rises from 0.0001 to 0.0008 (`faint`), 0.0018 (`hidden`) and 0.0007 (`close`), with the change's interval above 0 in `faint` and `hidden`, but no arm reaches 0.002 and every arm reads `no-difference`. Freezing does not pay yet. No guard reads worse and hunter presence is unchanged. No arm meets the Done row and none meets the Stop row, so Phase 3's rule applies: `faint` runs the keep rule on 64 matched seeds as `E-ST-3`.
+
+Prediction for `E-ST-3` (`faint` against `stillFaint` 1, 64 floor-on seeds x 200000, written before the run): no keep-rule guard reads `WORSE`, the `present` guard among them; `eval.ambush_kill_share` stays above control with its interval above 0; `eval.chase_catch_share` and `eval.hunter_catches_per_1k` read no worse. With no guard `WORSE`, `faint`'s values become the defaults (T10).
+
 ### Phase 3 - Adopt or delete
 
 **Targets:** eval.chase_catch_share, eval.predators_at_end
