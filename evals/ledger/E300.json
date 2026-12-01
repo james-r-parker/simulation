@@ -1,0 +1,21 @@
+{
+  "id": "E300",
+  "plan": "senses-and-motor.md",
+  "task": "T14",
+  "stream": "senses-and-motor",
+  "date": "2026-12-01",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "Diagnosis of E299: whether R7 (instinctLastSeenThreat 1) cut hunter catches by making each hunter worse at catching, or by leaving fewer hunters in the world.",
+  "prediction": "Not applicable: readings of the E299 reports and a staged chase probe, no new eval arm.",
+  "targets": ["eval.hunter_catches_per_1k", "eval.hunter_catches_per_1k_settled"],
+  "before": "evals/decisions/E299-last-threat/control.json",
+  "after": "evals/decisions/E299-last-threat/lastthreat.json",
+  "verdicts": {},
+  "effect": "worse",
+  "note": "After burn-in a hunter catches at the same rate (1.272 against 1.250 per 1k hunter-ticks), but hunter-ticks fall from 61M to 18M: hunters are present on 0.252 of post-burn-in samples against 0.483 (46 seeds lower, 13 higher; seeds hunterless at 20k 51 against 32). Founder hunters catch half as much in the opening (0.138 against 0.284). Staged one-on-one chases show no difference (37.0% and 36.5%). The keep rule alive guard reads the last tick only and missed it. R6 does not cut presence (0.490 against 0.483). Tasks: a hunter-presence guard; R7 re-read and revert on the user call.",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "reports": ["evals/decisions/E300-hunter-presence/results.md"]
+}
