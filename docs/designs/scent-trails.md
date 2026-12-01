@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phase 1 detectors and E-ST2-1 baseline complete (E210); the trail probe remains before Phase 2.
 **Validated:** 3a150d75 (2026-11-17)
-**Scheduled by:** [fair-chase.md](fair-chase.md) step 9 - trail and carrion scent; it builds on stillness.md and on body-priced carcasses
+**Scheduled by:** [fair-chase.md](fair-chase.md) step 8 - trail and carrion scent; it builds on stillness.md and on body-priced carcasses
 **Depends on:** [honest-budgets.md](honest-budgets.md), [senses-and-motor.md](senses-and-motor.md)
 
 > Companion note: senses-and-motor.md row R10 (food trails: a fed forager lays a food scent that antennae read) is handed here (2026-12-01); it is a new grid and new inputs, so a layout change, after this doc's Phase 2.

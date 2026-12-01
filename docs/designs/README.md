@@ -19,11 +19,10 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     2. [Status effects](status-effects.md) - Phase 3 verifies and adopts the chosen effect numbers (`step5-d.json`) alongside body-genes.md Phase 3, and Phase 5 closes the remaining speed regression
     4. [Senses and motor](senses-and-motor.md) - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
     5. [Chase physics and terrain](chase-physics.md) - heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle
-    6. [Stillness](stillness.md) - the ambusher and the freezing prey; it changes the ray march every scene reads, so it follows the store and the turn
-    7. [Hunter practice](hunter-practice.md) - the bite detectors and the within-lifetime gain, read once a hunter can reach its prey
-    8. [Hunter learning](hunter-learning.md) - the refusal wires and the too-big body, after hunter-practice.md names what a hunter still gets wrong
-    9. [Scent trails and carrion scent](scent-trails.md) - trail and carrion scent; it builds on stillness.md and on body-priced carcasses
-    10. [Food-place memory](food-place-memory.md) - senses-and-motor.md row R8; after scent-trails.md, whose layout change it can share
+    6. [Hunter practice](hunter-practice.md) - the bite detectors and the within-lifetime gain, read once a hunter can reach its prey
+    7. [Hunter learning](hunter-learning.md) - the refusal wires and the too-big body, after hunter-practice.md names what a hunter still gets wrong
+    8. [Scent trails and carrion scent](scent-trails.md) - trail and carrion scent; it builds on stillness.md and on body-priced carcasses
+    9. [Food-place memory](food-place-memory.md) - senses-and-motor.md row R8; after scent-trails.md, whose layout change it can share
 4. [World balance and biology](world-balance.md) - World lead (every feature on by default, tested and balanced before any training). The world plans wait on the measurement fixes (metric-noise.md Phase 4) and on the bodies a fair chase adopts (fair-chase.md gate 4, the Step 5 adoption), not on its trained rung: every one of them is judged by a keep-rule read and most by a hunter metric
     1. [Honest budgets](honest-budgets.md) - no task is actionable until a fair chase gives recruitment something to keep: Phases 3 and 5 are parked on the keep rule and Phase 6 names no finalist (E179, E189)
     2. [Low-density edge](low-density-edge.md) - three tasks left (T11b, T23, T28); the edge under 100 prey is re-read on the fixed measurement
@@ -48,7 +47,7 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     2. [Mobile view](mobile-view.md) - a phone is a second screen; after the TV and desktop experience is right
     3. [Deployment and community](deployment-and-community.md) - the last stage: the release flow is built, the community phases open once the app is worth sharing
 
-## Implemented (23)
+## Implemented (24)
 
 Describe shipped code. Trust these, and fix them when the code moves.
 
@@ -74,9 +73,10 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Role budget](role-budget.md) - Phases 1 to 6, T24, the guard posture, T24b, the smoke decoy ([smoke-decoy.md](smoke-decoy.md)) and T25 are built and reviewed; with the shove on and `between`,...
 - [Smoke decoy](smoke-decoy.md) - the sensing rule, `smokeDecoyTicks`, the calculator model, the scripted scene and the two evals are built (T2 to T8) and reviewed (T9, 2026-11-27); `defender:pr...
 - [Sprint burst](sprint-burst.md) - Phase 1 detectors kept; Phase 2 gate not met on E210 (T3)
+- [Stillness](stillness.md) - Phases 1 to 3 are built: the detectors and E210 baseline; a still body reads at half proximity beyond 40% of view (`stillFaint` 0.5, `stillSpeed` 0.1, `stillNea...
 - [Web presence](web-presence.md) - a designed icon in every size, Open Graph and Twitter cards, a full `<head>`, an installable web app manifest with a splash, `robots.txt` and `sitemap.xml`
 
-## In progress (32)
+## In progress (31)
 
 Partly built - the note says which phases are real.
 
@@ -102,7 +102,6 @@ Partly built - the note says which phases are real.
 - [Scent trails and carrion scent](scent-trails.md) - Phase 1 detectors and E-ST2-1 baseline complete (E210); the trail probe remains before Phase 2 _(validated 3a150d7, 2026-11-17)_ _(depends on [honest-budgets.md](honest-budgets.md), [senses-and-motor.md](senses-and-motor.md))_
 - [Senses and motor](senses-and-motor.md) - Phases 2 to 5 are built (Phase 1's interface checks too). Phase 4: R1 to R3 refused (E286); R4 and R5 detectors (E295); R6 and R7 adopted (E296, E299; R7 at 0.5... _(validated f5ebac7, 2026-11-15)_ _(depends on [training.md](training.md))_
 - [Status effects](status-effects.md) - Phases 1 and 2 built and reviewed (T8, T14; E270 predates T30, after which neutral `eval.effect_share.*` reads 0). Phase 3 built and reviewed (T19, 2026-11-27;... _(validated 549bf6e, 2026-11-27)_ _(depends on [body-genes.md](body-genes.md))_
-- [Stillness](stillness.md) - Phase 1 detectors and E210 baseline complete; Phase 2 gate met _(validated 7042c92, 2026-12-01)_ _(depends on [honest-budgets.md](honest-budgets.md), [training-stages.md](training-stages.md))_
 - [Throughput](throughput.md) - Phase 3 T6, T7a and T7b are built (`grazeHerds` +432%, the field phase +136% at 500 agents); T7, T7c and the review T8 are open. Phase 1 (measure, T1, T1a and T... _(validated e354962, 2026-11-22)_ _(depends on [wasm-kernels.md](wasm-kernels.md))_
 - [Training](training.md) - Phases 1 (drills) and 2 (the trainer) are built apart from T13 (conformance review); arm d of T12 iteration 2 is weak (`prey-ahead` edge +0.16, `bite-discrimina... _(validated edd4cd4, 2026-11-07)_ _(depends on [evolution-rework.md](evolution-rework.md), [evolution-evals.md](evolution-evals.md))_
 - [Training loop](training-loop.md) - Phases 1 and 2 built; Phases 3 and 4 code built, adaptive difficulty untested (E207, E251; T16b, T16c) and tuning nights read no verdict. Phase 5: T24 to T27, T... _(validated e354962, 2026-11-22)_ _(depends on [training-stages.md](training-stages.md), [training.md](training.md), [fair-chase.md](fair-chase.md))_
