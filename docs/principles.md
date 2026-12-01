@@ -191,8 +191,8 @@ a reward changes who breeds.
   not a restock.
 - A realistic mechanism stays when it does no harm and costs little, even if its scene has not appeared (user,
   2026-11-06 and 2026-11-11). Harm is `npm run eval:compare -- --keep-rule` reading `WORSE` on 64 matched floor-on
-  seeds: an exact paired test on the seeds with hunters alive and on the seeds that held their population, and an
-  interval on each verified guard metric. The rule prints the smallest loss it could have seen; a guard that cannot see
+  seeds: an exact paired test on the seeds with hunters alive, on the seeds that held their population and on the
+  seeds that lost the share of the run with a hunter alive, and an interval on each verified guard metric. The rule prints the smallest loss it could have seen; a guard that cannot see
   a loss of a quarter of the seeds has not shown no harm. Cost is harm too: a new brain input, or a step slower by more
   than its margin, needs a scene metric to move. A kept mechanism keeps its switch until the bundle it joins has been
   read once with it off, then the switch is deleted. A mechanism that harms, or that nature does not do, is deleted.
