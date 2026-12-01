@@ -5,6 +5,8 @@
 **Scheduled by:** [world-balance.md](world-balance.md) step 8 - the Call, or don't scene is absent; a call needs prey near kin and a hunter that can bite
 **Depends on:** [realistic-keepers.md](realistic-keepers.md), [refuge.md](refuge.md)
 
+> Companion note: senses-and-motor.md row R9 (recruitment to food, a food call that kin follow) is handed here (2026-12-01); it waits on calls that evolve at all (E286) and on food-place-memory.md.
+
 The goal ([principles.md](../principles.md)) is a world that is interesting to watch. The scene **Call, or don't** reads: an
 alarm moves neighbours, and another blob in the same trouble stays quiet and keeps the meal. Calling has a cost, and hearing
 is not obedience. Today no blob calls at all. This doc explains why from nature and from the code, and plans the smallest
