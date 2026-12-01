@@ -11,5 +11,6 @@
   "refugeCount": 0,
   "coldMarginWidth": 0,
   "foodBackgroundShare": 1,
-  "instinctLastSeen": 0
+  "instinctLastSeen": 0,
+  "instinctLastSeenThreat": 1
 }

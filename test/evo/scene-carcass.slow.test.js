@@ -15,7 +15,8 @@
 // defaults (the sprint store, the shove and the status effects are on): the world steps differently, and the unskipped loop
 // (the skip disabled) gives the same world hash and digest as the skip. Moved to seed 6 for the prey's last-seen-threat
 // unit (senses-and-motor R7, E299): seed 1 no longer eats any meat in 20000 ticks; on seed 6 the unskipped loop gives
-// the same world hash and digest as the skip.
+// the same world hash and digest as the skip. Moved to seed 11 when the unit's default halved (E302): seed 6 no longer
+// eats meat in 20000 ticks; on seed 11 the unskipped loop gives the same world hash and digest as the skip.
 
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -23,16 +24,16 @@ import { LIVE_POLICY } from '../../js/evo/policies/index.js';
 import { runSeed } from '../../scripts/eval-worker.mjs';
 import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
 
-const RECORDED_WORLD_HASH = '6fe174f66e9900be';
+const RECORDED_WORLD_HASH = '13540346a11cf971';
 const CARCASS_KEY = /carcass|scavenge/;
-const RECORDED_METRICS_SHA256 = 'bb4d55be7ad72a26580b769707dcc470b11b616bdd84901dbd557227e202b519';
+const RECORDED_METRICS_SHA256 = '2ba7259af635c4fa239f9d5434d91299652d87290391eaf73e389978c9008537';
 
 describe('trackCarcasses skipping empty slots', () => {
     it(
         'leaves every metric of a 20000-tick seed identical to the unskipped loop',
         { timeout: scaleTimeout(120_000) },
         () => {
-            const result = runSeed({ seed: 6, ticks: 20000, policy: LIVE_POLICY, overrides: {} });
+            const result = runSeed({ seed: 11, ticks: 20000, policy: LIVE_POLICY, overrides: {} });
             expect(result.metrics['eval.carcass_meal_share'].value).toBeGreaterThan(0);
             expect(result.metrics['eval.reward_events_per_1k.scavenge'].value).toBeGreaterThan(0);
             expect(result.worldHash).toBe(RECORDED_WORLD_HASH);

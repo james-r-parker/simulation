@@ -90,8 +90,8 @@ async function run(name, workers) {
 
 /** What the run wrote before T27 to T32 (recorded on the unchanged code). */
 const PINNED = {
-    archives: '63d1feae556a76aa4520adc3d299457742d0def10d356c3abf886d37f9ef4fb0', // the archive files without their rulesHash stamp (the stamp moves with every rules change)
-    curve: 'f2688477da59c6358c844a67a75e9397c792b2dd8d8490f859e1ec49586f8f23', // moved with the step 5 defaults (the sprint store, the shove and the status effects are on) after the smoke decoy, and with the prey last-seen-threat unit (R7)
+    archives: '3b2cb7051a5471c47b1405c84e7713dcde6e254c21a5b84f2f7813ffd4d44ecf', // the archive files without their rulesHash stamp (the stamp moves with every rules change)
+    curve: '0c905bd2c551adedca3051f9c62509f76756edd94a88abeb6f7518d55ed3323f', // moved with the step 5 defaults (the sprint store, the shove and the status effects are on) after the smoke decoy, and with the prey last-seen-threat unit (R7, then halved in E302)
 };
 
 describe('archive files at checkpoints only', () => {
