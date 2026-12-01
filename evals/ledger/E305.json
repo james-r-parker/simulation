@@ -1,0 +1,21 @@
+{
+  "id": "E305",
+  "plan": "metric-noise.md",
+  "task": "T4",
+  "stream": "metric-noise",
+  "date": "2026-12-01",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "Metric-noise T4 for the pooled rate family: pooling the strike-miss ratio, the herd carcass meal share and the gap crossers rate as a ratio of sums detects smaller changes where the per-world value tracks exposure (the E279 screen).",
+  "prediction": "Written before the run: strike_miss_energy_ratio_pooled and herd_carcass_meal_share_pooled detect a smaller 64-seed change than their old metrics on both floor settings and at least one reaches verified; gap_crossers_pooled detects no smaller change.",
+  "targets": [],
+  "before": "none (a reading of one baseline, 128 seeds x 200000 per floor setting)",
+  "after": "evals/power/defaults-floor-on-E305.json and defaults-floor-off-E305.json",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "strike_miss_energy_ratio_pooled detects 0.2/0.15/0.1 rel at 16/32/64 against the old 0.75/0.3/0.2 (floor on; off 0.2/0.15/0.1 against 0.75/0.5/0.3), FP near 0.05: pooling pays. herd_carcass_meal_share_pooled reads FP 0 and MDE 0.03 abs at every size, but its level is 0.0136, so the bar is over twice the share: an artefact, not a gain. gap_crossers_pooled gains nothing (1 rel against 0.75). All three stay unverified until the baseline is re-read on E305 (season 13).",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "finding",
+  "reports": ["evals/decisions/E305-pooled-rates/results.md"]
+}
