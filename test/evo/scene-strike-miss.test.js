@@ -99,9 +99,26 @@ describe('the strike miss energy share', () => {
     });
 });
 
+describe('eval.strike_miss_energy_ratio_pooled', () => {
+    it('carries the priced misses and the hunter income, and reads their ratio like the old ratio', () => {
+        const scene = { ...createStrikeMissScene(), misses: 4 };
+        const m = strikeMissMetrics(scene, world([], {}));
+        expect(m['eval.strike_miss_energy_ratio_pooled']?.value).toBe(m[NAME]?.value);
+        const { num, den } = /** @type {any} */ (m['eval.strike_miss_energy_ratio_pooled']);
+        expect(num / den).toBeCloseTo(0.08, 12);
+        expect(den).toBeGreaterThan(0);
+    });
+
+    it('is zero exposure, with the old reason, when hunters earned nothing', () => {
+        const scene = { ...createStrikeMissScene(), misses: 4 };
+        const m = strikeMissMetrics(scene, world([], { income: [0, 0, 0, 0] }));
+        expect(m['eval.strike_miss_energy_ratio_pooled']).toEqual({ ...m[NAME], num: 8, den: 0 });
+    });
+});
+
 describe('the registry', () => {
     it('lists the detector with its direction', () => {
-        expect(namesOf('js/evo/scene-strike-miss.js')).toEqual([NAME]);
+        expect(namesOf('js/evo/scene-strike-miss.js')).toEqual([NAME, `${NAME}_pooled`]);
         expect(directionOf(NAME)).toBe('lower');
     });
 });

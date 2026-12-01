@@ -306,6 +306,26 @@ pooled estimate weighs the busiest worlds most (0.046 against a per-world mean o
 question from the old share; Phase 3 decides per scene which question a retirement keeps. The carcass share is the first
 Scavenge headline. E279 is the shared baseline (`evals/decisions/E279-pooled-shares/results.md`).
 
+#### Pooled rate family
+
+Three more pooled twins sit beside their old metrics (`metric-registry/rates-pooled.js`, source tests
+`test/evo/metric-source-rates-pooled.test.js` and its slow sibling), each the old value's own numerator over its own
+denominator, so one seed reads exactly the old value:
+
+| Pooled metric                          | Numerator                                | Denominator                                 | Emitted by                                                  |
+| -------------------------------------- | ---------------------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| `eval.herd_carcass_meal_share_pooled`  | herd carcass energy eaten                | all meat energy eaten, after burn-in        | [scene-herd-metrics.js](../../js/evo/scene-herd-metrics.js) |
+| `eval.gap_crossers_pooled`             | wall crossings of qualifying lineages    | lineages with `MIN_LINEAGE_SAMPLES` samples | [scene-terrain.js](../../js/evo/scene-terrain.js)           |
+| `eval.strike_miss_energy_ratio_pooled` | strike misses priced at `strikeMissCost` | hunter stored income, whole run             | [scene-strike-miss.js](../../js/evo/scene-strike-miss.js)   |
+
+They were chosen by an exposure screen of the 41 unbuilt pooled candidates on E279's 128 seeds per floor setting: the
+correlation of each old metric's per-seed value with the log of a matching exposure (hunter, prey or population
+agent-ticks from the trace). These three track exposure (floor on, floor off): -0.64 and -0.65, -0.56 and -0.60,
+0.53 and 0.48. About 25 others read under 0.35, and the call metrics are null or zero on nearly every seed of the
+default world. `eval.predator_presence` read 0.90 but is a share of checkpoints, whose denominator is the same in every
+seed, so pooling cannot change it. The family's liveness and power reading (T4) follows on 128 seeds per floor setting
+at 200000 ticks.
+
 #### Terminal hunter count
 
 T3 registers `eval.predators_at_end_terminal_window` beside the final-tick count. `terminalHunterCount` in

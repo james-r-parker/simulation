@@ -17,6 +17,7 @@
 import { OUTPUT_COUNT, OUTPUT_INDEX } from '../sim/brain-layout.js';
 import { INCOME_KINDS } from '../sim/hunter-ledger.js';
 import { none, ok } from './metrics-stats.js';
+import { pooledResult } from './report-pooled.js';
 
 const NO_INCOME = 'no hunter income';
 
@@ -71,6 +72,11 @@ export function strikeMissMetrics(scene, world) {
     return {
         'eval.strike_miss_energy_ratio':
             income > 0 ? ok((scene.misses * world.config.strikeMissCost) / income) : none(NO_INCOME),
+        'eval.strike_miss_energy_ratio_pooled': pooledResult(
+            scene.misses * (world.config?.strikeMissCost ?? 0),
+            income,
+            NO_INCOME,
+        ),
     };
 }
 
