@@ -1,0 +1,27 @@
+{
+  "id": "E303",
+  "plan": "stillness.md",
+  "task": "T8",
+  "stream": "fair-chase",
+  "date": "2026-12-01",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "E-ST-2: a still body read fainter at range (stillFaint under 1) lets a waiting hunter be seen late and a freezing prey be missed, so ambush kills and freeze survival rise with no harm.",
+  "prediction": "Written before the run: eval.ambush_kill_share rises from about 0.001 to 0.01 or more in faint and hidden; eval.freeze_under_threat moves up toward 0; eval.freeze_survival_gain above 0 in hidden; eval.chase_catch_share and the guards no worse; hidden moves most, close least.",
+  "targets": ["eval.ambush_kill_share", "eval.freeze_survival_gain", "eval.chase_catch_share"],
+  "before": "evals/decisions/E-ST-2/control.report.json (16 seeds x 200000, stillFaint 1)",
+  "after": "evals/decisions/E-ST-2/faint.report.json, hidden.report.json, close.report.json",
+  "verdicts": {
+    "eval.ambush_kill_share": "no-difference",
+    "eval.freeze_survival_gain": "-",
+    "guard.keep_rule.faint": "no-difference",
+    "guard.keep_rule.hidden": "no-difference",
+    "guard.keep_rule.close": "no-difference"
+  },
+  "effect": "no-difference",
+  "note": "Ambush kill share 0.0001 to 0.0008 (faint), 0.0018 (hidden), 0.0007 (close); intervals exclude 0 for faint and hidden but the share stays under 0.002, against 0.01 predicted. Freezing does not pay. No guard worse; presence unchanged. No Done metric better, so faint goes to the 64-seed keep rule as E-ST-3 under Phase 3.",
+  "kind": "compare",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "outcome": "no-verdict",
+  "reports": ["evals/decisions/E-ST-2/results.md"]
+}

@@ -2,7 +2,7 @@
 
 **Status:** Proposed - Phase 1 (the patch-return detector and its reading) first; Phase 2 (the input) is built only if returns read weak.
 **Validated:** 4d693333 (2026-12-01)
-**Scheduled by:** [fair-chase.md](fair-chase.md) step 10 - senses-and-motor.md row R8; after scent-trails.md, whose layout change it can share
+**Scheduled by:** [fair-chase.md](fair-chase.md) step 9 - senses-and-motor.md row R8; after scent-trails.md, whose layout change it can share
 **Depends on:** [senses-and-motor.md](senses-and-motor.md)
 
 A blob forgets a patch the moment it leaves it. A prey that flees a hunter (the last-seen-threat unit of senses-and-motor.md R7 keeps it fleeing) has no way back to the food it left; it finds food again only by meeting it in its rays. The biology is an ant's homing vector, kept by path integration, and a grazer's return to a pasture it was driven from.

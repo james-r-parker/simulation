@@ -12,6 +12,7 @@ import { step } from '../../../js/sim/step.js';
 import { allocateWorld } from '../../../js/sim/world.js';
 import { SIMPLE_WORLD } from '../../helpers/simple-world.js';
 import { golden } from '../golden-run.js';
+import { RECORDED_WORLD } from './recorded-world.js';
 
 /** Where the recorded digests live. */
 export const FIELD_REFERENCE_URL = new URL('../fixtures/wasm-field-reference.json', import.meta.url);
@@ -62,7 +63,7 @@ export function fieldDigest(world) {
  */
 export function runFieldCase({ overrides, ticks }) {
     const policy = cloneWithNoisePolicy();
-    const world = createWorld(createConfig({ ...overrides, checkInvariants: false }), policy);
+    const world = createWorld(createConfig({ ...RECORDED_WORLD, ...overrides, checkInvariants: false }), policy);
     const digests = [];
     for (let t = 0; t < ticks; t++) {
         step(world, policy);
@@ -103,6 +104,7 @@ export function runFieldFuzz(update) {
     const out = {};
     for (const [i, sizes] of FUZZ_FIELDS.entries()) {
         const config = createConfig({
+            ...RECORDED_WORLD,
             ...SIMPLE_WORLD,
             maxAgents: 8,
             initialAgents: 0,

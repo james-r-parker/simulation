@@ -12,6 +12,7 @@ import { step } from '../../../js/sim/step.js';
 import { allocateWorld } from '../../../js/sim/world.js';
 import { SIMPLE_WORLD } from '../../helpers/simple-world.js';
 import { golden } from '../golden-run.js';
+import { RECORDED_WORLD } from './recorded-world.js';
 
 /** Where the recorded digests live. */
 export const HASH_REFERENCE_URL = new URL('../fixtures/wasm-hash-reference.json', import.meta.url);
@@ -64,7 +65,7 @@ export function hashDigest(hash) {
  */
 export function runHashCase({ overrides, ticks }, build) {
     const policy = cloneWithNoisePolicy();
-    const world = createWorld(createConfig({ ...overrides, checkInvariants: false }), policy);
+    const world = createWorld(createConfig({ ...RECORDED_WORLD, ...overrides, checkInvariants: false }), policy);
     const digests = [];
     for (let t = 0; t < ticks; t++) {
         step(world, policy);
@@ -139,6 +140,7 @@ export function runHashFuzz(build, makeHash) {
     const out = {};
     for (const sizes of FUZZ_CONFIGS) {
         const config = createConfig({
+            ...RECORDED_WORLD,
             ...SIMPLE_WORLD,
             maxAgents: 48,
             initialAgents: 0,

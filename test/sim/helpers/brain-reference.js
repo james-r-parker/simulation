@@ -11,6 +11,7 @@ import { createWorld } from '../../../js/sim/spawn.js';
 import { step } from '../../../js/sim/step.js';
 import { golden } from '../golden-run.js';
 import { smallWorld } from './small-world.js';
+import { RECORDED_WORLD } from './recorded-world.js';
 
 /** Where the recorded digests live. */
 export const REFERENCE_URL = new URL('../fixtures/wasm-brain-reference.json', import.meta.url);
@@ -154,7 +155,7 @@ export const STEPPED_CASES = Object.freeze([
  */
 export function runSteppedCase({ overrides, ticks }) {
     const policy = cloneWithNoisePolicy();
-    const world = createWorld(createConfig({ ...overrides, checkInvariants: false }), policy);
+    const world = createWorld(createConfig({ ...RECORDED_WORLD, ...overrides, checkInvariants: false }), policy);
     const digests = [];
     for (let t = 0; t < ticks; t++) {
         step(world, policy);

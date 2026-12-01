@@ -21,6 +21,7 @@ One line per entry, in date order within a month and newest month first. The ent
 one file per entry in `docs/notes/<YYYY-MM>/<YYYY-MM-DD>-<slug>.md`; add one and run `node scripts/notes-index.mjs --write`
 in the same commit.
 
+- 2026-12-01 - A still body read fainter: ambush rises, freezing does not pay yet - [2026-12](../notes/2026-12/2026-12-01-stillness-faint-read-adopted.md)
 - 2026-11-01 - Flora rendering and seeded pollen - [2026-11](../notes/2026-11/2026-11-01-flora-rendering-and-seeded-pollen.md)
 - 2026-11-01 - Megafauna Phase 1 T15 adoption - [2026-11](../notes/2026-11/2026-11-01-megafauna-phase-1-t15-adoption.md)
 - 2026-11-01 - Megafauna Phase 2 sensory channel - [2026-11](../notes/2026-11/2026-11-01-megafauna-phase-2-sensory-channel.md)

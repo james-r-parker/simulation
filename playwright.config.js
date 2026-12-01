@@ -8,7 +8,7 @@ export default defineConfig({
     fullyParallel: false,
     workers: 1,
     // A failed test reruns once. One that passes the rerun is a flake: it passes the gate and is recorded in
-    // .checklogs/smoke-flakes.json (scripts/lib/smoke-flakes.mjs); one that fails twice fails. The 30-frames-in-5-s bar
+    // .checklogs/smoke-flakes.json (scripts/lib/smoke-flakes.mjs); one that fails twice fails. The 30-new-frames bar (a 15 s stall ceiling, `SMOKE_FRAME_BAR`)
     // of test/browser/smoke.spec.js is not touched, and tracing records the rerun only so a first attempt is not slowed.
     retries: 1,
     use: { trace: 'on-first-retry' },

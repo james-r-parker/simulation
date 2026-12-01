@@ -10,6 +10,7 @@ import { buildHash } from '../../../js/sim/spatial-hash.js';
 import { createWorld } from '../../../js/sim/spawn.js';
 import { step } from '../../../js/sim/step.js';
 import { golden } from '../golden-run.js';
+import { RECORDED_WORLD } from './recorded-world.js';
 
 /** Where the recorded digests live. */
 export const SENSE_REFERENCE_URL = new URL('../fixtures/wasm-sense-reference.json', import.meta.url);
@@ -54,7 +55,7 @@ function digest(world, rows) {
  */
 export function runSenseCase({ overrides, ticks }, cast) {
     const policy = cloneWithNoisePolicy();
-    const world = createWorld(createConfig({ ...overrides, checkInvariants: false }), policy);
+    const world = createWorld(createConfig({ ...RECORDED_WORLD, ...overrides, checkInvariants: false }), policy);
     const digests = [];
     for (let t = 0; t < ticks; t++) {
         step(world, policy);
