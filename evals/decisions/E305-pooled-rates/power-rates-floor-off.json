@@ -1,0 +1,176 @@
+{
+  "splits": 1000,
+  "powerSplits": 200,
+  "sizes": [
+    16,
+    32,
+    64
+  ],
+  "metrics": [
+    "eval.herd_carcass_meal_share",
+    "eval.herd_carcass_meal_share_pooled",
+    "eval.gap_crossers",
+    "eval.gap_crossers_pooled",
+    "eval.strike_miss_energy_ratio",
+    "eval.strike_miss_energy_ratio_pooled"
+  ],
+  "includeWatch": true,
+  "rows": [
+    {
+      "metric": "eval.herd_carcass_meal_share",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "absolute",
+      "validShare": 0.078,
+      "direction": "higher",
+      "note": "too few verdicts (8% of splits)"
+    },
+    {
+      "metric": "eval.herd_carcass_meal_share",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "absolute",
+      "validShare": 0.001,
+      "direction": "higher",
+      "note": "too few verdicts (0% of splits)"
+    },
+    {
+      "metric": "eval.herd_carcass_meal_share",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "absolute",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.herd_carcass_meal_share_pooled",
+      "size": 16,
+      "falsePositive": 0,
+      "detectable": 0.03,
+      "detectableKind": "absolute",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_carcass_meal_share_pooled",
+      "size": 32,
+      "falsePositive": 0,
+      "detectable": 0.03,
+      "detectableKind": "absolute",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_carcass_meal_share_pooled",
+      "size": 64,
+      "falsePositive": 0,
+      "detectable": 0.03,
+      "detectableKind": "absolute",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.gap_crossers",
+      "size": 16,
+      "falsePositive": 0.0871313672922252,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.746,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.gap_crossers",
+      "size": 32,
+      "falsePositive": 0.06031128404669261,
+      "detectable": 1,
+      "detectableKind": "relative",
+      "validShare": 0.514,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.gap_crossers",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.gap_crossers_pooled",
+      "size": 16,
+      "falsePositive": 0.068,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.gap_crossers_pooled",
+      "size": 32,
+      "falsePositive": 0.053,
+      "detectable": 1,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.gap_crossers_pooled",
+      "size": 64,
+      "falsePositive": 0.054,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.strike_miss_energy_ratio",
+      "size": 16,
+      "falsePositive": 0.108,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.strike_miss_energy_ratio",
+      "size": 32,
+      "falsePositive": 0.078,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.strike_miss_energy_ratio",
+      "size": 64,
+      "falsePositive": 0.058,
+      "detectable": 0.3,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.strike_miss_energy_ratio_pooled",
+      "size": 16,
+      "falsePositive": 0.048,
+      "detectable": 0.2,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.strike_miss_energy_ratio_pooled",
+      "size": 32,
+      "falsePositive": 0.05,
+      "detectable": 0.15,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.strike_miss_energy_ratio_pooled",
+      "size": 64,
+      "falsePositive": 0.041,
+      "detectable": 0.1,
+      "detectableKind": "relative",
+      "validShare": 1
+    }
+  ]
+}

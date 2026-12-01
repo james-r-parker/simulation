@@ -329,7 +329,7 @@ at 200000 ticks.
 Prediction for the T4 read, written before the run: `eval.strike_miss_energy_ratio_pooled` and
 `eval.herd_carcass_meal_share_pooled`, whose per-world values track exposure most, detect a smaller change at 64 seeds
 than their old metrics on both floor settings, and at least one of them reaches `verified`; `eval.gap_crossers_pooled`,
-which tracks it least, detects no smaller change than `eval.gap_crossers`.
+which tracks it least, detects no smaller change than `eval.gap_crossers`. Result (E305, `evals/decisions/E305-pooled-rates/results.md`): held for the strike miss ratio and gap crossers. The strike-miss twin detects 0.2 / 0.15 / 0.1 relative at 16 / 32 / 64 seeds against 0.75 / 0.3 / 0.2 for the old ratio, with false positives near 0.05. The herd carcass twin's 0.03 absolute bar is over twice its 0.0136 level, so its zero false positives are a bar artefact, not a gain. Gap crossers gains nothing. The three stay unverified until the reference baseline is re-read on E305, because E279's table is season 12.
 
 #### Terminal hunter count
 
