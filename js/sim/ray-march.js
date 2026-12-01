@@ -72,8 +72,8 @@ function isDecoy(world, cloud) {
  * @param {World} world the world
  * @param {number} other the slot of the agent hit
  * @param {number} proximity the hit's true proximity
- * @returns {number} the proximity the ray reports for that agent: faded by `stillFactor` while it holds still at range
- *   (stillness.md), the true proximity when `stillFaint` is 1
+ * @returns {number} the proximity the ray reports for that agent: faded by `stillFactor` while it holds still at range,
+ *   its speed read against its own `maxVelocity` lane (stillness.md); the true proximity when `stillFaint` is 1
  */
 function agentProximity(world, other, proximity) {
     const { config } = world;
@@ -82,7 +82,7 @@ function agentProximity(world, other, proximity) {
     }
     const vx = world.vx[other];
     const vy = world.vy[other];
-    return proximity * stillFactor(Math.sqrt(vx * vx + vy * vy) / config.maxVelocity, proximity, config);
+    return proximity * stillFactor(Math.sqrt(vx * vx + vy * vy) / world.lanes.maxVelocity[other], proximity, config);
 }
 
 /**

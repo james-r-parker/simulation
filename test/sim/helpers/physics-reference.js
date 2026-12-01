@@ -16,6 +16,7 @@ import { STEP_PHASES, step } from '../../../js/sim/step.js';
 import { SIMPLE_WORLD } from '../../helpers/simple-world.js';
 import { golden } from '../golden-run.js';
 import { testPolicy } from './test-policy.js';
+import { RECORDED_WORLD } from './recorded-world.js';
 
 /** Where the recorded digests live. */
 export const PHYSICS_REFERENCE_URL = new URL('../fixtures/wasm-physics-reference.json', import.meta.url);
@@ -62,7 +63,7 @@ const PHYSICS = STEP_PHASES.find((p) => p.name === 'physics');
  */
 export function runPhysicsCase({ overrides, ticks }) {
     const policy = cloneWithNoisePolicy();
-    const world = createWorld(createConfig({ ...overrides, checkInvariants: false }), policy);
+    const world = createWorld(createConfig({ ...RECORDED_WORLD, ...overrides, checkInvariants: false }), policy);
     /** @type {string[]} */
     const digests = [];
     const physics = (/** @type {any} */ w, /** @type {any} */ p) => {
@@ -124,6 +125,7 @@ function scramble(world, seed) {
  */
 export function runPhysicsFuzz() {
     const config = createConfig({
+        ...RECORDED_WORLD,
         ...SIMPLE_WORLD,
         worldWidth: 1000,
         worldHeight: 1000,

@@ -22,9 +22,9 @@ describe('stillFactor', () => {
         expect(stillFactor(0, 0.2, { ...ON, stillFaint: 1 })).toBe(1);
     });
 
-    it('defaults to off, and its keys are bounded', () => {
+    it('defaults to faint (0.5 beyond 0.6, adopted E-ST-3), and its keys are bounded', () => {
         const config = createConfig();
-        expect([config.stillSpeed, config.stillFaint, config.stillNear]).toEqual([0.1, 1, 0.6]);
+        expect([config.stillSpeed, config.stillFaint, config.stillNear]).toEqual([0.1, 0.5, 0.6]);
         expect(() => createConfig({ stillFaint: 1.5 })).toThrow(/stillFaint/);
         expect(() => createConfig({ stillSpeed: 0 })).toThrow(/stillSpeed/);
         expect(() => createConfig({ stillNear: -0.1 })).toThrow(/stillNear/);
@@ -58,10 +58,16 @@ describe('a still body on a ray', () => {
         expect(Math.max(...moving.channels)).toBeCloseTo(moving.generic, 6);
     });
 
+    it('reads fainter in the default world, whose stillFaint is the adopted 0.5', () => {
+        const { stillFaint, stillNear } = createConfig();
+        const still = ray0({ stillFaint, stillNear }, { distance: 200, speed: 0 });
+        expect(still.generic).toBeCloseTo(ray0({}, { distance: 200, speed: 0 }).generic * stillFaint, 6);
+    });
+
     it('reads at its true proximity when near, and every body reads unchanged with stillFaint 1', () => {
         const near = ray0(ON, { distance: 40, speed: 0 });
         expect(near.generic).toBeGreaterThanOrEqual(0.6);
         expect(near).toEqual(ray0({ ...ON, stillFaint: 1 }, { distance: 40, speed: 0 }));
-        expect(ray0({ stillFaint: 1 }, { distance: 200, speed: 0 })).toEqual(ray0({}, { distance: 200, speed: 0 }));
+        expect(ray0({ stillFaint: 1 }, { distance: 200, speed: 3 })).toEqual(ray0({}, { distance: 200, speed: 3 }));
     });
 });

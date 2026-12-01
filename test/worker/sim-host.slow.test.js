@@ -10,9 +10,10 @@ const { cases } = JSON.parse(readFileSync(new URL('../sim/golden.json', import.m
 const byName = Object.fromEntries(cases.map((/** @type {any} */ c) => [c.name, c]));
 const TIMEOUT_MS = scaleTimeout(300_000);
 
-/** The FNV hash of the busy golden world's effect stream (every effect record, in order). A self-pin; re-pinned by the one kill rule (metric-trust T14), which drops one HunterKill record, again by the eat choice becoming the default (eat-choice T13), by the graze hold (eat-choice T18), by grazeThrust 0.6 (eat-choice T28), by the hunter's eyes (senses-and-motor T20), by killGorgeShare 0.4 (honest-budgets T37), and by smoke aimed at a hunter in front (role-budget, 2026-11-22), which lands more blinding records, and by smoke aimed along the sensed threat ray (perf/smoke-aim-local-sensing), which lands fewer (823 records), then by the smoke decoy (docs/designs/smoke-decoy.md): a hunter whose rays meet a fresh cloud acts on it (910 records), then by the step 5 defaults (the sprint store, the shove and the status effects are on: 1098 records). */
-const BUSY_EFFECT_HASH = 'f215d3335e6e6f83';
-const BUSY_EFFECT_RECORDS = 1291;
+/** The FNV hash of the busy golden world's effect stream (every effect record, in order). A self-pin; re-pinned by the one kill rule (metric-trust T14), which drops one HunterKill record, again by the eat choice becoming the default (eat-choice T13), by the graze hold (eat-choice T18), by grazeThrust 0.6 (eat-choice T28), by the hunter's eyes (senses-and-motor T20), by killGorgeShare 0.4 (honest-budgets T37), and by smoke aimed at a hunter in front (role-budget, 2026-11-22), which lands more blinding records, and by smoke aimed along the sensed threat ray (perf/smoke-aim-local-sensing), which lands fewer (823 records), then by the smoke decoy (docs/designs/smoke-decoy.md): a hunter whose rays meet a fresh cloud acts on it (910 records), then by the step 5 defaults (the sprint store, the shove and the status effects are on: 1098 records). Re-pinned again when a still body reads fainter at range (stillness.md, E-ST-3): 922 records.
+ */
+const BUSY_EFFECT_HASH = 'a65e9e31682d9c5f';
+const BUSY_EFFECT_RECORDS = 922;
 
 describe('the golden world through the host', () => {
     it(

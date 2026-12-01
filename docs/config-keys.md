@@ -237,7 +237,7 @@ with one and not the other when the world starts. 272 keys.
 | `sproutRate`                        | 0.000005  | num >= 0 <= 1                 |
 | `staggerThrust`                     | 0.5       | num >= 0 <= 1                 |
 | `staggerTicks`                      | 30        | int >= 1                      |
-| `stillFaint`                        | 1         | num >= 0 <= 1                 |
+| `stillFaint`                        | 0.5       | num >= 0 <= 1                 |
 | `stillNear`                         | 0.6       | num >= 0 <= 1                 |
 | `stillSpeed`                        | 0.1       | num >= 0.01 <= 1              |
 | `strikeMissCost`                    | 1         | num >= 0                      |

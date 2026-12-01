@@ -6,12 +6,13 @@ import { smallWorld } from './small-world.js';
 const PARKED = 5000;
 
 /**
- * Builds an empty world with a hash and parked obstacles.
+ * Builds an empty world with a hash and parked obstacles. Its rays read every body at its true proximity (`stillFaint`
+ * 1), so a staged body at rest tests the ray's geometry; `test/sim/still-sight.test.js` turns the faint read on.
  * @param {Record<string, any>} [over] config overrides
  * @returns {ReturnType<typeof smallWorld>}
  */
 export function senseWorld(over = {}) {
-    const w = smallWorld({ ...over });
+    const w = smallWorld({ stillFaint: 1, ...over });
     for (let i = 0; i < w.obsX.length; i++) {
         w.obsX[i] = PARKED;
         w.obsY[i] = PARKED;

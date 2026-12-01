@@ -1,0 +1,27 @@
+{
+  "id": "E304",
+  "plan": "stillness.md",
+  "task": "T10",
+  "stream": "fair-chase",
+  "date": "2026-12-01",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "E-ST-3: a still body read at half proximity beyond 40% of view (stillFaint 0.5, stillNear 0.6) is a realistic mechanism that does no harm on 64 matched floor-on seeds, and raises ambush kills above control.",
+  "prediction": "Written before the run: no keep-rule guard reads WORSE, the present guard among them; eval.ambush_kill_share stays above control with its interval above 0; eval.chase_catch_share and eval.hunter_catches_per_1k no worse. With no guard WORSE, faint becomes the default.",
+  "targets": ["eval.chase_catch_share", "eval.predators_at_end", "eval.ambush_kill_share"],
+  "before": "evals/decisions/E-ST-3/control.json (64 seeds x 200000, stillFaint 1)",
+  "after": "evals/decisions/E-ST-3/faint.json (stillFaint 0.5, stillNear 0.6)",
+  "verdicts": {
+    "guard.keep_rule": "no-difference",
+    "eval.ambush_kill_share": "no-difference",
+    "eval.hunter_catches_per_1k": "no-difference",
+    "eval.chase_catch_share": "-",
+    "eval.spec_effective": "no-difference"
+  },
+  "effect": "no-difference",
+  "note": "Keep rule no harm (alive 9 vs 17, under80 9 vs 9, held 3 vs 3, settled catches [-0.111, 0.176], present 26 vs 22). Ambush kill share 0.000323 to 0.000758, interval [0.000147, 0.000767] above 0 but no-difference under the share bar; chase catch share +6.1%; catches +1.5%. Adopted under Phase 3 as a harmless realistic mechanism: stillFaint 0.5 is the default.",
+  "kind": "compare",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "adopted",
+  "reports": ["evals/decisions/E-ST-3/results.md"]
+}
