@@ -1,0 +1,25 @@
+{
+  "id": "E301",
+  "plan": "senses-and-motor.md",
+  "task": "T14",
+  "stream": "senses-and-motor",
+  "date": "2026-12-01",
+  "branch": "batch/2026-11-30-hunter-sight",
+  "hypothesis": "E-SM-10: with R7 at 1 the prey memory outweighs the hunter's; startling prey less (instinctLastSeenThreat 0.5) or making hunters persist harder (instinctLastSeen 2) lets founder hunters eat through the opening and raises hunter presence after burn-in.",
+  "prediction": "Written before the screen: the mean presence share rises from about 0.25 to 0.35 or more with lt05, to 0.30 or more with ls2, and most with both; no arm cuts eval.chase_shaken_share below 0.65; an arm reaching 0.40 goes to the keep rule on 64 seeds.",
+  "targets": ["eval.chase_shaken_share", "eval.hunter_catches_per_1k"],
+  "before": "evals/decisions/E301-presence-screen/ctl.json (16 seeds x 200000, defaults)",
+  "after": "evals/decisions/E301-presence-screen/lt05.json, ls2.json and both.json",
+  "verdicts": {
+    "guard.present.lt05": "no-difference",
+    "guard.present.ls2": "no-difference",
+    "guard.present.both": "no-difference"
+  },
+  "effect": "no-difference",
+  "note": "A 16-seed screen: presence share 0.259 (ctl), 0.377 (lt05, 10 seeds higher and 3 lower), 0.307 (ls2), 0.351 (both); shaken share 0.684, 0.656, 0.686, 0.635. Prediction held for lt05 and ls2, failed for both. No arm reached the 0.40 finalist bar; R7 off reads 0.483 (E299). lt05 wins back about half the loss.",
+  "kind": "compare",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "no-verdict",
+  "reports": ["evals/decisions/E301-presence-screen/results.md"]
+}
