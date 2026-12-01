@@ -94,4 +94,11 @@ describe('the keep rule with the presence guard', () => {
         expect(lines).toContain('guard present: worse, 32 seeds harmed vs 0 recovered');
         expect(lines).toContain('keep rule: WORSE');
     });
+
+    it('reads no harm detected when every guard ran, the presence guard among them, and none is worse', () => {
+        const options = { status: () => 'verified', seedsFor: () => 16 };
+        const lines = formatKeepRule(keepRule(report(all(11)), report(all(11)), options)).join('\n');
+        expect(lines).toContain('guard present: no-harm, 0 seeds harmed vs 0 recovered');
+        expect(lines).toContain('keep rule: no harm detected at this size');
+    });
 });
