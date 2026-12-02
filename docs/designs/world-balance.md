@@ -205,9 +205,9 @@ and the fitness at death.
 
 ### Seed minimum per metric
 
-`METRIC_MIN_SEEDS` and `minSeedsFor(metric)` in `js/evo/compare-seeds.js`, read by `compareMetric` in
+`minSeedsFor(metric)` in `js/evo/metric-registry/index.js` (formerly `compare-seeds.js`), read by `compareMetric` in
 `js/evo/compare.js`, set 32 seeds for `eval.floor_episodes`, `eval.lineages_alive`,
-`eval.lineage_turnover` and `eval.predator_share_cv`; every other metric keeps `MIN_SEEDS` (16). Below a metric's
+`eval.lineage_turnover` and `eval.predator_share_cv`; every other metric keeps `DEFAULT_MIN_SEEDS` (16). Below a metric's
 minimum, `compareMetric` gives no verdict and the note `needs 32 seeds`, and the rest of the report compares as
 before. `evals/seeds.json` holds 64 seeds, so a 32-seed calibration compares seeds 1-32 against 33-64. `scripts/eval-power.mjs` (`npm run eval:power -- <report.json>`) resamples one 64-seed report into 1000 random
 16-v-16 and 32-v-32 splits and prints, per metric, the false-positive rate of `eval:compare`'s verdict and the

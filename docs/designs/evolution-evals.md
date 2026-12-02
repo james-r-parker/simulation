@@ -148,8 +148,8 @@ ticks until that agent dies.
   check and pairs the arms by position; it exists for calibration.
 - `compareReports(before, after, { level, minEffect })` uses `level` 0.95 and `minEffect` `MIN_EFFECT` (0.05) unless
   given; `--min-effect <fraction>` (0..1) overrides it.
-- Each metric has a seed minimum: `minSeedsFor(metric)` in `js/evo/compare-seeds.js` gives 32 for `eval.floor_episodes`,
-  `eval.lineages_alive`, `eval.lineage_turnover` and `eval.predator_share_cv` (`METRIC_MIN_SEEDS`) and `MIN_SEEDS` (16) for
+- Each metric has a seed minimum: `minSeedsFor(metric)` in `js/evo/metric-registry/index.js` gives 32 for `eval.floor_episodes`,
+  `eval.lineages_alive`, `eval.lineage_turnover` and `eval.predator_share_cv` (the registry's `minSeeds` field) and `DEFAULT_MIN_SEEDS` (16) for
   every other metric. Below its minimum a metric gets no interval and no verdict, only the note `needs 32 seeds`
   (printed after the verdict column), and the rest of the report compares as before. Each `--json` row carries `minSeeds`.
   `evals/seeds.json` holds 64 seeds, so a 32-seed calibration compares seeds 1-32 against 33-64.
@@ -161,7 +161,7 @@ ticks until that agent dies.
   A rate above twice the nominal 5% is flagged `watch?`. `watch` and unknown metrics, a metric below its seed
   minimum at that size and a metric with a 0 mean print `-`. `--include-watch` measures the `watch` metrics too: the
   false-positive rate does not depend on direction, and the planted change goes in the metric's intended direction
-  (`scripts/lib/watch-intent.mjs`: lower for a few, higher otherwise), shown as `watch, planted <direction>`. A row
+  (the `intended` field of the metric registry, `js/evo/metric-registry/`: lower for a few, higher otherwise), shown as `watch, planted <direction>`. A row
   whose splits often hold a `null` seed (which `eval:compare` refuses) shows `verdicts in <n>%` when under 90%.
 - For each metric, a BCa bootstrap interval (10000 resamples, `fork(createRng(1), 'bootstrap')`) of the mean of the
   per-seed differences, paired by seed. Every call draws its resample indices from a fresh copy of that one stream,

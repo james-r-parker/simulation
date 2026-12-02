@@ -205,7 +205,7 @@ Every metric that misses the liveness bar on both runs is kept with an `expected
 | H - Runs          | T22         | The two 128-seed defaults runs         |
 | I - Triage (Code) | T24 to T25a | Keep, deprecate or delete; the renames |
 
-### Phase 4 - Power and verdicts
+### Phase 4 - Power and verdicts (built)
 
 **Targets:** none - the verdict tools change; no sim behaviour changes
 
@@ -296,7 +296,7 @@ Every tool logs its policy and configHash first, replay takes `live`, traces kee
 | T25  | (built: 12 names and the 3 `reward_events` suffixes renamed, the list and the kept names in sim-notes.md; the mean is `eval.hunter_kills_per_life_mean`, because an old report's `eval.hunter_kills_per_life` is the median and maps to `_p50`; `withCurrentNames` in `renames.js` maps old report names for `compareReports`, `metric:liveness` and `eval:power`, which T29's old-name part needed before T27 reads the T22 reports) Rename the misleading names with `renamedFrom`: `eval.catch_rate` to a name that says it is a speed, `eval.hunter_kills_per_life` to `eval.hunter_kills_per_life_p50` beside a new mean `eval.hunter_kills_per_life`, and every name T2 to T7 listed; update every caller, grid, config and unbuilt Targets line (the literal scan finds them) | [judgement]  | T24        |
 | T25a | (built: no plan finding beyond the two recorded T25 deviations; it found T16 and T17 unbuilt; the gate's ratchet needed `metric-liveness.mjs` CLI tests) Conformance review of Phase 3, in parallel with `scripts/check.sh`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [judgement]  | T25        |
 
-### Phase 4 - Power and verdicts
+### Phase 4 - Power and verdicts (built)
 
 | #    | Task                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Nature       | Depends on                                                 |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------------------------------------------- |
