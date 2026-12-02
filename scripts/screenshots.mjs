@@ -57,7 +57,7 @@ export async function main(argv) {
             stills.forEach((image) => console.log(reportLine(image)));
             checkSizes(stills);
             if (args.hero) {
-                console.log(await makeHero(session, { seed: args.seed, out, timeoutMs }));
+                console.log(await makeHero(session, { seed: args.heroSeed, out, timeoutMs }));
             }
             return 0;
         },

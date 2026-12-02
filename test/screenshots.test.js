@@ -17,6 +17,7 @@ describe('parseArgs', () => {
     it('defaults to seed 7, tick 20000, docs/images, no CDP, with the hero', () => {
         expect(parseArgs([])).toEqual({
             seed: 7,
+            heroSeed: 3,
             tick: 20000,
             out: 'docs/images',
             cdp: '',
@@ -28,8 +29,19 @@ describe('parseArgs', () => {
     it('reads --cdp=<url> and --cdp <url>, --no-hero, --headed, --seed, --tick and --out', () => {
         const equals = parseArgs(['--cdp=http://127.0.0.1:9222', '--no-hero', '--headed']);
         expect(equals).toMatchObject({ cdp: 'http://127.0.0.1:9222', hero: false, headed: true });
-        const spaced = parseArgs(['--cdp', 'http://h:1', '--seed', '3', '--tick', '500', '--out', 'x']);
-        expect(spaced).toMatchObject({ cdp: 'http://h:1', seed: 3, tick: 500, out: 'x', hero: true });
+        const spaced = parseArgs([
+            '--cdp',
+            'http://h:1',
+            '--seed',
+            '4',
+            '--hero-seed',
+            '9',
+            '--tick',
+            '500',
+            '--out',
+            'x',
+        ]);
+        expect(spaced).toMatchObject({ cdp: 'http://h:1', seed: 4, heroSeed: 9, tick: 500, out: 'x', hero: true });
         expect(parseWithHero(['--no-hero']).hero).toBe(false);
     });
 
