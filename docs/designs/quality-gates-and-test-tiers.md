@@ -251,7 +251,10 @@ This phase is built after [headless-sim-core.md](headless-sim-core.md) Phase 2, 
   job, `nightly`, runs on `ubuntu-latest` with `timeout-minutes: 60`, checks out with `fetch-depth: 0`, installs
   the Node version in `.node-version` through `actions/setup-node`, runs `scripts/check.sh --ci --full --tier 3` (every test and the ratchet), and uploads `.checklogs/`, `reports/`
   and `TestResults/` as the `nightly-reports` artifact (`include-hidden-files: true`, or `.checklogs/` is dropped). Before the gate it installs Playwright's Chromium, and after it runs `npm run browser:hash` (the golden hashes in a Chromium
-  worker, which needs no GPU) even when the gate failed.
+  worker, which needs no GPU) even when the gate failed. A first job, `changes`, gates a scheduled night (user,
+  2026-12-02): `nightly`, `nightly-eval` and `history` run only when `main` moved since the last scheduled run that
+  was not cancelled, and `smoke-flakes` only when a `check` run started since then. A `workflow_dispatch` run always
+  runs everything.
 
 ### Phase 3 - CI perf job, CPU lock and run hygiene (built)
 

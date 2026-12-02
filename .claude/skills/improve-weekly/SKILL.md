@@ -39,7 +39,9 @@ the user's ask in the session.
     any flag. Also read the open issues (`gh issue list --label eval-trend --state open`), the newest ledger records
     (`node scripts/experiment.mjs list --since <four weeks ago>`) and the Build queue in `docs/designs/README.md`.
 
-2. **Stop on thin history.** When the 16-seed lane's newest segment has fewer than three distinct shas, comment
+2. **Stop when nothing changed or the history is thin.** When the history holds no line dated after the weekly
+   issue's last report comment, comment "no change since <date>" and stop: the nightly evals ran on no new `main`
+   commit. When the 16-seed lane's newest segment has fewer than three distinct shas, comment
    "insufficient history: <n> shas in segment <key>" on the weekly issue and stop.
 
 3. **Pick at most three experiments.** Candidates, in order:

@@ -28,7 +28,7 @@ describe('nightly eval jobs', () => {
         expect(Math.min(...seeds)).toBeGreaterThanOrEqual(MIN_SEEDS);
         expect(evalJob).toMatch(/job: nightly-eval\n/);
         expect(evalJob).toMatch(/job: nightly-eval-wide\n/);
-        expect(evalJob).toContain("if: ${{ (github.event.inputs.ref || 'main') == 'main' }}");
+        expect(evalJob).toContain("&& (github.event.inputs.ref || 'main') == 'main' }}");
     });
 
     it('run the live policy for 200000 ticks on the pinned Node, with the measured timeouts and 4 workers', () => {
@@ -54,7 +54,7 @@ describe('history job', () => {
     const history = job('history');
 
     it('runs after both evals, even when one failed or was skipped, one run at a time', () => {
-        expect(history).toMatch(/needs: nightly-eval\n/);
+        expect(history).toMatch(/needs: \[changes, nightly-eval\]\n/);
         expect(history).toContain('if: ${{ always() &&');
         expect(history).toMatch(/concurrency:\n\s+group: eval-history/);
         expect(history).toMatch(/contents: write\n\s+issues: write/);

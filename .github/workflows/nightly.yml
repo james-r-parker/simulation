@@ -18,9 +18,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A scheduled night runs only what has something new to read (user, 2026-12-02): tier 3 and the evals when `main`
+  # moved since the last scheduled run that was not cancelled, smoke-flakes when a `check` run started since then.
+  # A workflow_dispatch run always runs everything.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      main: ${{ steps.changes.outputs.main }}
+      checks: ${{ steps.changes.outputs.checks }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: What changed since the last scheduled run
+        id: changes
+        run: |
+          if [ "$EVENT" != schedule ]; then
+            echo "main=true" >> "$GITHUB_OUTPUT"; echo "checks=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # This run is still in progress, so the newest completed one is the previous night.
+          last="$(gh run list --workflow nightly.yml --event schedule --status completed --limit 20 \
+            --json headSha,createdAt,conclusion --jq '[.[] | select(.conclusion != "cancelled")][0] // empty | "\(.headSha) \(.createdAt)"' \
+            2>/dev/null || true)"
+          if [ -z "$last" ]; then
+            echo "no earlier scheduled run"; echo "main=true" >> "$GITHUB_OUTPUT"; echo "checks=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          read -r last_sha last_at <<< "$last"
+          if [ "$last_sha" = "$SHA" ]; then main=false; else main=true; fi
+          runs="$(gh run list --workflow check.yml --created ">=$last_at" --limit 1 --json databaseId --jq 'length')"
+          if [ "$runs" -gt 0 ]; then checks=true; else checks=false; fi
+          echo "main $last_sha -> $SHA: $main; check runs since $last_at: $checks"
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+          echo "checks=$checks" >> "$GITHUB_OUTPUT"
+
   # Tier 3 with every test and the coverage ratchet (--full; the check job runs the fast tests only): every PR gate plus mutation testing and the main-versus-branch benchmark comparison
   # (docs/designs/quality-gates-and-test-tiers.md).
   nightly:
+    needs: changes
+    if: ${{ needs.changes.outputs.main == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -69,7 +109,8 @@ jobs:
   # registry's power was read on. Timeouts and workers from the hosted-runner measurement (T1b,
   # docs/notes/2026-12/2026-12-02-hosted-runner-eval-throughput.md). A sha already in the history is not run again.
   nightly-eval:
-    if: ${{ (github.event.inputs.ref || 'main') == 'main' }}
+    needs: changes
+    if: ${{ needs.changes.outputs.main == 'true' && (github.event.inputs.ref || 'main') == 'main' }}
     name: ${{ matrix.job }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.timeout }}
@@ -133,8 +174,8 @@ jobs:
   # Appends the nights' reports to evals/history.jsonl on eval-history, pushes it, then runs the trend check, which opens
   # or comments on `eval-trend` issues (scripts/trend.mjs). One run at a time writes the branch.
   history:
-    needs: nightly-eval
-    if: ${{ always() && (github.event.inputs.ref || 'main') == 'main' }}
+    needs: [changes, nightly-eval]
+    if: ${{ always() && needs.changes.outputs.main == 'true' && (github.event.inputs.ref || 'main') == 'main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -231,6 +272,8 @@ jobs:
   # days of `check` runs (each run uploads .checklogs/smoke-flakes.json as the `smoke-flakes` artifact; docs/designs/
   # agent-workflow.md, Browser smoke). Nothing is opened when none flaked.
   smoke-flakes:
+    needs: changes
+    if: ${{ needs.changes.outputs.checks == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
