@@ -140,6 +140,25 @@ describe('checkRecord compare verdicts', () => {
     });
 });
 
+describe('checkRecord prediction stamps', () => {
+    const predicted = { 'pop.mean': 'better' };
+
+    it('accepts predicted with predictionAt, and resultAt with or without seconds', () => {
+        const at = { predicted, predictionAt: '2026-12-02T09:15Z', resultAt: '2026-12-03T10:00:30.5Z' };
+        expect(check(entry(at))).toEqual([]);
+    });
+
+    it('requires predictionAt when predicted is present', () => {
+        expect(check(entry({ predicted }))).toEqual(['E1.json: a record with predicted names its predictionAt']);
+    });
+
+    it('names a predicted verdict outside the enum and a timestamp that is not UTC', () => {
+        expect(check(entry({ predicted: { 'pop.mean': '-' }, predictionAt: '2026-12-02T09:15Z' }))).toHaveLength(1);
+        expect(check(entry({ predicted, predictionAt: '2026-12-02 09:15' }))[0]).toMatch(/predictionAt/);
+        expect(check(entry({ resultAt: '2026-12-02T09:15+01:00' }))[0]).toMatch(/resultAt/);
+    });
+});
+
 describe('cited ids', () => {
     /**
      * @param {Record<string, string>} files path to contents, under a fresh repo root

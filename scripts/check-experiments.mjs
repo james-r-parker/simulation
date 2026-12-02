@@ -69,7 +69,7 @@ function checkReports(record, file, root) {
 
 /**
  * Checks that a record names the fields its id requires: `kind` and `outcome` from `FIRST_TYPED_ID`, and from
- * `FIRST_PLAN_ID` the `plan` and, for a `compare`, the `verdicts`.
+ * `FIRST_PLAN_ID` the `plan` and, for a `compare`, the `verdicts`; and `predictionAt` on any record with `predicted`.
  * @param {{ id: string, kind?: string, verdicts?: object }} record a record that passed the schema
  * @param {string} file the record's file name
  * @returns {string[]} problems
@@ -84,7 +84,12 @@ function checkTyped(record, file) {
                 `${file}: from E${field === 'plan' ? FIRST_PLAN_ID : FIRST_TYPED_ID} on a record names its ${field}`,
         );
     const empty = n >= FIRST_PLAN_ID && record.kind === 'compare' && Object.keys(record.verdicts ?? {}).length === 0;
-    return empty ? [...missing, `${file}: from E${FIRST_PLAN_ID} on a compare record names its verdicts`] : missing;
+    const unstamped = Object.hasOwn(record, 'predicted') && !Object.hasOwn(record, 'predictionAt');
+    return [
+        ...missing,
+        ...(empty ? [`${file}: from E${FIRST_PLAN_ID} on a compare record names its verdicts`] : []),
+        ...(unstamped ? [`${file}: a record with predicted names its predictionAt`] : []),
+    ];
 }
 
 /**
