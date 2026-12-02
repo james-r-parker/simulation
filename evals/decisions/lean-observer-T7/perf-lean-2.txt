@@ -1,0 +1,12 @@
+Measuring http://127.0.0.1:57148/ at 3840x2160, 500 agents, for 60 s
+Viewport 3840x2160: 14821 frames, 500 agents, 240.7 Hz, ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)
+browser.frame_p50_ms: 4.17
+browser.frame_p95_ms: 4.19
+browser.frame_p99_ms: 4.25
+browser.draw_cpu_p95_ms: 1.64
+browser.gpu_frame_p95_ms: 0.52
+browser.main_long_tasks: 0
+browser.gc_pause_max_ms: 0.83
+browser.gc_pause_ms: 37.51
+Budgets: met
+Wrote /home/j1mb0jay/code/simulation/.claude/worktrees/next-on-list-9b8f7b/bench/browser-baseline.json
