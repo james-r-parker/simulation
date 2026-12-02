@@ -1,8 +1,8 @@
 # Metric noise
 
-**Status:** In progress - Phases 1, 4, 5 and 6 are built; gate 2 is met (E276); E305 (season 13) is the shared baseline. Phase 2 T3 to T5 are built for the pooled bite, terminal hunter, share and rate families (E277 to E279, E305). Every interval is studentised (D7, D8) and a small share reads against the relative bar (D9). Next: Phase 2 for the next family, then Phase 3.
+**Status:** In progress - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase 3 audit retires nothing yet. Intervals are studentised (D7, D8) and small shares read on the relative bar (D9). Next: its step docs, detector-baseline.md first.
 **Validated:** 5d678319 (2026-11-25)
-**Priority:** 2 - Measurement lead (needed to judge every balance read after it). Phases 1, 4 and 6 code are built (registries.md Phases 1 and 3 built). Gate 2 is met (T27, E276); T28 (the liveness bar), T29 (flat metrics out of Targets) and T29a (every plan clears them) are built. Phase 5 is built and reviewed (T16 to T19: headlines in the registry, `eval:compare`, the scorecard, the skills). Phase 2 T3 to T5 and D7, D8 are built. Next: Phase 2 for the next family, then Phase 3.
+**Priority:** 2 - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its step docs in order, detector-baseline.md first (registries.md has no unbuilt task).
 **Depends on:** [metric-trust.md](metric-trust.md)
 
 Active plans need detectors that can judge their Targets, done criteria and predictions. This work serves every scene
@@ -12,7 +12,7 @@ in [principles.md](../principles.md) through its detector, without paying for a 
 
 This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
 
-Step 1 (registries.md Phases 1 and 3) and Phase 4 (the statistics layer) are built. Phase 6 is built and gate 2 is met (E276). T28 (the liveness bar), T29 (flat metrics out of Targets) and T29a (every plan clears them) are built. Phase 5 is built and reviewed (T16 to T19). Phase 2 T3 to T5 are built for the pooled bite, terminal hunter and pooled share families, and every interval is studentised (D7, D8). Next: Phase 2 for the next family, then Phase 3.
+Step 1 (registries.md Phases 1 and 3) and every phase of this doc are built: gate 2 is met (E276), E305 is the shared baseline, every Phase 2 family is read (E306 closed the long-window family) and the Phase 3 audit retires nothing yet. Next: step 2, detector-baseline.md.
 
 | Step | Doc                                          | Built when                                                                                                                                 |
 | ---- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -393,7 +393,7 @@ none is built until a world gives it exposure.
 | ----- | ---------- | --------------------------------------------------------------------------------- |
 | C2    | T3, T4, T5 | One family per PR, including reducer support where needed, tests and verification |
 
-### Phase 3 - Retire superseded definitions
+### Phase 3 - Retire superseded definitions (built)
 
 **Targets:** none - migration of plan references and removal of unused detector code only.
 
@@ -407,13 +407,7 @@ Done: a repository-wide reference audit records no plan naming the old metric; i
 producer, dead helpers and generated metrics documentation change together. Keep every old metric until those
 conditions hold.
 
-**Audit of the verified twins (2026-12-02, E305).** Two twins are verified on the shared baseline:
-`eval.carcass_hunter_share_pooled` (64 seeds) and `eval.strike_miss_energy_ratio_pooled` (16 seeds). No active plan names
-either old metric as a Target or in an open prediction or bar (`node scripts/metric-noise.mjs --references`); the one
-hit, hunter-practice.md's detector check, names `eval.carcass_hunter_share` only as where the rot credit is counted. So
-there is nothing to migrate. Both old metrics stay: implemented and historical records still name them (eat-choice.md
-E164 and Phase 5, natural-selection.md T57 and T58, realistic-keepers.md E113, the 2026-11 notes), so retirement waits.
-The Scavenge headline already reads the pooled carcass share. T6 stays open for the families Phase 2 has still to read.
+**Audit of the verified twins (2026-12-02, E305).** Two twins are verified on the shared baseline: `eval.carcass_hunter_share_pooled` (64 seeds) and `eval.strike_miss_energy_ratio_pooled` (16 seeds). No active plan names either old metric as a Target or in an open prediction or bar (`node scripts/metric-noise.mjs --references`); the one hit, hunter-practice.md's detector check, names `eval.carcass_hunter_share` only as where the rot credit is counted. So there is nothing to migrate. Both old metrics stay: built-phase records still name them, in implemented docs (natural-selection.md T57 and T58, the 2026-11 notes) and in plans still in progress (eat-choice.md E164 and T23, realistic-keepers.md E113, honest-budgets.md T41), so retirement waits. The Scavenge headline already reads the pooled carcass share. T6 is built.
 
 | Chunk | Tasks  | Ships                                             |
 | ----- | ------ | ------------------------------------------------- |
@@ -551,12 +545,12 @@ Training selects on what the metrics report, so a role whose metric is wrong can
 | T4  | (built) Read that family's liveness and power on 128 seeds per floor setting, at 16/32/64 arms, using sufficient statistics or the longer window as specified; record failures without promotion and verified minSeeds where all checks pass | [judgement] | T3         |
 | T5  | (built) Fresh family conformance review alongside its gate; regenerate metrics documentation and preserve every old metric                                                                                                                   | [judgement] | T4         |
 
-### Phase 3 - Retire superseded definitions
+### Phase 3 - Retire superseded definitions (built)
 
 | #   | Task                                                                                                                                                                                                                                                                                                           | Nature      | Depends on |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
 | T6  | (built: 2026-12-02, the audit of the two verified twins under Phase 3; nothing migrates and retirement waits on historical references) Migrate plan references and numeric bars only to verified replacements; retire an old computation and registry entry only after a full plan audit finds zero references | [judgement] | T5         |
-| T7  | Fresh conformance review alongside the gate; verify reference absence, compatibility and regenerated metrics documentation                                                                                                                                                                                     | [judgement] | T6         |
+| T7  | (built: 2026-12-02, no retirement; the review found two audit-text fixes, applied) Fresh conformance review alongside the gate; verify reference absence, compatibility and regenerated metrics documentation                                                                                                  | [judgement] | T6         |
 
 ### Phase 4 - The statistics layer
 
