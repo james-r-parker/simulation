@@ -9,9 +9,8 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
 
 1. [Agent workflow](agent-workflow.md) - Workflow lead (dev tooling: cheap, and it speeds every step after it). Tooling that changes no sim rule; every session and every subagent pays the Phase 1 cost on its first token and every chunk ships through Phase 5, so both are built before the next training chunk
     1. [v6 tidy-up and docs](v6-tidy-up-and-docs.md) - the last legacy and docs tasks (T7 to T10), after the context diet has moved the docs
-2. [Metric noise](metric-noise.md) - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its step docs in order, lean-observer.md T6 first (registries.md and detector-baseline.md are Implemented)
-    1. [Lean observer](lean-observer.md) - one task left (T6); the lean observer is what training episodes run on (training-loop.md T31)
-    2. [Improvement loop](improvement-loop.md) - automates measuring and proposing once the headlines (Phase 5) say what a result is
+2. [Metric noise](metric-noise.md) - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its last step, improvement-loop.md (registries.md, detector-baseline.md and lean-observer.md are Implemented)
+    1. [Improvement loop](improvement-loop.md) - automates measuring and proposing once the headlines (Phase 5) say what a result is
 3. [Fair chase](fair-chase.md) - Hunting lead (the world changes first: body-genes and status-effects adoption, the role budget, the chase). The `hunt` rung passes on 0 of 16 offsets after twelve falsified trainer levers (E191 to E232), and the live world's hunters fail the same way; no trainer, recruitment or champion work can pass a chase the bodies do not allow
     1. [Body genes](body-genes.md) - Phase 3 chooses and screens the trait spans and paired cost exponents with the calculator before adoption and training
     2. [Status effects](status-effects.md) - Phase 3 verifies and adopts the chosen effect numbers (`step5-d.json`) alongside body-genes.md Phase 3, and Phase 5 closes the remaining speed regression
@@ -45,7 +44,7 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     2. [Mobile view](mobile-view.md) - a phone is a second screen; after the TV and desktop experience is right
     3. [Deployment and community](deployment-and-community.md) - the last stage: the release flow is built, the community phases open once the app is worth sharing
 
-## Implemented (26)
+## Implemented (27)
 
 Describe shipped code. Trust these, and fix them when the code moves.
 
@@ -61,6 +60,7 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Fitness and selection](fitness-and-selection.md) - Phases 1 to 3 are built (the metric audit, the predator fix, in-world merit, `fitnessV6`, `descriptorV6`, `map-elites-v6`, the exploit bounds) and Phase 4 is bu...
 - [Flora](flora.md)
 - [Headless sim core](headless-sim-core.md) - the deterministic sim core in `js/sim/` (Phases 1 and 2) and its diagnostics: the sim log, `npm run replay` and opt-in OpenTelemetry (Phase 3)
+- [Lean observer](lean-observer.md) - the app's sim worker feeds the policy a lean observer (`createObserver` option `lean`) that keeps the policy and panel state and skips the eval layer: 0.62 of t...
 - [Megafauna](megafauna.md) - Phases 1 to 4 are built and enabled by default. T40 found no frame-time regression from the herd look on an RTX 4090, but its GC-pause budget was exceeded in bo...
 - [Metric trust](metric-trust.md) - Phases 1 to 5 are built; T36 and T37 were done by [low-density-edge.md](low-density-edge.md) T2 and T4 (the keep rule in AGENTS.md, the `run-evolution-loop` ski...
 - [Natural selection](natural-selection.md) - closed by the user on 2026-11-07 with three Done rows missed (recorded in the Decisions table and handed to the plans that target them). Built: the big bang (#2...
@@ -76,7 +76,7 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Stillness](stillness.md) - Phases 1 to 3 are built: the detectors and E210 baseline; a still body reads at half proximity beyond 40% of view (`stillFaint` 0.5, `stillSpeed` 0.1, `stillNea...
 - [Web presence](web-presence.md) - a designed icon in every size, Open Graph and Twitter cards, a full `<head>`, an installable web app manifest with a splash, `robots.txt` and `sitemap.xml`
 
-## In progress (29)
+## In progress (28)
 
 Partly built - the note says which phases are real.
 
@@ -91,7 +91,6 @@ Partly built - the note says which phases are real.
 - [Fair chase](fair-chase.md) - Phase 1 is built: the sprint store behind `sprintStoreEnabled` (off) and the envelope reading E253, where only the `courser` arm gives a fair band. E255 found t... _(validated e354962, 2026-11-22)_ _(depends on [training-stages.md](training-stages.md))_
 - [Honest budgets](honest-budgets.md) - Phases 1, 2 and 4 are built; Phase 3 is parked on E176 and Phase 5 on E178. Phase 6: diagnostics built, `killGorgeShare` 0.4 adopted (E179, T37), and the closed... _(validated 390acd9, 2026-11-18)_ _(depends on [metric-trust.md](metric-trust.md))_
 - [Hunter learning](hunter-learning.md) - Phases 1 and 2 are built: the flip reflex, hunter territory and reward-gated learning are always on; [realistic-keepers.md](realistic-keepers.md) re-judged the... _(validated edd4cd4, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [training.md](training.md))_
-- [Lean observer](lean-observer.md) - Phase 1 is built and reviewed (T6, 2026-11-26); the one open item is the `npm run perf:browser` comparison (T7), which needs a GPU Chrome the build machine lack... _(validated 3f8bf12, 2026-11-12)_
 - [Low-density edge](low-density-edge.md) - Phases 1 to 4 are built; Phase 5 (a receptive-mate scent) is falsified (E168: no scent arm holds more seeds, mating does not move), so the scent stays on the un... _(validated 38339cb, 2026-11-11)_ _(depends on [metric-trust.md](metric-trust.md), [carrying-capacity.md](carrying-capacity.md))_
 - [Metric noise](metric-noise.md) - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase... _(validated 5d67831, 2026-11-25)_ _(depends on [metric-trust.md](metric-trust.md))_
 - [Mobile view](mobile-view.md) - Phase 1 is built (pinch and pan, fingertip tap, portrait home zoom, pixel-ratio cap, phone HUD layout) and Phase 2 chunk C2 is built (double-tap zoom, two-finge... _(validated d6ca3e6, 2026-11-07)_ _(depends on [worker-and-renderer.md](worker-and-renderer.md))_

@@ -1,8 +1,8 @@
 # Metric noise
 
-**Status:** In progress - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase 3 audit retires nothing yet. Intervals are studentised (D7, D8) and small shares read on the relative bar (D9). Next: its step docs, lean-observer.md (T6) first.
+**Status:** In progress - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase 3 audit retires nothing yet. Intervals are studentised (D7, D8) and small shares read on the relative bar (D9). Next: its last step, improvement-loop.md.
 **Validated:** 5d678319 (2026-11-25)
-**Priority:** 2 - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its step docs in order, lean-observer.md T6 first (registries.md and detector-baseline.md are Implemented).
+**Priority:** 2 - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its last step, improvement-loop.md (registries.md, detector-baseline.md and lean-observer.md are Implemented).
 **Depends on:** [metric-trust.md](metric-trust.md)
 
 Active plans need detectors that can judge their Targets, done criteria and predictions. This work serves every scene
@@ -12,12 +12,11 @@ in [principles.md](../principles.md) through its detector, without paying for a 
 
 This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
 
-Step 1 (registries.md Phases 1 and 3) and every phase of this doc are built: gate 2 is met (E276), E305 is the shared baseline, every Phase 2 family is read (E306 closed the long-window family) and the Phase 3 audit retires nothing yet. registries.md and detector-baseline.md, its first two steps, are Implemented (2026-12-02). Next: step 1, lean-observer.md.
+Step 1 (registries.md Phases 1 and 3) and every phase of this doc are built: gate 2 is met (E276), E305 is the shared baseline, every Phase 2 family is read (E306 closed the long-window family) and the Phase 3 audit retires nothing yet. registries.md, detector-baseline.md and lean-observer.md, its first three steps, are Implemented (2026-12-02). Next: step 1, improvement-loop.md.
 
-| Step | Doc                                        | Built when                                                                                    |
-| ---- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| 1    | [lean-observer.md](lean-observer.md)       | One task left (T6); the lean observer is what training episodes run on (training-loop.md T31) |
-| 2    | [improvement-loop.md](improvement-loop.md) | Automates measuring and proposing once the headlines (Phase 5) say what a result is           |
+| Step | Doc                                        | Built when                                                                          |
+| ---- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| 1    | [improvement-loop.md](improvement-loop.md) | Automates measuring and proposing once the headlines (Phase 5) say what a result is |
 
 ## Contract
 

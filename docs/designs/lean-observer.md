@@ -1,8 +1,6 @@
 # Lean observer
 
-**Status:** In progress - Phase 1 is built and reviewed (T6, 2026-11-26); the one open item is the `npm run perf:browser` comparison (T7), which needs a GPU Chrome the build machine lacks.
-**Validated:** 3f8bf122 (2026-11-12)
-**Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - one task left (T6); the lean observer is what training episodes run on (training-loop.md T31)
+**Status:** Implemented - the app's sim worker feeds the policy a lean observer (`createObserver` option `lean`) that keeps the policy and panel state and skips the eval layer: 0.62 of the full observer's `bench.observe_ms@500`, and no frame-time regression on the RTX 4090 (T7, 2026-12-02).
 
 The app's sim worker builds the full eval observer (`buildRun` in [host-world.js](../../js/worker/host-world.js) calls
 `createObserver`) and feeds it every tick through `feedPolicy` in [feed-policy.js](../../js/evo/feed-policy.js). The
@@ -86,7 +84,7 @@ keep the full observer.
 | T4  | `buildRun` passes `{ lean: true }`; the host tests and `test/worker/sim-host.slow.test.js` pass unchanged (built: 2026-11-12)                                                                                                                                                                       | [mechanical] | T2         |
 | T5  | Measure `bench.observe_ms@500` full and lean under the CPU lock, and `npm run perf:browser`; the docs updated (built: 2026-11-12; perf:browser open)                                                                                                                                                | [mechanical] | T3, T4     |
 | T6  | (built: reviewed 2026-11-26, see "Reviewed (T6)") Conformance review by a fresh agent in parallel with `scripts/check.sh`; status line moved                                                                                                                                                        | [judgement]  | T5         |
-| T7  | Run `npm run perf:browser` before and after the lean observer on a machine with a GPU Chrome; no frame-time regression closes the doc (`Implemented`)                                                                                                                                               | [mechanical] | T6         |
+| T7  | (built: 2026-12-02, see Measured (T7)) Run `npm run perf:browser` before and after the lean observer on a machine with a GPU Chrome; no frame-time regression closes the doc (`Implemented`)                                                                                                        | [mechanical] | T6         |
 
 ### Reviewed (T6, 2026-11-26)
 
@@ -96,6 +94,17 @@ Reviewed against the code on `docs/metric-noise-step-reviews`. `test/evo/observe
 - **Names moved.** registries.md Phase 3 replaced `createScenes`, `observeScenes`, `noteEvents`, `resetSceneSlot` and `js/evo/observer-scenes.js` with `createSceneLayer`, the detector dispatch and `onSlotFree`; this doc's mode table and Architecture row are updated, and the lean flag on a detector (`lean: true` in `scene-terrain.js` and `style.js`) is now what selects the lean scenes.
 - **Not re-measured.** The 0.65 to 0.68 lean-to-full ratio is the 2026-11-12 record; the detector wave since then added to the full observer only, so the ratio can only have improved, but it was not re-run (a run is in flight, and bench needs a quiet machine).
 - **Open, not failed.** `npm run perf:browser` needs a GPU Chrome that the build machine lacks: T7. Nothing else is open.
+
+### Measured (T7, 2026-12-02)
+
+`npm run perf:browser -- --cdp=http://127.0.0.1:9222`: Windows Chrome 158 on the RTX 4090 (WebGPU over CDP), 3840x2160 at 240 Hz, 500 agents, 60 s per run, under the CPU lock. The comparison is today's `main` (`a1a66156`, lean) against the same tree with `buildRun` passing `{ lean: false }`: the switch commit predates the harness's `--cdp` support, and one changed line isolates the observer. Four lean and three full runs, alternating; raw output in `evals/decisions/lean-observer-T7/`.
+
+| Observer | Frame p50 / p95 / p99 (ms)        | Draw CPU p95 (ms) | GC pause max (ms)       | Long tasks |
+| -------- | --------------------------------- | ----------------- | ----------------------- | ---------- |
+| Full     | 4.17 / 4.19 to 4.2 / 4.25         | 1.63 to 1.68      | 0.79 to 0.97            | 0          |
+| Lean     | 4.17 / 4.19 to 4.2 / 4.25 to 4.26 | 1.64 to 1.70      | 0.83 to 0.90 (one 3.42) | 0          |
+
+Frames sit at the 240 Hz vsync limit on both; the observer runs in the worker, so the main thread does not see it. The one 3.42 ms GC pause was the first lean run and did not repeat. No frame-time regression, so the doc is `Implemented`. The same day `bench.observe_ms@500` read 0.1095 ms lean against 0.1771 ms full (0.62, under the 0.7 bar; 0.65 to 0.68 on 2026-11-12). The `npm run dev` panel walk (Verification step 3) was not repeated: the app has run the lean observer since 2026-11-12.
 
 ## Verification
 
