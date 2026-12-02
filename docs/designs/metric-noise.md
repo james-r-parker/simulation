@@ -548,7 +548,7 @@ Training selects on what the metrics report, so a role whose metric is wrong can
 | T6  | (built: 2026-12-02, the audit of the two verified twins under Phase 3; nothing migrates and retirement waits on historical references) Migrate plan references and numeric bars only to verified replacements; retire an old computation and registry entry only after a full plan audit finds zero references | [judgement] | T5         |
 | T7  | (built: 2026-12-02, no retirement; the review found two audit-text fixes, applied) Fresh conformance review alongside the gate; verify reference absence, compatibility and regenerated metrics documentation                                                                                                  | [judgement] | T6         |
 
-### Phase 4 - The statistics layer
+### Phase 4 - The statistics layer (built)
 
 | #   | Task                                                                                                                                                                                                      | Nature       | Depends on             |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------------------- |

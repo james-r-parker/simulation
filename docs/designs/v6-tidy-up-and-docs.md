@@ -1,6 +1,6 @@
 # v6 tidy-up and docs
 
-**Status:** In progress - Phase 1 built: the legacy app, its tooling and the superseded policies are gone and a `conventions` rule keeps them out; Phase 2 (the screenshots script, the README rewrite with screenshots and the final docs audit) is still to build: `scripts/screenshots.mjs` does not exist, and the README is kept current by the periodic audits meanwhile.
+**Status:** In progress - Phase 1 built; Phase 2 built except the hero clip: `npm run screenshots` and the four stills, the README rewrite and the docs audit (T7 to T9) are in; `docs/images/hero.webp` waits for `ffmpeg` on the dev machine, then the README embeds it.
 **Validated:** 93e0b0b9 (2026-12-02)
 **Scheduled by:** [agent-workflow.md](agent-workflow.md) step 1 - the last legacy and docs tasks (T7 to T10), after the context diet has moved the docs
 **Depends on:** [worker-and-renderer.md](worker-and-renderer.md), [improvement-loop.md](improvement-loop.md)
@@ -144,8 +144,8 @@ built on, and the random-genome brain moved to `js/evo/policies/random-brain.js`
 | #   | Task                                                                                                                                                                                                                                  | Nature      | Depends on |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
 | T7  | Add `scripts/screenshots.mjs`, `npm run screenshots` and `test/screenshots.test.js`: the 1920x1080 stills at an exact tick (pause and step), WebP re-encoding, and the director-moment hero clip; commit the four stills and the hero | [judgement] | T6         |
-| T8  | Rewrite `README.md` with the screenshots, the architecture diagram and the before-and-after numbers                                                                                                                                   | [judgement] | T7         |
-| T9  | Run the `audit-docs` skill over every doc and apply its fixes; update `DEPLOY.md` and `docs/designs/sim-notes.md`; make every design doc's status line true                                                                           | [judgement] | T8         |
+| T8  | (built) Rewrite `README.md` with the screenshots, the architecture diagram and the before-and-after numbers                                                                                                                           | [judgement] | T7         |
+| T9  | (built) Run the `audit-docs` skill over every doc and apply its fixes; update `DEPLOY.md` and `docs/designs/sim-notes.md`; make every design doc's status line true                                                                   | [judgement] | T8         |
 | T10 | Conformance review of Phase 2                                                                                                                                                                                                         | [judgement] | T7, T8, T9 |
 
 ## Verification
