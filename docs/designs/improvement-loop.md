@@ -45,7 +45,7 @@ and on `workflow_dispatch`, only when the evaluated ref is `main`:
 
 - **`nightly-eval`** (`contents: read`, `timeout-minutes` 180): `npm run eval -- --seeds 16 --ticks 200000 --policy
 map-elites-v6` (`LIVE_POLICY` in `js/evo/policies/index.js`; 200000 ticks because the registry's power and `minSeeds` are read on 200000-tick reports) and uploads the report and `.sim/logs/eval-*.jsonl` as the `nightly-eval` artifact. It skips the run
-  when the newest history line already has this sha and policy. 16 is the floor `compareReports` accepts (`MIN_SEEDS` in
+  when the history already holds this sha, policy and seed count (`history-append --check` exits 3). 16 is the floor `compareReports` accepts (`MIN_SEEDS` in
   [compare.js](../../js/evo/compare.js)).
 - **`nightly-eval-wide`** (same shape, `--seeds 32`, artifact `nightly-eval-wide`): the metrics whose
   `minSeedsFor(metric)` (`js/evo/metric-registry/index.js`, from each metric's power reading) is 32 get no verdict from a
@@ -55,7 +55,7 @@ map-elites-v6` (`LIVE_POLICY` in `js/evo/policies/index.js`; 200000 ticks becaus
   [2026-12-02 note](../notes/2026-12/2026-12-02-hosted-runner-eval-throughput.md)): a runner evaluates about 2.1 times
   slower than the dev machine and 4 workers give the most throughput, so 16 seeds of 200000 ticks take about 84 minutes
   plus a tail of up to 36 (180 minutes) and 32 seeds about 168 plus the tail (`nightly-eval-wide`, 300 minutes).
-- **`history`** (`needs: [nightly-eval, nightly-eval-wide]`, `if: always()`, `contents: write`, `issues: write`, concurrency group `eval-history`): downloads
+- **`history`** (`needs: nightly-eval`, the matrix job whose two entries are `nightly-eval` and `nightly-eval-wide`; `if: always()`, `contents: write`, `issues: write`, concurrency group `eval-history`): downloads
   the reports that exist and runs `node scripts/history-append.mjs --report <file>` then `node scripts/trend.mjs`, and pushes
   `eval-history`. It installs no dependencies beyond `npm ci --ignore-scripts`.
 

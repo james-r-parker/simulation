@@ -64,6 +64,135 @@ jobs:
           if-no-files-found: ignore
           include-hidden-files: true
 
+  # The nightly eval history (docs/designs/improvement-loop.md, Phase 1): `main` evaluated on 16 seeds (`nightly-eval`)
+  # and on 32 (`nightly-eval-wide`, for the metrics whose minSeedsFor is 32), at the live policy and the 200000 ticks the
+  # registry's power was read on. Timeouts and workers from the hosted-runner measurement (T1b,
+  # docs/notes/2026-12/2026-12-02-hosted-runner-eval-throughput.md). A sha already in the history is not run again.
+  nightly-eval:
+    if: ${{ (github.event.inputs.ref || 'main') == 'main' }}
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.timeout }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job: nightly-eval
+            seeds: 16
+            timeout: 180
+          - job: nightly-eval-wide
+            seeds: 32
+            timeout: 300
+    env:
+      POLICY: map-elites-v6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Skip a run already in the history
+        id: recorded
+        run: |
+          # The history lives on the orphan eval-history branch; before the first night it holds nothing.
+          git fetch --depth 1 origin eval-history && git show FETCH_HEAD:evals/history.jsonl > history.jsonl || : > history.jsonl
+          sha="$(git rev-parse --short HEAD)"
+          set +e
+          node scripts/history-append.mjs --check --sha "$sha" --policy "$POLICY" --seeds ${{ matrix.seeds }} --history history.jsonl
+          code=$?
+          set -e
+          if [ "$code" = 3 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; elif [ "$code" != 0 ]; then exit "$code"; fi
+
+      - name: Eval
+        if: ${{ steps.recorded.outputs.skip != 'true' }}
+        run: |
+          mkdir -p reports
+          npm run eval -- --seeds ${{ matrix.seeds }} --ticks 200000 --policy "$POLICY" --workers 4 \
+            --out reports/${{ matrix.job }}.json
+
+      - name: Upload the report
+        if: ${{ steps.recorded.outputs.skip != 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.job }}
+          path: |
+            reports/${{ matrix.job }}.json
+            .sim/logs/eval-*.jsonl
+          if-no-files-found: error
+          include-hidden-files: true
+
+  # Appends the nights' reports to evals/history.jsonl on eval-history, pushes it, then runs the trend check, which opens
+  # or comments on `eval-trend` issues (scripts/trend.mjs). One run at a time writes the branch.
+  history:
+    needs: nightly-eval
+    if: ${{ always() && (github.event.inputs.ref || 'main') == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+    concurrency:
+      group: eval-history
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # The branch is made once by hand (the plan's Setup steps); the job fails loudly without it.
+      - uses: actions/checkout@v7
+        with:
+          ref: eval-history
+          path: eval-history
+
+      # A skipped or failed eval uploaded nothing, so either report may be missing.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: nightly-eval*
+          path: reports
+        continue-on-error: true
+
+      - name: Append and push
+        run: |
+          mkdir -p eval-history/evals
+          shopt -s nullglob
+          # Each artifact unpacks to reports/<artifact>/reports/<artifact>.json; the 16-seed line goes first.
+          for report in reports/*/reports/nightly-eval*.json; do
+            node scripts/history-append.mjs --report "$report" --history eval-history/evals/history.jsonl
+          done
+          cd eval-history
+          git add evals/history.jsonl
+          if git diff --cached --quiet; then echo "no new history line"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "history: $(git -C .. rev-parse --short HEAD) ($GITHUB_RUN_ID)"
+          git push origin HEAD:eval-history
+
+      - name: Trend check
+        run: |
+          gh label create eval-trend --color D93F0B --description "A decision metric got worse across shas" --force
+          node scripts/trend.mjs --history eval-history/evals/history.jsonl --run-url "$RUN_URL"
+
   # One open `nightly-failure` issue at a time: a failed nightly opens it, and the next failures comment on it
   # (docs/designs/quality-gates-and-test-tiers.md, T21).
   nightly-failure:

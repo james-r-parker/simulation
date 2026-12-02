@@ -818,6 +818,10 @@
         "test/train-pool.slow.test.js",
         "test/train.slow.test.js"
     ],
+    "test/workflows/nightly-eval.test.js": [
+        ".github/workflows",
+        ".github/workflows/nightly.yml"
+    ],
     "test/workflows-release.test.js": [
         ".github/workflows/check.yml",
         "scripts",
