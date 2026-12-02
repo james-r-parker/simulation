@@ -9,7 +9,9 @@ export const SEGMENT_FIELDS = Object.freeze(['policy', 'configHash', 'seeds', 't
 const LINE_FIELDS = Object.freeze(['date', 'sha', ...SEGMENT_FIELDS, 'metrics']);
 
 /**
- * @typedef {{values: (number | null)[], mean: number | null, low: number | null, high: number | null}} MetricLine
+ * @typedef {import('../../js/evo/report-pooled.js').PooledCell} PooledCell
+ * @typedef {{values: (number | null)[], mean: number | null, low: number | null, high: number | null,
+ *   pooled?: PooledCell[]}} MetricLine
  * @typedef {{date: string, sha: string, policy: string, configHash: string, seeds: number, ticks: number,
  *   seedList: number[], metrics: Record<string, MetricLine>}} HistoryLine
  */
@@ -30,6 +32,18 @@ export function metricLine(values) {
 }
 
 /**
+ * @param {{values: (number | null)[], mean: number | null, pooled?: PooledCell[]}} metric a report's metric
+ * @returns {MetricLine} its line; a pooled metric keeps its cells and its ratio-of-sums mean, with no interval (the
+ *   interval of the seed ratios is not the pooled estimate's)
+ */
+function fromReport(metric) {
+    if (metric.pooled === undefined) {
+        return metricLine(metric.values);
+    }
+    return { values: [...metric.values], mean: metric.mean, low: null, high: null, pooled: metric.pooled };
+}
+
+/**
  * @param {Record<string, any>} report an eval report (`npm run eval`)
  * @param {string} date the run's date, YYYY-MM-DD
  * @returns {HistoryLine} its history line
@@ -43,7 +57,7 @@ export function historyLine(report, date) {
     const metrics = Object.fromEntries(
         Object.keys(report.metrics)
             .sort()
-            .map((name) => [name, metricLine(report.metrics[name].values)]),
+            .map((name) => [name, fromReport(report.metrics[name])]),
     );
     return {
         date,
@@ -93,19 +107,37 @@ export function segmentKey(line) {
 }
 
 /**
- * The newest segment: the newest line and the unbroken run of lines before it with the same key. A line with a
- * different key between two of the same key ends the segment, so a reverted config starts afresh.
+ * The newest segment of a lane. A lane is the lines of one policy and seed count: the nightly's 16- and 32-seed runs
+ * interleave, so a line of another lane neither joins nor breaks a segment. Within the lane the segment is the newest line
+ * and the unbroken run before it with the same key, so a reverted config starts afresh.
  * @param {readonly HistoryLine[]} lines the history, oldest first
  * @param {string} [key] the segment to read (default: the newest line's)
- * @returns {HistoryLine[]} the segment's lines, oldest first; empty for an empty history or a key not at the end
+ * @returns {HistoryLine[]} the segment's lines, oldest first; empty for an empty history or a key not at its lane's end
  */
 export function newestSegment(lines, key) {
     const want = key ?? (lines.length === 0 ? '' : segmentKey(lines[lines.length - 1]));
+    const first = lines.find((line) => segmentKey(line) === want);
+    const lane = first === undefined ? [] : lines.filter((line) => laneOf(line) === laneOf(first));
     const out = [];
-    for (let i = lines.length - 1; i >= 0 && segmentKey(lines[i]) === want; i -= 1) {
-        out.unshift(lines[i]);
+    for (let i = lane.length - 1; i >= 0 && segmentKey(lane[i]) === want; i -= 1) {
+        out.unshift(lane[i]);
     }
     return out;
+}
+
+/**
+ * @param {Pick<HistoryLine, 'policy' | 'seeds'>} line a history line
+ * @returns {string} its lane: the policy and seed count
+ */
+const laneOf = (line) => `${line.policy} ${line.seeds}`;
+
+/**
+ * @param {readonly HistoryLine[]} lines the history, oldest first
+ * @returns {HistoryLine[][]} each lane's newest segment, lanes in the order they first appear
+ */
+export function currentSegments(lines) {
+    const lanes = [...new Set(lines.map(laneOf))];
+    return lanes.map((lane) => newestSegment(lines.filter((line) => laneOf(line) === lane)));
 }
 
 /**

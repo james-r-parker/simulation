@@ -63,7 +63,10 @@ Tier 3 keeps its own job and its 60-minute budget.
 **History line.** `scripts/history-append.mjs` appends one JSON line to `evals/history.jsonl` on the orphan branch
 `eval-history`: `date`, `sha`, `policy`, `configHash`, `seeds`, `ticks`, the report's per-seed values for every
 metric, and each metric's mean with its 95% interval from `bootstrapInterval` (`js/evo/compare.js`). A **segment** is
-a run of lines with the same `policy`, `configHash`, `seeds` and `ticks`.
+a run of lines with the same `policy`, `configHash`, `seeds` and `ticks` within its **lane**, the lines of one `policy` and
+`seeds`: the 16- and 32-seed nightlies interleave, so a line of another lane neither joins nor breaks a segment, while a
+line of the same lane with another `configHash` or `ticks` ends it. A pooled metric's line keeps the report's `pooled`
+cells and its ratio-of-sums mean, with no interval, so the trend check compares it as `eval:compare` does.
 
 **Trend.** `scripts/trend.mjs` compares, within the newest segment, the newest line with the segment's first line
 through `compareReports` on the per-seed values. The family is the decision metrics: the registry's headlines
@@ -163,6 +166,7 @@ The `main` ruleset exists.
 | The sweep confirmation seeds are 17 to 32 everywhere in the doc                                                         | The Determinism row said 9 to 16 while the sweep text and `evals/seeds.json` use 17 to 32                                                                                                 | Specialist review |
 | The nightly evals run 200000 ticks of `map-elites-v6` (2026-12-02)                                                      | The registry's power, `minSeeds` and headline picks are read on 200000-tick `map-elites-v6` reports (E305); a 100000-tick nightly would judge metrics on readings that do not apply to it | Coordinator       |
 | The trend family is the headlines and keep-rule guards, not every directional metric (2026-12-02)                       | Bonferroni over about 200 metrics leaves 16 seeds no power; the headlines (metric-noise.md Phase 5) are what a decision reads                                                             | Coordinator       |
+| A segment lives in a lane of one policy and seed count (2026-12-02)                                                     | Each night appends a 16- and a 32-seed line; if any other key broke a segment, neither run would ever reach three shas                                                                    | Coordinator       |
 
 ## Phases
 

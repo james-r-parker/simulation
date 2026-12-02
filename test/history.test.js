@@ -6,6 +6,7 @@ import { RECORDED, main } from '../scripts/history-append.mjs';
 import {
     alreadyRecorded,
     appendLine,
+    currentSegments,
     historyLine,
     metricLine,
     newestSegment,
@@ -37,6 +38,24 @@ describe('historyLine', () => {
     it('refuses a malformed date and an invalid report, naming the field', () => {
         expect(() => historyLine(report({ 'eval.diversity': 1 }), '2026-12')).toThrow(/date/);
         expect(() => historyLine({ ...report({ 'eval.diversity': 1 }), sha: '' }, DATE)).toThrow(/sha/);
+    });
+});
+
+describe('historyLine pooled metrics', () => {
+    it('keeps the pooled cells and the ratio-of-sums mean, with no interval', () => {
+        const base = report({ 'eval.diversity': 1 });
+        /** @type {{num: number, den: number}[]} */
+        const pooled = base.seeds.map((/** @type {number} */ seed) => ({ num: seed, den: 2 * seed + 1 }));
+        const values = pooled.map((c) => c.num / c.den);
+        const sum = (/** @type {'num' | 'den'} */ k) => pooled.reduce((a, c) => a + c[k], 0);
+        base.metrics['eval.diversity'] = {
+            ...base.metrics['eval.diversity'],
+            values,
+            mean: sum('num') / sum('den'),
+            pooled,
+        };
+        const line = historyLine(base, DATE).metrics['eval.diversity'];
+        expect(line).toEqual({ values, mean: sum('num') / sum('den'), low: null, high: null, pooled });
     });
 });
 
@@ -79,10 +98,20 @@ describe('segments', () => {
         expect(newestSegment([at('a'), at('b'), at('c')]).map((l) => l.sha)).toEqual(['a', 'b', 'c']);
     });
 
-    it('ends a segment at a line of another key, so a reverted config starts afresh', () => {
-        const lines = [at('a'), at('b', { seeds: 32 }), at('c')];
+    it('ends a segment at a line of another key in its lane, so a reverted config starts afresh', () => {
+        const lines = [at('a'), at('b', { config: { maxAgents: 200 } }), at('c')];
         expect(newestSegment(lines).map((l) => l.sha)).toEqual(['c']);
         expect(newestSegment(lines, segmentKey(lines[1]))).toEqual([]);
+    });
+
+    it('lets the 16- and 32-seed runs interleave without breaking each other', () => {
+        const lines = [at('a'), at('a', { seeds: 32 }), at('b'), at('b', { seeds: 32 }), at('c')];
+        expect(newestSegment(lines).map((l) => l.sha)).toEqual(['a', 'b', 'c']);
+        expect(newestSegment(lines, segmentKey(lines[1])).map((l) => l.sha)).toEqual(['a', 'b']);
+        expect(currentSegments(lines).map((seg) => seg.map((l) => `${l.sha}${l.seeds}`))).toEqual([
+            ['a16', 'b16', 'c16'],
+            ['a32', 'b32'],
+        ]);
     });
 
     it('is empty for an empty history', () => {
