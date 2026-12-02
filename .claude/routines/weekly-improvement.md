@@ -12,6 +12,7 @@ Run the `improve-weekly` skill for this week, from a fresh checkout of `origin/m
   `docs/rerank-<YYYY-MM-DD>` prefixes only, every PR a draft, at most three experiments and one re-rank this week, and
   never merge, close, force-push, delete a branch or write to `main`.
 - Write every prediction (`predicted`, `predictionAt`) into the ledger record before any eval runs; CI measures it.
-- When the history is too thin, say so on the `Weekly improvement report` issue and stop.
+- When nothing reached the history since the last report, or the history is too thin, say so in one line on the
+  `Weekly improvement report` issue and stop.
 - End by commenting on the `Weekly improvement report` issue with each proposal, each skipped candidate and why, and
   what the history showed.
