@@ -76,7 +76,7 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Stillness](stillness.md) - Phases 1 to 3 are built: the detectors and E210 baseline; a still body reads at half proximity beyond 40% of view (`stillFaint` 0.5, `stillSpeed` 0.1, `stillNea...
 - [Web presence](web-presence.md) - a designed icon in every size, Open Graph and Twitter cards, a full `<head>`, an installable web app manifest with a splash, `robots.txt` and `sitemap.xml`
 
-## In progress (28)
+## In progress (29)
 
 Partly built - the note says which phases are real.
 
@@ -91,6 +91,7 @@ Partly built - the note says which phases are real.
 - [Fair chase](fair-chase.md) - Phase 1 is built: the sprint store behind `sprintStoreEnabled` (off) and the envelope reading E253, where only the `courser` arm gives a fair band. E255 found t... _(validated e354962, 2026-11-22)_ _(depends on [training-stages.md](training-stages.md))_
 - [Honest budgets](honest-budgets.md) - Phases 1, 2 and 4 are built; Phase 3 is parked on E176 and Phase 5 on E178. Phase 6: diagnostics built, `killGorgeShare` 0.4 adopted (E179, T37), and the closed... _(validated 390acd9, 2026-11-18)_ _(depends on [metric-trust.md](metric-trust.md))_
 - [Hunter learning](hunter-learning.md) - Phases 1 and 2 are built: the flip reflex, hunter territory and reward-gated learning are always on; [realistic-keepers.md](realistic-keepers.md) re-judged the... _(validated edd4cd4, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [training.md](training.md))_
+- [Improvement loop](improvement-loop.md) - Phase 1: T1 (nightly history), T2 (trend check) and T5a (ledger prediction fields) built; next T1b (runner bench), then T3 to T7 _(validated 800030b, 2026-12-02)_ _(depends on [evolution-evals.md](evolution-evals.md), [evolution-rework.md](evolution-rework.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), [world-balance.md](world-balance.md), [deployment-and-community.md](deployment-and-community.md))_
 - [Low-density edge](low-density-edge.md) - Phases 1 to 4 are built; Phase 5 (a receptive-mate scent) is falsified (E168: no scent arm holds more seeds, mating does not move), so the scent stays on the un... _(validated 38339cb, 2026-11-11)_ _(depends on [metric-trust.md](metric-trust.md), [carrying-capacity.md](carrying-capacity.md))_
 - [Metric noise](metric-noise.md) - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase... _(validated 5d67831, 2026-11-25)_ _(depends on [metric-trust.md](metric-trust.md))_
 - [Mobile view](mobile-view.md) - Phase 1 is built (pinch and pan, fingertip tap, portrait home zoom, pixel-ratio cap, phone HUD layout) and Phase 2 chunk C2 is built (double-tap zoom, two-finge... _(validated d6ca3e6, 2026-11-07)_ _(depends on [worker-and-renderer.md](worker-and-renderer.md))_
@@ -109,7 +110,7 @@ Partly built - the note says which phases are real.
 - [World balance and biology](world-balance.md) - Phases 1 to 4, Phase 5 round 1 and Phase 6 (the mating-edge screen, E145, E146: roaming range deleted, T103) are built. The post-feature queue was not run as wr... _(validated 80f10d1, 2026-11-22)_ _(depends on [predator-prey.md](predator-prey.md), [worker-and-renderer.md](worker-and-renderer.md), [evolution-evals.md](evolution-evals.md), [natural-selection.md](natural-selection.md), [flora.md](flora.md), [megafauna.md](megafauna.md), [disease.md](disease.md))_
 - [v6 tidy-up and docs](v6-tidy-up-and-docs.md) - Phase 1 built: the legacy app, its tooling and the superseded policies are gone and a `conventions` rule keeps them out; Phase 2 (the screenshots script, the RE... _(validated d6ca3e6, 2026-11-07)_ _(depends on [worker-and-renderer.md](worker-and-renderer.md), [improvement-loop.md](improvement-loop.md))_
 
-## Proposed (8)
+## Proposed (7)
 
 Plans. Nothing built; do not read these as descriptions of the code.
 
@@ -118,7 +119,6 @@ Plans. Nothing built; do not read these as descriptions of the code.
 - [Food-place memory](food-place-memory.md) - Phase 1 (the patch-return detector and its reading) first; Phase 2 (the input) is built only if returns read weak _(validated 4d69333, 2026-12-01)_ _(depends on [senses-and-motor.md](senses-and-motor.md))_
 - [Habitat cover](habitat-cover.md) - Phase 1 T1 built (#343) and the T2 baseline run (`E141`, 32 floor-on seeds, in Baseline); T3 (the conformance review) is open. Phase 2 puts rings on the rims of... _(validated f5c7880, 2026-11-07)_ _(depends on [refuge.md](refuge.md), [realistic-keepers.md](realistic-keepers.md))_
 - [Hunter practice](hunter-practice.md) - Phase 1 T1 is built (#343) and the T6 baseline (E144) reads that matched conversion falls less with age than the pooled read, and dose is near 0. T2 and T3 (`pr... _(validated edd4cd4, 2026-11-07)_ _(depends on [hunter-learning.md](hunter-learning.md), [realistic-keepers.md](realistic-keepers.md))_
-- [Improvement loop](improvement-loop.md) - Phase 1 adds the nightly eval history, trend detection and the weekly improvement routine _(validated d6ca3e6, 2026-11-07)_ _(depends on [evolution-evals.md](evolution-evals.md), [evolution-rework.md](evolution-rework.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), [world-balance.md](world-balance.md), [deployment-and-community.md](deployment-and-community.md))_
 - [Migration](migration.md) - migrants arrive at the map edges at a steady rate from a balanced mainland, whatever the headcount, and replace the floor refill that drops agents into an empti... _(validated e2455f2, 2026-11-11)_ _(depends on [eat-choice.md](eat-choice.md), [low-density-edge.md](low-density-edge.md))_
 - [Seasonal movement](seasonal-movement.md) - Phase 1 T1 and T2 built (#343) and the T5 baseline run (`E142`, 32 floor-on seeds, in Baseline). T3 (`scripts/season-map.mjs`) and T6 (the sim-notes diagnosis a... _(validated f5c7880, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md))_
 
