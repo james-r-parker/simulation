@@ -129,8 +129,8 @@ Full text: [docs/agent-reference.md](docs/agent-reference.md). The rules:
   (`docs/principles.md`) in its body, and the detector metric that shows it.
 - Never commit to `main`. Branch `<type>/<short-desc>` (`docs/<doc-name>` for design docs); conventional commit
   subjects; the "why" goes in commit and PR bodies.
-- Push and open PRs only when the user asks. A manual deploy needs the user's ask; merging the release PR deploys
-  production. A change to `rulesHash` is a breaking commit (`!`) on `main` that carries the next
+- Push and open PRs only when the user asks (exception: improvement-loop.md, Standing permissions). A manual deploy
+  needs the user's ask; merging the release PR deploys production. A change to `rulesHash` is a breaking commit (`!`) on `main` that carries the next
   `library/seasons.json` entry in the same PR (no `season/next` branch). `CHANGELOG.md` and the
   `package.json` version are written by the release PR only. Secrets live in GitHub and Cloudflare, never in the repo
   (details: [docs/agent-reference.md](docs/agent-reference.md)).
