@@ -16,7 +16,9 @@ graze, spread seeds and leave carcasses.
 ## What to watch for
 
 The goal is a world that is interesting to watch: with no charts open you can point at one life and narrate it. The
-full list of traits and scenes is in [docs/principles.md](docs/principles.md). A few to look for:
+full list of traits and scenes is in [docs/principles.md](docs/principles.md). These are the scenes the world is
+built toward; some are still rare, and the hunting ones are what the current
+[Build queue](docs/designs/README.md) works on. A few to look for:
 
 - **A real chase.** A predator closes on a heading, the prey breaks line or runs for cover, and sometimes the hunter
   gives up.
