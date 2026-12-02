@@ -1,8 +1,6 @@
 # Detector baseline
 
-**Status:** In progress - Phase 2 is built and reviewed (T8, T9, 2026-11-26): all 430 registered metrics read power and liveness from the season-12 baseline E276, and each served plan's prediction is re-read on it. Phase 1 is open only for the `bench.observe_ms@500` price (T4), which needs a quiet machine; the body-genes detector is built (`scene-genes.js`).
-**Validated:** 495482df (2026-11-19)
-**Scheduled by:** [metric-noise.md](metric-noise.md) step 2 - the wave's `bench.observe_ms@500` price (T4) and the detector tasks of the plans it serves, read after Phase 4 corrects the power readings
+**Status:** Implemented - one chase record (`js/evo/chase-outcome.js`) owns how a chase ends, the seven plans' detectors read power and liveness from one shared baseline (E276, now E305 under metric-noise.md), and the wave's observer price is inside its 0.05 ms budget (T4, 2026-12-02).
 **Depends on:** [metric-trust.md](metric-trust.md)
 
 Seven plans open with the same step: add detectors, then run 16 seeds of the defaults and read `npm run eval:power`. Run apart, that is seven baselines of one world on different days and seasons, each too small to give a new metric its power (the registry's power comes from 128 seeds, `evals/power/defaults-floor-on-E150.json`). Three of the plans also classify how a chase ends, each in its own module. This doc makes the baseline one run and the chase outcome one taxonomy. It changes no sim behaviour and adds no reward.
@@ -68,17 +66,14 @@ What the table shows:
 
 ### The price of the wave (T4)
 
-Not measured: `/tmp/claude-1000/cpu.lock` was held by an eval screen for the whole of this chunk, and a timing run under load proves nothing. Run it on a quiet machine, base ref `7e1aacaa^` (the parent of the first detector PR) against head, five alternating runs each:
+Read on 2026-12-02 on a quiet machine (load under 1.1 on 32 threads) under the CPU lock: `npm run bench -- --policy map-elites-v6 --sizes=500 --json`, five alternating runs of the base ref `7e1aacaa^` (the parent of the first detector PR) and of head `a1a66156`. Runs are in `evals/decisions/detector-baseline-T4/`.
 
-```
-git worktree add ../bench-base 7e1aacaa^ && (cd ../bench-base && npm ci --ignore-scripts)
-for i in 1 2 3 4 5; do
-  flock /tmp/claude-1000/cpu.lock sh -c 'cd ../bench-base && npm run bench -- --policy map-elites-v6 --sizes=500 --json > /tmp/observe-base-'$i'.json'
-  flock /tmp/claude-1000/cpu.lock npm run bench -- --policy map-elites-v6 --sizes=500 --json > /tmp/observe-head-$i.json
-done
-```
+| Ref  | `bench.observe_ms@500`, five runs      | Median |
+| ---- | -------------------------------------- | ------ |
+| Base | 0.1338, 0.1328, 0.1343, 0.1329, 0.1326 | 0.1329 |
+| Head | 0.1758, 0.1785, 0.1738, 0.1810, 0.1761 | 0.1761 |
 
-Compare the median `bench.observe_ms@500` of the two sets: the budget is a rise of at most 0.05 ms (0.13 ms today). Over it, a tally moves onto an existing pass or is sampled. Phase 1 is `(built)` once that reads inside the budget.
+The rise is 0.043 ms, inside the 0.05 ms budget. It is an upper bound on the wave's price: head also carries every observer detector added after the wave (metric-noise's pooled twins and role metrics, stillness, hunter sight), so the wave alone costs less. Phase 1 is built.
 
 ## Baseline tables (E188)
 
@@ -251,7 +246,7 @@ A baseline describes one set of rules. `npm run baseline:status` (`scripts/basel
 
 ## Phases
 
-### Phase 1 - The taxonomy and the wave
+### Phase 1 - The taxonomy and the wave (built)
 
 **Targets:** none - detectors only; `worldHash` and the golden cases are unchanged
 
@@ -264,7 +259,7 @@ A baseline describes one set of rules. `npm run baseline:status` (`scripts/basel
 | A     | T1, T2 | The chase record and the existing metrics on it (Sonnet) |
 | B     | T3, T4 | The wave's check, the observer price and the review      |
 
-Chunk B (2026-11-16): T3 and the conformance review are done; the T4 benchmark is deferred, so Phase 1 is not marked built.
+Chunk B (2026-11-16): T3 and the conformance review are done; the T4 benchmark read on 2026-12-02 (0.043 ms) completes Phase 1.
 
 ### Phase 2 - The shared run (built)
 
@@ -310,14 +305,14 @@ The run, the power and liveness read, and each plan's Baseline table.
 
 ## Task breakdown
 
-### Phase 1 - The taxonomy and the wave
+### Phase 1 - The taxonomy and the wave (built)
 
-| #   | Task                                                                                                                                                                                                                                                                                               | Nature       | Depends on |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
-| T1  | Add `js/evo/chase-outcome.js` and its tests; move the four existing chase metrics onto it with their values unchanged on a committed report's seeds. Built: `scene-approach.js` tallies each chase on the record; the four metrics read the same on a 4-seed replay                                | [judgement]  | -          |
-| T2  | Point the chase tasks of [training-stages.md](training-stages.md) T1, [chase-physics.md](chase-physics.md) T1 and [scent-trails.md](scent-trails.md) T1 at the record: one line in each task row, no new module. Built, with `scene-kinematics.js` (built ahead of this doc) moved onto the record | [mechanical] | T1         |
-| T3  | (built) When the seven plans' detector tasks are merged, check each new metric has its registry entry, tests and a written baseline prediction; list any plan left out of the read. Result under Wave check; it re-runs when body-genes' detectors land                                            | [mechanical] | T2         |
-| T4  | Price the wave (`bench.observe_ms@500`, base ref against head) - benchmark deferred, see Wave check; the conformance review of Phase 1 by a fresh agent, in parallel with `scripts/check.sh`, is done                                                                                              | [judgement]  | T3         |
+| #   | Task                                                                                                                                                                                                                                                                                                       | Nature       | Depends on |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
+| T1  | (built) Add `js/evo/chase-outcome.js` and its tests; move the four existing chase metrics onto it with their values unchanged on a committed report's seeds. Built: `scene-approach.js` tallies each chase on the record; the four metrics read the same on a 4-seed replay                                | [judgement]  | -          |
+| T2  | (built) Point the chase tasks of [training-stages.md](training-stages.md) T1, [chase-physics.md](chase-physics.md) T1 and [scent-trails.md](scent-trails.md) T1 at the record: one line in each task row, no new module. Built, with `scene-kinematics.js` (built ahead of this doc) moved onto the record | [mechanical] | T1         |
+| T3  | (built) When the seven plans' detector tasks are merged, check each new metric has its registry entry, tests and a written baseline prediction; list any plan left out of the read. Result under Wave check; it re-runs when body-genes' detectors land                                                    | [mechanical] | T2         |
+| T4  | (built: 0.043 ms on 2026-12-02, see The price of the wave) Price the wave (`bench.observe_ms@500`, base ref against head); the conformance review of Phase 1 by a fresh agent, in parallel with `scripts/check.sh`, is done                                                                                | [judgement]  | T3         |
 
 ### Phase 2 - The shared run (built)
 
@@ -329,7 +324,7 @@ The run, the power and liveness read, and each plan's Baseline table.
 | T8  | (built: 2026-11-26 from `E276`, see "Reviewed (T8, T9)") Run `eval:power --include-watch` and `metric:liveness` for every new metric; write the readings to the registry; regenerate [metrics.md](metrics.md); fill each served plan's Baseline table. Power and liveness from `E188` (`evals/power/defaults-floor-on-E188.json`) are written by T8a (the 12 liveness misses are triaged there)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | [mechanical] | T5, T7     |
 | T8a | (built) Triage the 12 liveness misses of `E188` and write power and liveness from it. Liveness (`metric-liveness --write` on the floor-on report): every miss gets `expectedFlat` with its event count; none is a detector bug. The two flora metrics (`eval.flora_patch_death_rate`, `eval.flora_seed_bank_occupancy_share`) are 0 on all 128 seeds, the intended value (no PatchDied); `eval.scout_alarm_lead_share` is live on 1 seed (alarm calls with a threat on 3); `eval.hunter_kill_rate_by_age.adult` and `eval.hunter_kill_rate_by_source.mate-hunter-parent` are live on 100, `eval.recruit_replaced_share.mate-hunter-parent` on 84, `eval.recruit_replaced_share.floor` on 25, `eval.bite_wish_with_other_in_jaws` on 106, `eval.pack_lift` on 112, `eval.style_lineage_share` on 113, `eval.refuge_crowding` on 107 and `eval.leak_flee_corr` on 109 (each a sample threshold or a rare birth source the defaults seldom reach). `eval.pack_prey_size_ratio` is live on 120 (the PR 478 fix). Power: `eval:power --include-watch --sizes 16,32,64` (the default sizes are 16 and 32, which is why E187 had no 64-seed power for any metric, `eval.hunter_catches_per_1k` included; it now reads MDE 0.5, 0.3 and 0.2 at 16, 32 and 64 seeds, false-positive rate 0.072 at 64), written with `metric-power-write --report`; the pinned tests were re-pinned only where the shift is the new data | [judgement]  | T8         |
 | T9  | (built: 2026-11-26, verdicts in each plan, see "Reviewed (T8, T9)") Read each plan's prediction against the table and write its verdict in that plan; conformance review of Phase 2 by a fresh agent, in parallel with `scripts/check.sh`; move the Status line                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | [judgement]  | T6, T8     |
-| T10 | Re-run T4's price (`bench.observe_ms@500`, base ref `7e1aacaa^` against head) on a quiet machine, with registries.md T13 (the same measurement); inside the 0.05 ms budget moves Phase 1 to `(built)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [mechanical] | T9         |
+| T10 | (built: 2026-12-02 with T4, 0.043 ms) Re-run T4's price (`bench.observe_ms@500`, base ref `7e1aacaa^` against head) on a quiet machine, with registries.md T13 (the same measurement); inside the 0.05 ms budget moves Phase 1 to `(built)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [mechanical] | T9         |
 
 ## Verification
 
