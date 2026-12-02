@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseHistory } from './lib/history.mjs';
-import { TREND_LABEL, planIssues } from './lib/trend-issues.mjs';
+import { TREND_LABEL, issueTitle, planIssues } from './lib/trend-issues.mjs';
 import { detectTrends } from './lib/trend.mjs';
 
 const USAGE = 'usage: trend [--history <file>] [--dry-run] [--run-url <url>]';
@@ -38,7 +38,7 @@ export function parseArgs(argv) {
  * @returns {string} its stdout
  * @throws {Error} when `gh` fails
  */
-function runGh(args) {
+export function runGh(args) {
     const result = spawnSync('gh', args, { encoding: 'utf8' });
     if (result.status !== 0) {
         throw new Error(`trend: gh ${args.slice(0, 2).join(' ')} failed: ${result.stderr || result.error?.message}`);
@@ -79,10 +79,11 @@ function describe(result) {
 
 /**
  * @param {string[]} argv the arguments
- * @param {{print: (text: string) => void, gh?: (args: readonly string[]) => string}} io output and the `gh` runner
+ * @param {{print: (text: string) => void, gh: (args: readonly string[]) => string}} [io] output and the `gh` runner
+ *   (default: the console and `gh` on the PATH, `runGh`)
  * @returns {number} the exit code (0: a flag is a finding, not a failure)
  */
-export function main(argv, { print, gh = runGh }) {
+export function main(argv, { print, gh } = { print: (text) => console.log(text), gh: runGh }) {
     const opts = parseArgs(argv);
     let text;
     try {
@@ -100,12 +101,14 @@ export function main(argv, { print, gh = runGh }) {
     if (flags.length === 0) {
         return 0;
     }
-    const actions = planIssues(flags, opts.dryRun ? [] : openIssues(gh), opts.runUrl);
+    if (opts.dryRun) {
+        new Set(flags.map(issueTitle)).forEach((title) => print(`would file ${title}`));
+        return 0;
+    }
+    const actions = planIssues(flags, openIssues(gh), opts.runUrl);
     for (const action of actions) {
         if (action.kind === 'skip') {
             print(`issue #${action.number} already has this range: ${action.title}`);
-        } else if (opts.dryRun) {
-            print(`would ${action.kind} ${action.kind === 'create' ? action.title : `#${action.number}`}`);
         } else if (action.kind === 'create') {
             const url = gh(['issue', 'create', '--label', TREND_LABEL, '--title', action.title, '--body', action.body]);
             print(`opened ${url.trim()}`);
@@ -118,10 +121,5 @@ export function main(argv, { print, gh = runGh }) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    try {
-        process.exitCode = main(process.argv.slice(2), { print: (text) => console.log(text) });
-    } catch (error) {
-        console.error(/** @type {Error} */ (error).message);
-        process.exitCode = 1;
-    }
+    process.exitCode = main(process.argv.slice(2));
 }

@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RECORDED, main } from '../scripts/history-append.mjs';
 import {
     alreadyRecorded,
@@ -88,6 +88,7 @@ describe('segments', () => {
         ['config', { config: { maxAgents: 200 } }],
         ['seeds', { seeds: 32 }],
         ['ticks', { ticks: 100000 }],
+        ['seed list', { firstSeed: 101 }],
     ])('starts a new segment when the %s changes', (_field, over) => {
         const lines = [at('a'), at('b'), at('c', over)];
         expect(segmentKey(lines[2])).not.toBe(segmentKey(lines[1]));
@@ -112,6 +113,14 @@ describe('segments', () => {
             ['a16', 'b16', 'c16'],
             ['a32', 'b32'],
         ]);
+    });
+
+    it('names a consecutive seed list by its span and any other by a hash', () => {
+        expect(segmentKey(at('a'))).toBe(
+            'policy=map-elites-v6 configHash=' + at('a').configHash + ' seeds=16 ticks=200000 seedList=1-16',
+        );
+        const odd = { ...at('a'), seedList: [3, 1, 2] };
+        expect(segmentKey(odd)).toMatch(/seedList=#\S+$/);
     });
 
     it('is empty for an empty history', () => {
@@ -155,6 +164,18 @@ describe('history-append CLI', () => {
         const check = ['--check', '--sha', 'abc', '--policy', 'map-elites-v6', '--history', history];
         expect(main([...check, '--seeds', '16'], out([]))).toBe(RECORDED);
         expect(main([...check, '--seeds', '32'], out([]))).toBe(0);
+    });
+
+    it('prints to the console by default', () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        main(['--check', '--sha', 'x', '--policy', 'p', '--seeds', '16', '--history', join(dir, 'none.jsonl')]);
+        expect(log).toHaveBeenCalledWith(expect.stringMatching(/x p 16 seeds not recorded$/));
+        const file = join(dir, 'today.json');
+        const history = join(dir, 'today.jsonl');
+        writeFileSync(file, JSON.stringify(report({ 'eval.diversity': 1 })));
+        main(['--report', file, '--history', history]);
+        expect(parseHistory(readFileSync(history, 'utf8'))[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        log.mockRestore();
     });
 
     it('fails loudly on a missing report, an unreadable file or an unknown flag', () => {

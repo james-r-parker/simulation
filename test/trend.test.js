@@ -1,11 +1,11 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appendLine, historyLine, segmentKey } from '../scripts/lib/history.mjs';
-import { main } from '../scripts/trend.mjs';
-import { issueTitle, planIssues, rangeMarker } from '../scripts/lib/trend-issues.mjs';
-import { detectTrends, distinctShas, segmentTrends, trendFamily } from '../scripts/lib/trend.mjs';
+import { main, runGh } from '../scripts/trend.mjs';
+import { issueBody, issueTitle, planIssues, rangeMarker } from '../scripts/lib/trend-issues.mjs';
+import { asReport, detectTrends, distinctShas, segmentTrends, trendFamily } from '../scripts/lib/trend.mjs';
 import { report } from './fixtures/history-report.mjs';
 
 const FOOD = 'eval.food_energy_per_1k';
@@ -137,6 +137,8 @@ describe('trend CLI', () => {
         run([10, 10, 7, 7]).reduce((text, line) => appendLine(text, line), ''),
     );
 
+    const quietIo = { print: () => {}, gh: runGh };
+
     it('opens an issue through gh, labelled eval-trend, with the run link', () => {
         /** @type {string[][]} */
         const calls = [];
@@ -167,7 +169,128 @@ describe('trend CLI', () => {
     });
 
     it('fails loudly on an unreadable history or an unknown flag', () => {
-        expect(() => main(['--history', join(dir, 'none.jsonl')], { print: () => {} })).toThrow(/cannot read/);
-        expect(() => main(['--bogus'], { print: () => {} })).toThrow(/unknown or incomplete argument --bogus/);
+        expect(() => main(['--history', join(dir, 'none.jsonl')], quietIo)).toThrow(/cannot read/);
+        expect(() => main(['--bogus'], quietIo)).toThrow(/unknown or incomplete argument --bogus/);
+    });
+});
+
+describe('trend edges', () => {
+    it('skips a segment with no decision metric at its seed count', () => {
+        expect(segmentTrends(run([10, 10, 7]), { family: () => [] }).skipped).toBe(
+            'no verified decision metric at 16 seeds',
+        );
+    });
+
+    it('compares a pooled metric by its cells', () => {
+        const lines = run([10, 10, 7, 7]).map((line) => {
+            const pooled = line.seedList.map((seed) => ({ num: line.metrics[FOOD].values[seed - 1] ?? 0, den: 1 }));
+            return { ...line, metrics: { ...line.metrics, [FOOD]: { ...line.metrics[FOOD], pooled } } };
+        });
+        expect(asReport(lines[0], [FOOD]).metrics[FOOD].pooled).toHaveLength(16);
+        expect(segmentTrends(lines).flags.map((f) => f.metric)).toEqual([FOOD]);
+    });
+
+    it('writes - for a missing number in the issue body', () => {
+        const [flag] = segmentTrends(run([10, 10, 7, 7])).flags;
+        const body = issueBody({ ...flag, effect: null, before: { mean: null, low: null, high: null } });
+        expect(body).toContain('| s0 | first | - [-, -] |');
+        expect(body).toContain('Effect at the newest sha: -.');
+        expect(body).toContain('Run: (local)');
+    });
+});
+
+describe('trend CLI with gh on the PATH', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'trend-gh-'));
+    const history = join(dir, 'history.jsonl');
+    const gh = join(dir, 'gh');
+    writeFileSync(
+        gh,
+        '#!/bin/sh\n[ -n "$GH_FAIL" ] && { echo boom >&2; exit 1; }\n[ "$2" = list ] && { echo "[]"; exit 0; }\necho https://x/issues/1\n',
+    );
+    chmodSync(gh, 0o755);
+    const path = process.env.PATH;
+    beforeEach(() => {
+        process.env.PATH = `${dir}:${path}`;
+    });
+    afterEach(() => {
+        process.env.PATH = path;
+        delete process.env.GH_FAIL;
+        vi.restoreAllMocks();
+    });
+
+    it('runs gh, printing to the console by default', () => {
+        writeFileSync(
+            history,
+            run([10, 10, 7, 7]).reduce((text, line) => appendLine(text, line), ''),
+        );
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        expect(main(['--history', history])).toBe(0);
+        expect(log).toHaveBeenLastCalledWith('opened https://x/issues/1');
+    });
+
+    it('names gh when it is not on the PATH', () => {
+        process.env.PATH = '/nonexistent';
+        expect(() => runGh(['issue', 'list'])).toThrow(/gh issue list failed: .*ENOENT/);
+    });
+
+    it('reads an open issue that has no body or comments', () => {
+        writeFileSync(
+            history,
+            run([10, 10, 7, 7]).reduce((text, line) => appendLine(text, line), ''),
+        );
+        const [flag] = segmentTrends(run([10, 10, 7, 7])).flags;
+        /** @type {string[][]} */
+        const calls = [];
+        const fakeGh = (/** @type {readonly string[]} */ args) => {
+            calls.push([...args]);
+            return args[1] === 'list' ? JSON.stringify([{ number: 5, title: issueTitle(flag) }]) : '';
+        };
+        main(['--history', history], { print: () => {}, gh: fakeGh });
+        expect(calls[1].slice(0, 3)).toEqual(['issue', 'comment', '5']);
+    });
+
+    it('names the gh command that failed', () => {
+        writeFileSync(
+            history,
+            run([10, 10, 7, 7]).reduce((text, line) => appendLine(text, line), ''),
+        );
+        process.env.GH_FAIL = '1';
+        expect(() => main(['--history', history], { print: () => {}, gh: runGh })).toThrow(
+            /gh issue list failed: boom/,
+        );
+    });
+
+    it('stops after printing when nothing is flagged, and reports an already-filed range', () => {
+        writeFileSync(
+            history,
+            run([10, 10]).reduce((text, line) => appendLine(text, line), ''),
+        );
+        /** @type {string[]} */
+        const quiet = [];
+        main(['--history', history], { print: (t) => quiet.push(t), gh: runGh });
+        expect(quiet.at(-1)).toMatch(/skipped: 2 distinct shas, need 3$/);
+        writeFileSync(
+            history,
+            run([10, 10, 10]).reduce((text, line) => appendLine(text, line), ''),
+        );
+        expect(
+            main(['--history', history], {
+                print: () => {},
+                gh: () => {
+                    throw new Error('no gh');
+                },
+            }),
+        ).toBe(0);
+        const lines = run([10, 10, 7, 7]);
+        writeFileSync(
+            history,
+            lines.reduce((text, line) => appendLine(text, line), ''),
+        );
+        const [flag] = segmentTrends(lines).flags;
+        const open = JSON.stringify([{ number: 3, title: issueTitle(flag), body: rangeMarker(flag), comments: [] }]);
+        /** @type {string[]} */
+        const printed = [];
+        main(['--history', history], { print: (t) => printed.push(t), gh: () => open });
+        expect(printed.at(-1)).toMatch(/^issue #3 already has this range/);
     });
 });

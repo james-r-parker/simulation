@@ -46,6 +46,12 @@ export function parseArgs(argv) {
     return /** @type {any} */ (out);
 }
 
+/** The console and today's UTC date. */
+const CONSOLE_IO = {
+    print: (/** @type {string} */ text) => console.log(text),
+    today: () => new Date().toISOString().slice(0, 10),
+};
+
 /**
  * @param {string} path a file
  * @returns {string} its contents, or '' when it does not exist (the first night)
@@ -55,23 +61,33 @@ function readOrEmpty(path) {
 }
 
 /**
+ * @param {ReturnType<typeof parseArgs>} opts the options of a `--check`
+ * @param {import('./lib/history.mjs').HistoryLine[]} lines the history
+ * @param {(text: string) => void} print the output
+ * @returns {number} `RECORDED` when the run is already in the history, else 0
+ */
+function checkRecorded(opts, lines, print) {
+    if (opts.sha === undefined || opts.policy === undefined || !Number.isInteger(opts.seeds)) {
+        throw new Error(`history-append: --check needs --sha, --policy and --seeds\n${USAGE}`);
+    }
+    const done = alreadyRecorded(lines, /** @type {any} */ (opts));
+    const state = done ? 'recorded' : 'not recorded';
+    print(`${opts.history}: ${lines.length} lines; ${opts.sha} ${opts.policy} ${opts.seeds} seeds ${state}`);
+    return done ? RECORDED : 0;
+}
+
+/**
  * @param {string[]} argv the arguments
- * @param {{print: (text: string) => void, today: () => string}} io output and the date source
+ * @param {{print: (text: string) => void, today: () => string}} [io] output and the date source (default: the console
+ *   and today's UTC date)
  * @returns {number} the exit code
  */
-export function main(argv, { print, today }) {
+export function main(argv, { print, today } = CONSOLE_IO) {
     const opts = parseArgs(argv);
     const text = readOrEmpty(opts.history);
     const lines = parseHistory(text);
     if (opts.check) {
-        if (opts.sha === undefined || opts.policy === undefined || !Number.isInteger(opts.seeds)) {
-            throw new Error(`history-append: --check needs --sha, --policy and --seeds\n${USAGE}`);
-        }
-        const done = alreadyRecorded(lines, /** @type {any} */ (opts));
-        print(
-            `${opts.history}: ${lines.length} lines; ${opts.sha} ${opts.policy} ${opts.seeds} seeds ${done ? 'recorded' : 'not recorded'}`,
-        );
-        return done ? RECORDED : 0;
+        return checkRecorded(opts, lines, print);
     }
     if (opts.report === undefined) {
         throw new Error(`history-append: --report is required\n${USAGE}`);
@@ -94,13 +110,5 @@ export function main(argv, { print, today }) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    try {
-        process.exitCode = main(process.argv.slice(2), {
-            print: (text) => console.log(text),
-            today: () => new Date().toISOString().slice(0, 10),
-        });
-    } catch (error) {
-        console.error(/** @type {Error} */ (error).message);
-        process.exitCode = 1;
-    }
+    process.exitCode = main(process.argv.slice(2));
 }

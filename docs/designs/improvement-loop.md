@@ -63,9 +63,10 @@ Tier 3 keeps its own job and its 60-minute budget.
 **History line.** `scripts/history-append.mjs` appends one JSON line to `evals/history.jsonl` on the orphan branch
 `eval-history`: `date`, `sha`, `policy`, `configHash`, `seeds`, `ticks`, the report's per-seed values for every
 metric, and each metric's mean with its 95% interval from `bootstrapInterval` (`js/evo/compare.js`). A **segment** is
-a run of lines with the same `policy`, `configHash`, `seeds` and `ticks` within its **lane**, the lines of one `policy` and
+a run of lines with the same `policy`, `configHash`, `seeds`, `ticks` and seed list (reports on other seeds do not
+pair) within its **lane**, the lines of one `policy` and
 `seeds`: the 16- and 32-seed nightlies interleave, so a line of another lane neither joins nor breaks a segment, while a
-line of the same lane with another `configHash` or `ticks` ends it. A pooled metric's line keeps the report's `pooled`
+line of the same lane with another `configHash`, `ticks` or seed list ends it. A pooled metric's line keeps the report's `pooled`
 cells and its ratio-of-sums mean, with no interval, so the trend check compares it as `eval:compare` does.
 
 **Trend.** `scripts/trend.mjs` compares, within the newest segment, the newest line with the segment's first line

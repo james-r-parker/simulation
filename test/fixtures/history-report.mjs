@@ -8,11 +8,15 @@ const jitter = (/** @type {number} */ i) => ((i * 7) % 5) * 0.01;
 
 /**
  * @param {Record<string, number | null>} levels each metric's level (null: the metric is null on every seed)
- * @param {{sha?: string, seeds?: number, ticks?: number, policy?: string, config?: Record<string, unknown>}} [over]
+ * @param {{sha?: string, seeds?: number, firstSeed?: number, ticks?: number, policy?: string,
+ *   config?: Record<string, unknown>}} [over]
  * @returns {Record<string, any>} a report whose metrics sit at their level times (1 + the jitter)
  */
-export function report(levels, { sha = 'aaa', seeds = 16, ticks = 200000, policy = 'map-elites-v6', config = CONFIG } = {}) {
-    const seedList = Array.from({ length: seeds }, (_, i) => i + 1);
+export function report(
+    levels,
+    { sha = 'aaa', seeds = 16, firstSeed = 1, ticks = 200000, policy = 'map-elites-v6', config = CONFIG } = {},
+) {
+    const seedList = Array.from({ length: seeds }, (_, i) => i + firstSeed);
     const metrics = Object.fromEntries(
         Object.entries(levels).map(([name, level]) => {
             const values = seedList.map((_, i) => (level === null ? null : level * (1 + jitter(i))));

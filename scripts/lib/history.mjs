@@ -2,9 +2,10 @@
 // `eval-history` branch, and the segments the trend check compares within. Pure: the CLI reads and writes the files.
 import { bootstrapInterval } from '../../js/evo/compare.js';
 import { validateReport } from '../../js/evo/report.js';
+import { configHash } from '../../js/sim/config.js';
 
-/** The fields that start a new segment when any of them changes. */
-export const SEGMENT_FIELDS = Object.freeze(['policy', 'configHash', 'seeds', 'ticks']);
+/** The fields that start a new segment when any of them changes (`seedList`: reports on other seeds do not pair). */
+export const SEGMENT_FIELDS = Object.freeze(['policy', 'configHash', 'seeds', 'ticks', 'seedList']);
 
 const LINE_FIELDS = Object.freeze(['date', 'sha', ...SEGMENT_FIELDS, 'metrics']);
 
@@ -99,11 +100,24 @@ export function parseHistory(text) {
 }
 
 /**
- * @param {Pick<HistoryLine, 'policy' | 'configHash' | 'seeds' | 'ticks'>} line a history line
+ * @param {Pick<HistoryLine, 'policy' | 'configHash' | 'seeds' | 'ticks' | 'seedList'>} line a history line
  * @returns {string} the key its segment shares
  */
 export function segmentKey(line) {
-    return SEGMENT_FIELDS.map((field) => `${field}=${line[/** @type {'policy'} */ (field)]}`).join(' ');
+    return SEGMENT_FIELDS.map((field) =>
+        field === 'seedList'
+            ? `seedList=${seedSpan(line.seedList)}`
+            : `${field}=${line[/** @type {'policy'} */ (field)]}`,
+    ).join(' ');
+}
+
+/**
+ * @param {readonly number[]} seeds a seed list
+ * @returns {string} `first-last` for a consecutive run, else a hash of the list
+ */
+function seedSpan(seeds) {
+    const consecutive = seeds.every((seed, i) => i === 0 || seed === seeds[i - 1] + 1);
+    return consecutive && seeds.length > 0 ? `${seeds[0]}-${seeds[seeds.length - 1]}` : `#${configHash({ seeds })}`;
 }
 
 /**

@@ -42,7 +42,7 @@ describe('nightly dry run', () => {
         expect(printed.filter((line) => line.includes('FLAG'))).toEqual([
             expect.stringMatching(new RegExp(`^  FLAG ${FOOD}: .* \\(s0\\.\\.s3\\)$`)),
         ]);
-        expect(printed.filter((line) => line.startsWith('would create'))).toHaveLength(1);
+        expect(printed.filter((line) => line.startsWith('would file'))).toHaveLength(1);
         expect(printed[0]).toBe(`read ${history}: 12 lines, 3 segments`);
     });
 });
