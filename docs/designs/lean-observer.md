@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phase 1 is built and reviewed (T6, 2026-11-26); the one open item is the `npm run perf:browser` comparison (T7), which needs a GPU Chrome the build machine lacks.
 **Validated:** 3f8bf122 (2026-11-12)
-**Scheduled by:** [metric-noise.md](metric-noise.md) step 3 - one task left (T6); the lean observer is what training episodes run on (training-loop.md T31)
+**Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - one task left (T6); the lean observer is what training episodes run on (training-loop.md T31)
 
 The app's sim worker builds the full eval observer (`buildRun` in [host-world.js](../../js/worker/host-world.js) calls
 `createObserver`) and feeds it every tick through `feedPolicy` in [feed-policy.js](../../js/evo/feed-policy.js). The

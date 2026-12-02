@@ -1,8 +1,6 @@
 # Registries
 
-**Status:** In progress - All three phases are built and reviewed (T12, 2026-11-26): the events, spec names, per-slot state and the 46 scene detectors are each one declared list with contract tests; Phase 2 is body-genes.md T6a. Open: the `bench.observe_ms@500` reading (T13), taken with detector-baseline.md T4 on a quiet machine.
-**Validated:** 23e8cc66 (2026-11-21)
-**Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - the detector interface is built before metric-noise.md Phase 6 adds the role metrics, since each detector added today touches 12 to 22 files
+**Status:** Implemented - the events, spec names, per-slot state, the brain's inputs and outputs (`BRAIN_IO`) and the 46 scene detectors are each one declared list with contract tests; the detector refactor kept `bench.observe_ms@500` within the `bench-check` margin (+4.0%, T13, 2026-12-02).
 
 > Companion to [body-genes.md](body-genes.md) (the lane catalogue and the trait registry) and [status-effects.md](status-effects.md) (the effects registry), which follow the same pattern.
 
@@ -100,7 +98,7 @@ A detector is a module with one shape, and the observer loops over a list of the
 | ----- | -------- | ------- |
 | A     | T1 to T5 | Sonnet  |
 
-### Phase 2 - The brain's inputs and outputs
+### Phase 2 - The brain's inputs and outputs (built)
 
 **Targets:** none - built as [body-genes.md](body-genes.md) T6a inside that doc's layout change; this doc holds the schema's shape
 
@@ -124,7 +122,7 @@ A fresh review of Phases 1 to 3 against the code on `docs/metric-noise-step-revi
 
 - **Built as claimed.** `DETECTORS` in `js/evo/detectors.js` holds 46 detectors (the Status said 42; `LEAN_DETECTORS` is `style` and `terrain`); `js/evo/observer-scenes.js` is gone; `observer-detectors.js` dispatches by event name and a throwing handler is reported as `detector <name> reading <event>`; the contract test holds each detector's `metrics()` keys to the registry entries of its `modules`, `onSlotFree`, the event names, `SOURCE_BY_MODULE` and `metric-names.json`. Phase 1: `EVENTS`, `drainEvents` as the one emitter, `js/sim/specs.js`, `hashed` and `kernels` on `agentSpecs` (`js/sim/agent-arrays.js`) and the generated `docs/log-events.md` and `docs/config-keys.md` all exist; no bare event offset or local spec constant is left under `js/`.
 - **Doc drift fixed.** The Status count, the systems map's Detectors row (still "spread") and T1 to T5 (built, unmarked) were stale. The "As built" text names `js/evo/observer-scenes-events.js`, which no longer exists: its event pass became the detectors' `on` maps.
-- **Not re-verified here.** The byte-identical 2-seed eval report and the unchanged goldens are the build PRs' evidence (no run was repeated). The `bench.observe_ms@500` reading was never taken: no baseline reading is committed, and it needs a quiet machine, so it is T13 and the one open item.
+- **Not re-verified here.** The byte-identical 2-seed eval report and the unchanged goldens are the build PRs' evidence (no run was repeated). The `bench.observe_ms@500` reading was taken later as T13 (2026-12-02): PR 588 (the detector refactor) against its first parent, `npm run bench -- --policy map-elites-v6 --sizes=500 --json`, five alternating runs each under the CPU lock on a quiet machine (`evals/decisions/registries-T13/`). Observe median 0.1328 to 0.1381 ms (+4.0%), step median 2.124 to 2.136 ms (+0.6%), inside the 15% `bench-check` margin, so Phase 3's Target is met.
 - **Detector readings.** No detector read wrong in this review; the contract test covers key sets, not values (values are the metric-registry source tests).
 - **Stale comment, not fixed.** `js/evo/scene-disease.js` still says "fed by `observer-scenes.js`".
 
@@ -165,23 +163,23 @@ A fresh review of Phases 1 to 3 against the code on `docs/metric-noise-step-revi
 | T4  | (built) Add `hashed` and the kernel list to `agentSpecs`, derive the hash list and the WASM pointer tables from it in today's order, with the contract test; generate the config key table from the defaults and rules | [judgement]  | -          |
 | T5  | (built) Conformance review of Phase 1 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                            | [judgement]  | T2, T3, T4 |
 
-### Phase 2 - The brain's inputs and outputs
+### Phase 2 - The brain's inputs and outputs (built)
 
 | #   | Task                                                                                                                                                                                          | Nature      | Depends on |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
 | T6  | (built) Write `BRAIN_IO` and build every offset, count and label from it, as [body-genes.md](body-genes.md) T6a (the task is that doc's; this row tracks it here; body-genes.md T6a is built) | [judgement] | T5         |
 | T7  | (built) Conformance review of Phase 2 with the body-genes Phase 1 review (body-genes.md T5 is built, so it covered T6a)                                                                       | [judgement] | T6         |
 
-### Phase 3 - Detectors
+### Phase 3 - Detectors (built)
 
-| #   | Task                                                                                                                                                                                                                                                                                | Nature       | Depends on |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
-| T8  | (built) Add `js/evo/detectors.js`, the detector shape and the observer's loop with event dispatch, with the contract test on three moved detectors; a byte-identical eval report                                                                                                    | [judgement]  | T2         |
-| T9  | (built) Move the hunter and chase scene modules to the shape, a family to a commit, each with a byte-identical report                                                                                                                                                               | [mechanical] | T8         |
-| T10 | (built) Move the ecology, social, brain and world scene modules the same way; delete `js/evo/observer-scenes.js` and the hand wiring                                                                                                                                                | [mechanical] | T9         |
-| T11 | (built) Hold `SOURCE_BY_MODULE` and `test/fixtures/metric-names.json` to the detectors (a generated table is an import cycle); give the role scenes of [role-budget.md](role-budget.md) and the drills one `stageArena`. The one scenario entry shape is deferred to role-budget.md | [judgement]  | T10        |
-| T12 | (built: reviewed 2026-11-26, see "Reviewed (T12)") Conformance review of Phase 3 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                              | [judgement]  | T11        |
-| T13 | Read `bench.observe_ms@500` (and `bench.step_ms@500`) on a base-ref and a head run under the CPU lock, once with detector-baseline.md T4 (the same measurement, over both waves); inside the `bench-check` margin closes Phase 3's Target                                           | [mechanical] | T12        |
+| #   | Task                                                                                                                                                                                                                                                                                                         | Nature       | Depends on |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ---------- |
+| T8  | (built) Add `js/evo/detectors.js`, the detector shape and the observer's loop with event dispatch, with the contract test on three moved detectors; a byte-identical eval report                                                                                                                             | [judgement]  | T2         |
+| T9  | (built) Move the hunter and chase scene modules to the shape, a family to a commit, each with a byte-identical report                                                                                                                                                                                        | [mechanical] | T8         |
+| T10 | (built) Move the ecology, social, brain and world scene modules the same way; delete `js/evo/observer-scenes.js` and the hand wiring                                                                                                                                                                         | [mechanical] | T9         |
+| T11 | (built) Hold `SOURCE_BY_MODULE` and `test/fixtures/metric-names.json` to the detectors (a generated table is an import cycle); give the role scenes of [role-budget.md](role-budget.md) and the drills one `stageArena`. The one scenario entry shape is deferred to role-budget.md                          | [judgement]  | T10        |
+| T12 | (built: reviewed 2026-11-26, see "Reviewed (T12)") Conformance review of Phase 3 by a fresh agent, in parallel with `scripts/check.sh`                                                                                                                                                                       | [judgement]  | T11        |
+| T13 | (built: 2026-12-02, see Reviewed (T12): +4.0% observe, +0.6% step) Read `bench.observe_ms@500` (and `bench.step_ms@500`) on a base-ref and a head run under the CPU lock, once with detector-baseline.md T4 (the same measurement, over both waves); inside the `bench-check` margin closes Phase 3's Target | [mechanical] | T12        |
 
 ## Verification
 
