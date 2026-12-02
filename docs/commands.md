@@ -130,6 +130,10 @@ The digest under its `✗` line, then `.checklogs/<gate>.log` (kept until the ne
 
 `npm test`; one file: `npx vitest run <file>`; one test: `npx vitest run -t '<name>'`
 
+### Watch mode
+
+`npm run test:watch` (Vitest watch mode; `npm run format:check` is Prettier without writing)
+
 ### Only the fast tests (no `*.slow.test.js`)
 
 `TEST_SCOPE=fast npx vitest run`
@@ -192,6 +196,10 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 `npm run replay -- --seed <n> --ticks <n>` (`--config <file.json>`, `--dump <tick>`, `--level debug`, `--check-invariants`, `--policy <name>`, `--follow <genomeId>`); logs go to `.sim/logs/<runId>.jsonl`
 
+### Take the README screenshots
+
+`npm run screenshots` (`--seed <n>`, `--hero-seed <n>` (3), `--tick <n>`, `--out <dir>`, `--cdp=<url>` for a GPU Chrome, `--headed`, `--no-hero`; runs the app at a fixed seed and 1920x1080 to an exact tick and writes the overview, charts, inspector and insights WebP stills, each under 400 KiB, then the hero clip; docs/designs/v6-tidy-up-and-docs.md)
+
 ### Cut the scene reel of a world
 
 `npm run reel -- --seed <n> --ticks <t> --out <dir>` (`--config <file.json>` (config overrides, as `replay --config` reads), `--policy <name>|live`, `--headed`; runs the app headless in Chromium at x8 on the browser smoke's session (`scripts/lib/browser-session.mjs`), pauses at the tick, and writes the best 10 s clip of each scene seen (`<scene>-<tick>.webm`, 6 s before the moment and 4 s after) and `reel.json` (`scene`, `tick`, `score`, `file` per clip, and `endTick`, `recording`); a scene that never showed has no clip; about 15 s for 2000 ticks; on the WebGL2 software path the look differs from the real GPU, the reel shows behaviour, not the look; a detector's companion, never fitness; docs/designs/ambient-display.md)
@@ -211,6 +219,14 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 ### Measure eval power from one report
 
 `npm run eval:power -- <report.json>` (`--splits`, `--power-splits`, `--sizes`, `--metrics`, `--include-watch` (also measures `watch` metrics, scoring each in its intended direction from the `intended` field of the metric registry, `js/evo/metric-registry/`), `--json`; false-positive rate and detectable change per metric from split resampling, no new runs)
+
+### Food eaten against food offered
+
+`npm run food:ratio` (`--seeds <n>` (8), `--ticks <t>` (200000), `--seed-offset <k>`, `--workers <n>`, `--json`; plant meals per tick, energy stored per meal and the `foodRegrowPerArea` whose supply equals the eaten rate; docs/designs/carrying-capacity.md)
+
+### Which metrics are live in a report
+
+`node scripts/metric-liveness.mjs <report.json> [--write]` (`npm run metric:liveness`; per-metric null share and distinct values; `--write` regenerates `js/evo/metric-registry/liveness.js`; docs/designs/metric-trust.md)
 
 ### Print a plan's Baseline table
 
@@ -316,7 +332,7 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 ### Regenerate the design index
 
-`node scripts/designs-index.mjs --write`
+`node scripts/designs-index.mjs --write` (`npm run designs:index` is the same script; `--check` fails when the index is stale)
 
 ### Regenerate the metrics table
 
