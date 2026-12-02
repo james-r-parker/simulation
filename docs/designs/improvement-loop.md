@@ -1,6 +1,6 @@
 # Improvement loop
 
-**Status:** In progress - Phase 1: T1 (nightly history), T2 (trend check) and T5a (ledger prediction fields) built; next T1b (runner bench), then T3 to T7.
+**Status:** In progress - Phase 1 is built (nightly eval history and trend check, experiment.yml, ledger prediction fields, the improve-weekly skill and routine); it goes live after the Setup steps (eval-history branch, labels, weekly issue, routine). Next: Phase 2, config sweeps.
 **Validated:** 800030bc (2026-12-02)
 **Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - automates measuring and proposing once the headlines (Phase 5) say what a result is
 **Depends on:** [evolution-evals.md](evolution-evals.md), [evolution-rework.md](evolution-rework.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), [world-balance.md](world-balance.md), [deployment-and-community.md](deployment-and-community.md)
@@ -174,7 +174,7 @@ The `main` ruleset exists.
 
 ## Phases
 
-### Phase 1 - Nightly history, trends and the weekly routine
+### Phase 1 - Nightly history, trends and the weekly routine (built)
 
 **Targets:** none - process; the loop measures, it changes no metric itself
 
@@ -214,7 +214,7 @@ dashboard steps.
 
 ## Task breakdown
 
-### Phase 1 - Nightly history, trends and the weekly routine
+### Phase 1 - Nightly history, trends and the weekly routine (built)
 
 | #   | Task                                                                                                                                                                                             | Nature       | Depends on                       |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | -------------------------------- |
