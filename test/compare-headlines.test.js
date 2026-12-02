@@ -7,7 +7,7 @@ const row = (metric) => ({ metric });
 describe('splitHeadlines', () => {
     const rows = [
         row('eval.food_energy_per_1k@20k'),
-        row('eval.hunt_abort_rate'),
+        row('eval.chase_giveup_share'),
         row('eval.alarm_lift'),
         row('eval.hunter_catches_per_1k_settled'),
         row('eval.herd_animals'),
@@ -17,7 +17,7 @@ describe('splitHeadlines', () => {
         const { head, rest } = splitHeadlines(rows, []);
         expect(head.map((r) => r.metric)).toEqual([
             'eval.food_energy_per_1k@20k',
-            'eval.hunt_abort_rate',
+            'eval.chase_giveup_share',
             'eval.hunter_catches_per_1k_settled',
             'eval.herd_animals',
         ]);

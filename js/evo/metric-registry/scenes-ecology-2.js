@@ -2,6 +2,19 @@
 
 import { entry } from './entry.js';
 
+/** The fields the two ring-exit metrics share; why they miss the liveness bar on E305. */
+const RING_EXITS_FLAT =
+    'Null under 20 ring exits after burn-in: 17 of 128 floor-on seeds on E305 (season 13, 2 on E279), mostly small worlds (mean population 165 against 186); it reads where prey use the rings.';
+const RING_EXITS = /** @type {const} */ ({
+    module: 'js/evo/scene-refuge.js',
+    scenes: ['Refuge'],
+    direction: 'watch',
+    intended: 'higher',
+    nullWhen: ['fewer than 20 ring exits after burn-in'],
+    expectedFlat: RING_EXITS_FLAT,
+    arithmetic: 'test/evo/scene-refuge.test.js',
+});
+
 export const SCENES_ECOLOGY_2 = {
     'eval.carcass_hunter_share': entry('scenes-ecology', {
         module: 'js/evo/scene-herd-metrics.js',
@@ -277,25 +290,15 @@ export const SCENES_ECOLOGY_2 = {
         arithmetic: 'test/evo/scene-refuge.test.js',
     }),
     'eval.refuge_dwell_ticks': entry('scenes-ecology', {
-        module: 'js/evo/scene-refuge.js',
-        scenes: ['Refuge'],
+        ...RING_EXITS,
         meaning: 'How long prey stay in a ring per visit.',
         counts: 'Median ticks from a ring entry to the following exit, over visits whose entry was sampled.',
         unit: 'ticks',
-        direction: 'watch',
-        intended: 'higher',
-        nullWhen: ['fewer than 20 ring exits after burn-in'],
-        arithmetic: 'test/evo/scene-refuge.test.js',
     }),
     'eval.refuge_exit_fed': entry('scenes-ecology', {
-        module: 'js/evo/scene-refuge.js',
-        scenes: ['Refuge'],
+        ...RING_EXITS,
         meaning: 'How often prey eat shortly after leaving a ring.',
         counts: "Ring exits followed by a meal within REFUGE_WINDOW ticks over all ring exits (an open watch at the agent's death counts as a miss).",
         unit: 'share',
-        direction: 'watch',
-        intended: 'higher',
-        nullWhen: ['fewer than 20 ring exits after burn-in'],
-        arithmetic: 'test/evo/scene-refuge.test.js',
     }),
 };

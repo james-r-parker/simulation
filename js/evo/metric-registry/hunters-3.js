@@ -210,6 +210,8 @@ export const HUNTERS_3 = {
         direction: 'watch',
         intended: 'higher',
         nullWhen: ['under 10 pack kills or under 10 solo kills'],
+        expectedFlat:
+            'Null under 10 pack kills or 10 solo kills, as where hunters die out: 25 of 128 floor-on seeds on E305 (season 13, 10 on E279); it reads where hunters persist.',
         arithmetic: 'test/evo/scene-pack-lift.test.js',
         source: 'test/evo/metric-source-hunter-chases.test.js',
     }),

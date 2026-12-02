@@ -1,10 +1,11 @@
 // The pooled share registry entries: complete fields, real module and source tests, and each pooled name beside its old
-// one with the old unit, direction, intended direction, module and scenes. Measured on E279, each with its own power.
+// one with the old unit, direction, intended direction, module and scenes. Measured on E305, each with its own power.
 
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { METRICS } from '../../../js/evo/metric-registry/index.js';
 import { SHARES_POOLED } from '../../../js/evo/metric-registry/shares-pooled.js';
+import { metricStatus } from '../../../js/evo/metric-registry/status.js';
 
 const ROOT = new URL('../../../', import.meta.url);
 // reads: js/evo/scene-eat.js, js/evo/scene-herd-metrics.js, js/evo/metrics.js, js/evo/scene-terrain.js
@@ -32,16 +33,23 @@ describe('shares-pooled registry entries', () => {
         expect(readFileSync(new URL(e.tests.arithmetic, ROOT), 'utf8')).toContain(name.replace(/^eval\./, ''));
     });
 
-    it.each(Object.keys(SHARES_POOLED))('%s is measured on E279 with its own power reading', (name) => {
+    it.each(Object.keys(SHARES_POOLED))('%s is measured on E305 with its own power reading', (name) => {
         const e = at(name);
         expect(e.liveness).not.toBeNull();
         expect(e.power).not.toBeNull();
         expect(e.power).not.toEqual(at(name.replace(/_pooled$/, '')).power);
     });
 
-    it('verifies the pooled carcass hunter share at 32 seeds: 0.05 absolute where the per-seed share needs 0.10 at 64', () => {
+    it('verifies the pooled carcass hunter share at 64 seeds on E305: 0.05 absolute where the per-seed share needs 0.15', () => {
         const pooled = at('eval.carcass_hunter_share_pooled');
-        expect([pooled.power.mde32, pooled.power.mde64, pooled.minSeeds]).toEqual([0.05, 0.05, 32]);
-        expect(at('eval.carcass_hunter_share').power.mde64).toBe(0.1);
+        expect([pooled.power.mde32, pooled.power.mde64, pooled.minSeeds]).toEqual([0.075, 0.05, 64]);
+        expect(at('eval.carcass_hunter_share').power.mde64).toBe(0.15);
+    });
+
+    it('leaves the pooled food contact share unverified: its 0.03 at 64 seeds is 70% of its 0.043 level (D9)', () => {
+        const pooled = at('eval.food_contact_bite_share_pooled');
+        expect(pooled.power.mde64).toBe(0.03);
+        expect(pooled.power.referenceMean).toBeLessThan(0.05);
+        expect(metricStatus(pooled)).toBe('unverified');
     });
 });

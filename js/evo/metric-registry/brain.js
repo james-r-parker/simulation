@@ -142,6 +142,8 @@ export const BRAIN = {
         counts: 'Mean over checkpoints of the standard deviation of lineage mean leak (lineages with at least 2 sampled agents, at least 3 such lineages); needs 5 checkpoints.',
         unit: 'rate',
         nullWhen: ['fewer than MIN_SPREAD_CHECKPOINTS checkpoints with MIN_LINEAGES qualifying lineages'],
+        expectedFlat:
+            'Null under 5 checkpoints with 3 qualifying lineages: 23 of 128 floor-on seeds on E305 (season 13, 10 on E279), mostly small worlds; it reads where several lineages coexist.',
     }),
     'eval.hidden_persistence': memoryEntry({
         meaning: 'How much of a hidden row survives 16 ticks.',
@@ -169,6 +171,8 @@ export const BRAIN = {
         direction: 'watch',
         intended: 'higher',
         nullWhen: ['fewer than MIN_LIVES lives of at least MIN_LIFE_TICKS ticks'],
+        expectedFlat:
+            '0 on 123 of 128 floor-on seeds on E305 (5 seeds differ, 8 on E279): a memory output that varies without persisting is rare at the defaults; it moves with memory use.',
         arithmetic: 'test/evo/metrics-brain.test.js',
         source: 'test/evo/metric-source-brain-memory.test.js',
     }),

@@ -132,7 +132,20 @@ describe('meetsPowerBar', () => {
         expect(at('ticks', power(0.1, 0.21))).toBe(false);
     });
 
-    it('compares the detectable change of a share with an absolute 0.05, whatever the mean', () => {
+    it('reads a live share whose mean is under the 0.05 share bar against the relative 0.20 (E305: eval.herd_carcass_meal_share_pooled, mean 0.0136, passed at 0.03 absolute)', () => {
+        expect(at('share', power(0, 0.03, 0.0136))).toBe(false);
+        expect(at('share', power(0.05, 0.002, 0.0136))).toBe(true);
+        expect(at('share', power(0.05, 0.003, 0.0136))).toBe(false);
+        expect(at('share', power(0.05, 0.05, 0.05))).toBe(true);
+    });
+
+    it('keeps the absolute share bar for a flat share or one whose mean is 0, which reads flat (metric-noise T29)', () => {
+        expect(at('share', power(0, 0.02, 0))).toBe(true);
+        const flat = { unit: 'share', expectedFlat: 'the effect is off at the defaults', power: power(0, 0.02, 7e-8) };
+        expect(meetsPowerBar(flat, 16)).toBe(true);
+    });
+
+    it('compares the detectable change of a share of mean at least 0.05 with an absolute 0.05', () => {
         expect(at('share', power(0.05, 0.05, 0.1))).toBe(true);
         expect(at('share', power(0.05, 0.05, 0.9))).toBe(true);
         expect(at('share', power(0.05, 0.075, 0.9))).toBe(false);

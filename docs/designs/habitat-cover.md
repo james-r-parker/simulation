@@ -140,7 +140,9 @@ Chunks:
 
 ### Phase 2 - Habitat on the patch rims
 
-**Targets:** eval.prey_cover_distance, eval.prey_within_dash_share, eval.refuge_use_under_threat, eval.refuge_prey_use_under_threat, eval.refuge_episode_entry, eval.refuge_bite_deficit, eval.refuge_exit_fed, eval.population_mean, eval.predators_at_end, eval.hunter_kill_conversion_by_age.1k-2k
+**Targets:** eval.prey_cover_distance, eval.prey_within_dash_share, eval.refuge_use_under_threat, eval.refuge_prey_use_under_threat, eval.refuge_episode_entry, eval.refuge_bite_deficit, eval.population_mean, eval.predators_at_end, eval.hunter_kill_conversion_by_age.1k-2k
+
+Also read, judged only when prey use the rings (it is null under 20 ring exits, 17 of 128 floor-on seeds on E305): eval.refuge_exit_fed.
 
 Also read, judged only on seeds where a refuge ring holds a threatened prey (null on 21 of 128 at the defaults, E276): eval.refuge_crowding.
 
@@ -152,7 +154,7 @@ rises from about 0.02 to 0.13 to between 0.35 and 0.6 (the floor is the 28 to 45
 `eval.refuge_use_under_threat` rises from -0.002 to between +0.01 and +0.04, as a flight now ends in a ring for the
 prey that stand in a patch; `eval.refuge_bite_deficit` stays near 0.12. With `refugePerPatch` 2 (32 rings) reach rises
 again and the detector more, with the cost that more rock stands in the patches. With `coverFoodFree` on the leak back
-out to feed (`eval.refuge_exit_fed`) rises and ring use when calm falls, so the threatened-minus-calm difference rises.
+out to feed (`eval.refuge_exit_fed`, judged only when prey use the rings) rises and ring use when calm falls, so the threatened-minus-calm difference rises.
 `refugeSense` makes little difference at this range. The guard to watch is the hunters: a ring on every patch rim also
 shelters prey from the hunters that work the patches, and `eval.hunter_kill_conversion_by_age.1k-2k` may drop. If it drops
 below 80% of the defaults arm the arm is dropped and a smaller `refugePerPatch` is the fallback. The scene bar is
