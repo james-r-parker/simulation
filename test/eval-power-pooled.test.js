@@ -113,6 +113,8 @@ describe('a report with no pooled metric', () => {
             .digest('hex');
         // Re-pinned 2026-11-26 (metric-noise D8): the interval is studentised at every size, which moves the compare
         // rows' intervals; the pre-change digest was 886130957f36ada3669a8c664b8fcd0c28c2d778ce1eccbaa1d06e6289d49493.
-        expect(digest).toBe('ed917e6281cf7ba2037e7271feaa486a47a8df70dfc8f44280199eb39caeac4f');
+        // Re-pinned 2026-12-02 (the E305 baseline re-read): only a row's registry minSeeds moves (32 to 16); the
+        // computed rows are unchanged. The digest before was ed917e6281cf7ba2037e7271feaa486a47a8df70dfc8f44280199eb39caeac4f.
+        expect(digest).toBe('f83206dea4a4fd765e410cbd35dc6596ed1c4dbe0bda7b36952c87fbd641b293');
     });
 });

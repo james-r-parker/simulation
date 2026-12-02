@@ -12,7 +12,7 @@
   "after": "evals/power/defaults-floor-on-E305.json and defaults-floor-off-E305.json",
   "verdicts": {},
   "effect": "no-difference",
-  "note": "strike_miss_energy_ratio_pooled detects 0.2/0.15/0.1 rel at 16/32/64 against the old 0.75/0.3/0.2 (floor on; off 0.2/0.15/0.1 against 0.75/0.5/0.3), FP near 0.05: pooling pays. herd_carcass_meal_share_pooled reads FP 0 and MDE 0.03 abs at every size, but its level is 0.0136, so the bar is over twice the share: an artefact, not a gain. gap_crossers_pooled gains nothing (1 rel against 0.75). All three stay unverified until the baseline is re-read on E305 (season 13).",
+  "note": "strike_miss_energy_ratio_pooled detects 0.2/0.15/0.1 rel at 16/32/64 against the old 0.75/0.3/0.2 (floor on; off 0.2/0.15/0.1 against 0.75/0.5/0.3), FP near 0.05: pooling pays. herd_carcass_meal_share_pooled reads FP 0 and MDE 0.03 abs at every size, but its level is 0.0136, so the bar is over twice the share: an artefact, not a gain. gap_crossers_pooled gains nothing (1 rel against 0.75). All three stay unverified until the baseline is re-read on E305 (season 13). Re-read (2026-12-02): E305 is the shared baseline; 181 of 457 verified. The strike-miss twin is verified at 16 seeds; the herd carcass twin stays unverified under D9 (a share under the 0.05 bar reads against the relative 0.20; 29 shares lose verified). Season 13 worlds are smaller (population 165 against 186; 54 of 128 seeds end hunterless, 46 on E279).",
   "kind": "characterisation",
   "beforePolicy": "map-elites-v6",
   "afterPolicy": "map-elites-v6",

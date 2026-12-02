@@ -74,10 +74,11 @@ describe('row 6, scenes', () => {
     });
 
     it('fails when a verdict metric is worse, though another is better', () => {
-        const shift = { 'eval.bite_on_prey_view': 0.5, 'eval.patch_leave_depleted': -0.1 };
+        // eval.patch_leave_depleted needs 64 seeds on E305, so the worse metric is one these 32-seed reports can judge.
+        const shift = { 'eval.bite_on_prey_view': 0.5, 'eval.pack_kills_per_eaten_death': -0.1 };
         const row = scenesExamRow({ before: live(), after: champions(shift), keep: KEEP });
         expect(row.verdict).toBe('fail');
-        expect(row.reason).toBe('worse: eval.patch_leave_depleted');
+        expect(row.reason).toBe('worse: eval.pack_kills_per_eaten_death');
     });
 
     it('fails when a keep-rule guard reads WORSE', () => {

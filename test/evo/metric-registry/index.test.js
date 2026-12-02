@@ -407,7 +407,8 @@ describe('minSeedsFor', () => {
         expect(DEFAULT_MIN_SEEDS).toBe(16);
         expect(MIN_SEEDS).toBe(DEFAULT_MIN_SEEDS);
         expect(minSeedsFor('eval.food_energy_per_1k@20k')).toBe(16);
-        expect(minSeedsFor('eval.diversity')).toBe(32);
+        expect(minSeedsFor('eval.diversity')).toBe(64);
+        expect(minSeedsFor('eval.chase_catch_share')).toBe(32);
         expect(minSeedsFor('eval.qd_score')).toBe(64);
         for (const metric of ['mystery', 'toString', 'constructor']) {
             expect(minSeedsFor(metric)).toBe(16);
