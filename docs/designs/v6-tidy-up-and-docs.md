@@ -58,16 +58,18 @@ GPU.
   Playwright's Chromium, or a running Chrome with `--cdp=<url>` like `scripts/browser-perf.mjs`. A GPU Chrome through
   `--cdp` gives the real look; Playwright's Chromium draws through WebGL2 on SwiftShader.
 - It opens `?seed=<n>&speed=8` (seed default 7) at a fixed viewport of 1920 x 1080 and a device scale factor of 1,
-  waits until `__blob.tick` is within 200 ticks of the target (tick default 20000), pauses with `Space`, and steps to
-  the target exactly with `Shift+Period` (ten ticks) and `Period` (one), reading `__blob.tick` after each. There is no
+  waits until the world is within 200 ticks of the target (tick default 20000), pauses with `Space`, and steps to
+  the target exactly with `Shift+Period` (ten ticks) and `Period` (one), reading the help drawer's tick after each (`__blob.tick` holds the last stats message's tick, which a paused or
+  stepped world never updates). There is no
   moment link to seek to; the pause and step keys reach the same tick on every run.
 - It captures each view: `docs/images/overview.webp` (the main view, drawers closed), `charts.webp` (the charts
-  drawer, `C`), `inspector.webp` (the inspector drawer, `I`, on the oldest living agent) and `insights.webp` (the
+  drawer, `C`), `inspector.webp` (the inspector on the holder of the insights drawer's "longest life" record, reached by
+  following it and clicking it) and `insights.webp` (the
   insights drawer, `D`). Playwright captures a PNG and the script re-encodes it in the page with
   `canvas.toBlob('image/webp', 0.9)`. Each image is under 400 KB; the script fails naming any file over that size.
 - The hero is `docs/images/hero.webp`, a 6 s looping clip of the director on a real moment. The script runs
-  `npm run director:dry -- --seed <n> --ticks 30000 --json`, takes the highest-scoring `pack-kill`, `kill` or
-  `smoke-escape` shot, reaches a tick 6 s of simulated time before it as above with `?tv=1`, resumes, records through
+  `npm run director:dry -- --seed <hero seed> --ticks 30000 --json` (`--hero-seed`, default 3), takes the
+  highest-scoring `pack-kill`, `kill`, `smoke-escape`, `first-kill` or `escape` shot, reaches a tick 6 s of simulated time before it as above with `?tv=1`, resumes, records through
   the app's clip recorder (`Shift+P`, `canvas.captureStream`) as `docs/images/hero.webm`, and converts the first 6 s
   with `ffmpeg` to a looping animated WebP 960 px wide, under 3 MB. The hero step needs a GPU renderer (the WebGPU
   backend, not the WebGL2 fallback) and `ffmpeg` on the `PATH`; it exits 1 naming what is missing, and `--no-hero`
@@ -87,6 +89,7 @@ GPU.
 | Revalidation (2026-12-02): the views reach their tick by running at x8, pausing and stepping, not by a moment link; `quality=0&scale=1` dropped | The app has no `tick`, `quality` or `scale` parameter and no `seek`; the crisp renderer has no quality tiers or half-size drawing. Stepping reaches the exact tick with the keys the app already has | Coordinator, 2026-12-02 |
 | The stills are not byte-stable across reruns                                                                                                    | The charts and drawers sample on frame time, so pixels vary while the world is the same; a rerun is committed only when the look changed                                                             | Coordinator, 2026-12-02 |
 | The views are overview, charts, inspector and insights                                                                                          | The stats panel and event ticker of the original plan became the charts drawer, the insights drawer and the HUD ticker (ambient-display.md)                                                          | Coordinator, 2026-12-02 |
+| The hero has its own seed (`--hero-seed`, default 3) and also takes `first-kill` and `escape` shots                                             | `director:dry` over 30000 ticks finds no `pack-kill`, `kill` or `smoke-escape` on seeds 1, 2, 3 or 7; seed 3 gives a `first-kill` at tick 3914                                                       | Coordinator, 2026-12-02 |
 | T9 brings each doc's status line up to date rather than closing every doc and emptying the Build queue                                          | Six lead docs (fair chase, world balance, throughput, training, the app) were queued after this doc was written; their work is years of sessions, not a docs pass                                    | Coordinator, 2026-12-02 |
 
 ## Phases
