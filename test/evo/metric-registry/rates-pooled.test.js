@@ -34,7 +34,23 @@ describe('rates-pooled registry entries', () => {
         expect(readFileSync(new URL(e.tests.arithmetic, ROOT), 'utf8')).toContain(name.replace(/^eval\./, ''));
     });
 
-    it.each(Object.keys(RATES_POOLED))('%s is unverified until its own reading', (name) => {
-        expect(metricStatus(at(name))).not.toBe('verified');
+    it.each(Object.keys(RATES_POOLED))('%s is measured on E305 with its own power reading', (name) => {
+        const e = at(name);
+        expect(e.liveness).not.toBeNull();
+        expect(e.power).not.toBeNull();
+        expect(e.power).not.toEqual(at(name.replace(/_pooled$/, '')).power);
     });
+
+    it('verifies the strike miss twin at 16 seeds on E305, where the old ratio needs 64', () => {
+        const pooled = at('eval.strike_miss_energy_ratio_pooled');
+        expect([pooled.power.mde16, pooled.power.mde64, pooled.minSeeds]).toEqual([0.2, 0.1, 16]);
+        expect(at('eval.strike_miss_energy_ratio').minSeeds).toBe(64);
+    });
+
+    it.each(['eval.herd_carcass_meal_share_pooled', 'eval.gap_crossers_pooled'])(
+        '%s stays unverified on E305 (the herd carcass share is under the share bar, D9)',
+        (name) => {
+            expect(metricStatus(at(name))).toBe('unverified');
+        },
+    );
 });

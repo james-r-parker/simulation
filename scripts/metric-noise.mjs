@@ -10,8 +10,8 @@ import { findTargets, flatTargets, renderTable, replaceTable } from './lib/metri
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DOC = `${ROOT}docs/designs/metric-noise.md`;
-/** The experiment that ran the shared baseline the table reads (metric-noise T27: the season-12 baseline after step 5). */
-export const BASELINE = 'E279';
+/** The experiment that ran the shared baseline the table reads (metric-noise T27: re-read on E305, season 13). */
+export const BASELINE = 'E305';
 
 /** @returns {import('./lib/metric-noise.mjs').Target[]} active targets */
 export function inventory() {

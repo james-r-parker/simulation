@@ -260,7 +260,9 @@ The record of "From outcome to task" for the review of 2026-11-07. The reflex te
 
 ### Phase 2 - A learnable pursuit skill
 
-**Targets:** eval.hunter_kill_conversion_by_age.1k-2k, eval.hunter_conversion_gain, eval.chase_catch_share, eval.predators_at_end, eval.prey_types_at_end, eval.prey_extinctions, eval.population_mean
+**Targets:** eval.hunter_kill_conversion_by_age.1k-2k, eval.chase_catch_share, eval.predators_at_end, eval.prey_types_at_end, eval.prey_extinctions, eval.population_mean
+
+Also read, judged only when hunters persist (it is null where hunters die out, 25 of 128 floor-on seeds on E305): eval.hunter_conversion_gain.
 
 `practiceTrace` adds the credit rule nature uses. For each `canHunt` agent, a plastic copy of the prey-channel skip
 cells (both pooled hits, 3 values each, into thrust, turn and bite: 18 cells; sprint is left out because the reflex does not seed it) starts equal to the genome and a per-agent

@@ -164,7 +164,7 @@ function applyRead(parsed, { metrics, output, read, print }) {
     const { powerPath, reportPath, write, merge } = parsed;
     const readings = readPower(load(powerPath), load(reportPath), reportPath, metrics);
     for (const [name, power] of Object.entries(readings)) {
-        const minimum = minSeedsFromPower({ unit: metrics[name].unit, power });
+        const minimum = minSeedsFromPower({ ...metrics[name], power });
         print(`${name} minSeeds=${minimum ?? 'null'}`);
     }
     if (write) {

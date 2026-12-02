@@ -122,6 +122,8 @@ export const HUNTERS_2 = {
         signed: true,
         direction: 'higher',
         nullWhen: ['no hunter lived to both bands'],
+        expectedFlat:
+            'Null when no hunter lived to both age bands, as where hunters die out: 25 of 128 floor-on seeds on E305 (season 13, 9 on E279); it reads where hunters persist.',
         arithmetic: 'test/evo/scene-competence.test.js',
     }),
     'eval.hunter_conversion_gain_hunters': entry('hunters', {
@@ -132,6 +134,8 @@ export const HUNTERS_2 = {
         direction: 'watch',
         intended: 'higher',
         nullWhen: ['no hunter lived to both bands'],
+        expectedFlat:
+            'Null when no hunter lived to both age bands, as where hunters die out: 25 of 128 floor-on seeds on E305 (season 13, 9 on E279); it reads where hunters persist.',
         arithmetic: 'test/evo/scene-competence.test.js',
     }),
     'eval.bite_idle': entry('hunters', {

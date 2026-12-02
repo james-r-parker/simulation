@@ -64,7 +64,7 @@ function candidateOf(name, entry, scene) {
     if (!isLiveDetector(entry, scene) || mde === null || mean === 0) {
         return null;
     }
-    const { change, bar } = mdeAgainstBar(entry.unit, mde, mean, entry.signed);
+    const { change, bar } = mdeAgainstBar(entry.unit, mde, mean, { signed: entry.signed });
     const relative = entry.unit === 'share' ? mde / Math.abs(mean) : mde;
     return relative <= HEADLINE_MAX_RELATIVE_MDE ? { name, barUse: change / scaleOf(entry, bar), relative } : null;
 }
