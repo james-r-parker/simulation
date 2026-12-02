@@ -46,7 +46,9 @@ Tier 2 runs the whole test suite when run locally. In CI (`--ci`) the `test` gat
 - `--ci` runs the fast tests in the `test` gate and skips `ratchet`; `--full` (with `--ci`) keeps every test and the
   ratchet. Without `--ci`, every run is full.
 - [headless-sim-core.md](headless-sim-core.md) adds `bench-check` and [evolution-evals.md](evolution-evals.md) adds `eval-smoke` to tier 2;
-  [improvement-loop.md](improvement-loop.md) adds the `nightly-eval` and `history` jobs beside tier 3 in `nightly.yml`.
+  [improvement-loop.md](improvement-loop.md) adds the `nightly-eval` matrix job (16 and 32 seeds of 200000 ticks, 180
+  and 300 minutes, `main` only) and the `history` job beside tier 3 in `nightly.yml`, and the label-run
+  `experiment.yml`; tier 3 keeps its own job and its 60-minute budget.
 
 ## Layering and duplication
 

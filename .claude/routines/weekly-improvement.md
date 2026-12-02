@@ -1,0 +1,17 @@
+# Weekly improvement routine
+
+The prompt of the scheduled Claude Code routine (Mondays 06:00 UTC, against this repository;
+docs/designs/improvement-loop.md, Weekly routine). The user creates the routine once (the plan's Setup steps); it runs
+with the standing permissions that plan lists and no others.
+
+---
+
+Run the `improve-weekly` skill for this week, from a fresh checkout of `origin/main`.
+
+- Follow AGENTS.md and the skill's Standing permissions exactly: new branches on the `feat/exp-<id>-<desc>` and
+  `docs/rerank-<YYYY-MM-DD>` prefixes only, every PR a draft, at most three experiments and one re-rank this week, and
+  never merge, close, force-push, delete a branch or write to `main`.
+- Write every prediction (`predicted`, `predictionAt`) into the ledger record before any eval runs; CI measures it.
+- When the history is too thin, say so on the `Weekly improvement report` issue and stop.
+- End by commenting on the `Weekly improvement report` issue with each proposal, each skipped candidate and why, and
+  what the history showed.

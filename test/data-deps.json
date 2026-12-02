@@ -507,6 +507,10 @@
         "evals/ledger",
         "evals/ledger/E5.json"
     ],
+    "test/experiment-pr.test.js": [
+        "README.md",
+        "test"
+    ],
     "test/experiment.test.js": [
         "evals/ledger",
         "test"
@@ -811,12 +815,20 @@
         "scripts/affected.mjs",
         "scripts/change-scope.sh"
     ],
+    "test/workflows/experiment.test.js": [
+        ".github/workflows",
+        ".github/workflows/experiment.yml"
+    ],
     "test/workflows/heavy-shards.test.js": [
         ".github/workflows/check.yml",
         "test/bench.slow.test.js",
         "test/evo/scripted-temperature.slow.test.js",
         "test/train-pool.slow.test.js",
         "test/train.slow.test.js"
+    ],
+    "test/workflows/nightly-eval.test.js": [
+        ".github/workflows",
+        ".github/workflows/nightly.yml"
     ],
     "test/workflows-release.test.js": [
         ".github/workflows/check.yml",

@@ -54,12 +54,20 @@ the next id (one above the highest on `origin/main` and every `origin/*` branch;
   `js/evo/metric-registry/`; the scene table of `docs/scene-scorecard.md` names each scene's, and `no headline` says none
   exists) or say why a diagnostic is the right reading
 - `beforePolicy` and `afterPolicy`: the policy names; readers treat a missing one as `live`
+- `predicted` (each target to `better`, `worse` or `no-difference`) with `predictionAt` (UTC, `YYYY-MM-DDTHH:MMZ`),
+  written before any run; `check-experiments` refuses `predicted` without `predictionAt`. `resultAt` is when the
+  result was recorded
 
 Ids are `E<n>` and unique; `E0` is the calibration (below). If two lanes drew one id before either pushed, the second PR
 runs `node scripts/experiment.mjs renumber <id>`, which moves the record to the next id and rewrites the branch's
 citations of the old one. `list` and `tally` read the ledger (`docs/commands.md`).
 
 Write the prediction first. A prediction written after the result is not a prediction.
+
+On CI: a PR that adds one ledger entry and carries the `run-experiment` label runs both arms (16 seeds x 200000
+ticks, the entry's policies) through `.github/workflows/experiment.yml`, which comments the `eval:compare` table over
+the entry's targets. The nightly eval history (`eval-history` branch, `node scripts/trend.mjs --dry-run`) shows how
+`main` has moved since the last experiment.
 
 ## 2. Run
 
