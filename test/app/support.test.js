@@ -32,4 +32,8 @@ describe('safeStorage', () => {
         ).toBeNull();
         expect(safeStorage()).toBeNull();
     });
+
+    it('is null where the global exists but holds no storage (Node 25+ without --localstorage-file)', () => {
+        expect(safeStorage(() => /** @type {any} */ (undefined))).toBeNull();
+    });
 });

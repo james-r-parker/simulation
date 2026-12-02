@@ -29,11 +29,12 @@ export function unsupportedReason({ Worker, createCanvas }) {
 
 /**
  * @param {() => Storage} [read] reads `localStorage`
- * @returns {Storage | null} the storage, or null where reading it throws (blocked site data)
+ * @returns {Storage | null} the storage, or null where reading it throws (blocked site data) or yields none
+ *   (Node 25+ defines a `localStorage` global that is undefined without `--localstorage-file`)
  */
 export function safeStorage(read = () => localStorage) {
     try {
-        return read();
+        return read() ?? null;
     } catch {
         return null;
     }
