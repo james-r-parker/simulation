@@ -390,6 +390,14 @@ Done: a repository-wide reference audit records no plan naming the old metric; i
 producer, dead helpers and generated metrics documentation change together. Keep every old metric until those
 conditions hold.
 
+**Audit of the verified twins (2026-12-02, E305).** Two twins are verified on the shared baseline:
+`eval.carcass_hunter_share_pooled` (64 seeds) and `eval.strike_miss_energy_ratio_pooled` (16 seeds). No active plan names
+either old metric as a Target or in an open prediction or bar (`node scripts/metric-noise.mjs --references`); the one
+hit, hunter-practice.md's detector check, names `eval.carcass_hunter_share` only as where the rot credit is counted. So
+there is nothing to migrate. Both old metrics stay: implemented and historical records still name them (eat-choice.md
+E164 and Phase 5, natural-selection.md T57 and T58, realistic-keepers.md E113, the 2026-11 notes), so retirement waits.
+The Scavenge headline already reads the pooled carcass share. T6 stays open for the families Phase 2 has still to read.
+
 | Chunk | Tasks  | Ships                                             |
 | ----- | ------ | ------------------------------------------------- |
 | C3    | T6, T7 | Plan migration, conditional retirement and review |
