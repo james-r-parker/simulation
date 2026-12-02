@@ -21,11 +21,13 @@ describe('experiment workflow', () => {
     it('runs only on the run-experiment label, one run per PR', () => {
         expect(text).toMatch(/pull_request:\n\s+types: \[labeled\]/);
         expect(job('entry')).toContain("if: ${{ github.event.label.name == 'run-experiment' }}");
-        expect(text).toContain('group: experiment-${{ github.event.pull_request.number }}');
+        expect(text).toContain(
+            'group: experiment-${{ github.event.pull_request.number }}-${{ github.event.label.name }}',
+        );
     });
 
     it('reads the ledger entry through the script that refuses unsafe values', () => {
-        expect(job('entry')).toContain('node scripts/experiment-entry.mjs --base "$BASE" >> "$GITHUB_OUTPUT"');
+        expect(job('entry')).toContain('node scripts/experiment.mjs entry --base "$BASE" >> "$GITHUB_OUTPUT"');
     });
 
     it('evaluates the merge-base and the head on 16 seeds of 200000 ticks within 360 minutes', () => {
@@ -45,6 +47,13 @@ describe('experiment workflow', () => {
         expect(compare).toContain('eval:compare -- reports/before.json reports/after.json --targets "$TARGETS"');
         expect(compare).toContain('gh pr comment "$PR" --body-file body.md');
         expect(compare).toMatch(/pull-requests: write/);
+    });
+
+    it('comments on the PR when the entry check refuses', () => {
+        const failed = job('entry-failed');
+        expect(failed).toMatch(/needs: entry\n/);
+        expect(failed).toContain('if: ${{ failure() }}');
+        expect(failed).toContain('gh pr comment "$PR"');
     });
 
     it('passes the entry values to the shell through env only', () => {

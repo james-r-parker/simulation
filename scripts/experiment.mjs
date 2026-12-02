@@ -5,11 +5,15 @@
 //   node scripts/experiment.mjs list [--plan <doc.md>] [--since <YYYY-MM-DD>] [--outcome <o>]
 //   node scripts/experiment.mjs tally [--since <YYYY-MM-DD>]
 //   node scripts/experiment.mjs renumber <E<id>>
+//   node scripts/experiment.mjs entry --base <sha>   (experiment.yml: the outputs of the one ledger entry a PR adds)
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from './lib/cli-args.mjs';
 import { runIfEntrypoint } from './lib/cli-entrypoint.mjs';
 import { gitIn } from './lib/experiment-ids.mjs';
 import { createRecord } from './lib/experiment-new.mjs';
+import { armsOf, outputLines, pickEntry } from './lib/experiment-pr.mjs';
 import { listLines, tallyLines } from './lib/experiment-report.mjs';
 import { renumber } from './lib/experiment-renumber.mjs';
 import { readLedger } from './lib/ledger.mjs';
@@ -18,7 +22,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const USAGE = `usage: node scripts/experiment.mjs new --plan <doc.md> [--task <T12>] [--stream <name>]
        node scripts/experiment.mjs list [--plan <doc.md>] [--since <YYYY-MM-DD>] [--outcome <o>]
        node scripts/experiment.mjs tally [--since <YYYY-MM-DD>]
-       node scripts/experiment.mjs renumber <E<id>>`;
+       node scripts/experiment.mjs renumber <E<id>>
+       node scripts/experiment.mjs entry --base <sha>`;
 
 /**
  * @param {string} key the option the flag sets
@@ -76,6 +81,14 @@ const COMMANDS = {
         }
         const { to, files } = renumber(root, String(rest[0]), git);
         print(`${rest[0]} -> ${to}; rewrote ${files.length} file${files.length === 1 ? '' : 's'}`);
+    },
+    entry(rest, { root, git, print }) {
+        if (rest.length !== 2 || rest[0] !== '--base' || !/^[0-9a-f]{7,40}$/.test(rest[1])) {
+            throw new Error(`entry needs --base <sha>\n${USAGE}`);
+        }
+        const added = git(['diff', '--name-only', '--diff-filter=A', `${rest[1]}...HEAD`]).split('\n');
+        const path = pickEntry(added.filter((line) => line !== ''));
+        print(outputLines(armsOf(JSON.parse(readFileSync(join(root, path), 'utf8')))));
     },
 };
 

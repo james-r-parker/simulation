@@ -105,7 +105,7 @@ the PR's merge-base, `after` on its head), each `npm run eval -- --seeds 16 --ti
 360`, then a `compare` job that runs `npm run eval:compare` with the ledger entry's `targets` and posts the table on
 the PR. The comment names the run whose `experiment-before` and `experiment-after` artifacts hold the reports; the
 entry's `before` and `after` record them when the result is written. The PR adds exactly one ledger entry, and
-`scripts/experiment-entry.mjs` refuses a policy, target or id that is not a plain name before any shell sees it.
+`node scripts/experiment.mjs entry` refuses a policy, target or id that is not a plain name before any shell sees it.
 
 ## Config sweeps (Phase 2)
 

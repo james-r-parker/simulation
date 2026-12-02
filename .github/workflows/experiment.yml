@@ -3,7 +3,7 @@ name: experiment
 # An experiment on a PR (docs/designs/improvement-loop.md, Phase 1): labelling a PR `run-experiment` evaluates its
 # merge-base (`before`) and its head (`after`) on 16 seeds of 200000 ticks, then posts the `eval:compare` table over the
 # ledger entry's targets on the PR. The PR adds exactly one evals/ledger/E<id>.json naming the targets and, optionally,
-# beforePolicy and afterPolicy (default live); scripts/experiment-entry.mjs refuses any unsafe value before a shell
+# beforePolicy and afterPolicy (default live); `experiment.mjs entry` refuses any unsafe value before a shell
 # sees it, and the values reach the shell only through env.
 on:
   pull_request:
@@ -12,8 +12,10 @@ on:
 permissions:
   contents: read
 
+# Every `labeled` event starts a run, so the group names the label: another label never cancels an experiment, and
+# re-adding run-experiment replaces the run in flight.
 concurrency:
-  group: experiment-${{ github.event.pull_request.number }}
+  group: experiment-${{ github.event.pull_request.number }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 jobs:
@@ -48,7 +50,7 @@ jobs:
         id: entry
         env:
           BASE: ${{ steps.base.outputs.sha }}
-        run: node scripts/experiment-entry.mjs --base "$BASE" >> "$GITHUB_OUTPUT"
+        run: node scripts/experiment.mjs entry --base "$BASE" >> "$GITHUB_OUTPUT"
 
   eval:
     needs: entry
@@ -88,6 +90,26 @@ jobs:
           path: reports/${{ matrix.arm }}.json
           if-no-files-found: error
 
+  # The PR hears why nothing ran: no single ledger entry, or a value the entry check refused.
+  entry-failed:
+    needs: entry
+    if: ${{ failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Comment
+        run: |
+          gh pr comment "$PR" --body "The experiment did not start - the ledger entry check failed. See $RUN_URL (the entry job)."
+
+  # Runs PR code with a pull-requests write token: only after someone with label rights adds run-experiment. A fork PR
+  # gets a read-only token, so its comment fails.
   compare:
     needs: [entry, eval]
     if: ${{ always() && needs.entry.result == 'success' }}

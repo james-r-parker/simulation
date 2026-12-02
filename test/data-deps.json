@@ -508,7 +508,8 @@
         "evals/ledger/E5.json"
     ],
     "test/experiment-pr.test.js": [
-        "README.md"
+        "README.md",
+        "test"
     ],
     "test/experiment.test.js": [
         "evals/ledger",

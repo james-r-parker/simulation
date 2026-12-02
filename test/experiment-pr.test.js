@@ -1,6 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { describe, expect, it } from 'vitest';
-import { main } from '../scripts/experiment-entry.mjs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { run } from '../scripts/experiment.mjs';
 import { LEDGER_DIR as DIR, armsOf, outputLines, pickEntry } from '../scripts/lib/experiment-pr.mjs';
 
 const ENTRY = { id: 'E400', targets: ['eval.food_energy_per_1k', 'eval.diversity@50000'] };
@@ -48,25 +51,32 @@ describe('outputLines', () => {
     });
 });
 
-describe('experiment-entry CLI', () => {
-    it('reads the added entry and prints its outputs', () => {
+describe('experiment.mjs entry', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'exp-entry-'));
+    const git = (/** @type {string[]} */ args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).trim();
+    git(['init', '-q']);
+    git(['config', 'user.email', 'test@example.com']);
+    git(['config', 'user.name', 'test']);
+    git(['commit', '-q', '--allow-empty', '-m', 'base']);
+    const base = git(['rev-parse', 'HEAD']);
+    mkdirSync(join(repo, DIR), { recursive: true });
+    writeFileSync(join(repo, DIR, 'E400.json'), JSON.stringify(ENTRY));
+    git(['add', '.']);
+    git(['commit', '-q', '-m', 'entry']);
+
+    it('prints the outputs of the entry the branch adds since the base', () => {
         /** @type {string[]} */
         const printed = [];
-        const io = {
-            print: (/** @type {string} */ t) => printed.push(t),
-            added: () => [`${DIR}/E400.json`],
-            read: () => JSON.stringify(ENTRY),
-        };
-        expect(main(['--base', 'abc'], io)).toBe(0);
-        expect(printed[0]).toMatch(/^id=E400\n/);
+        expect(run(['entry', '--base', base], { root: repo, print: (t) => printed.push(t) })).toBe(0);
+        expect(printed[0]).toMatch(/^id=E400\nbefore-policy=live\n/);
     });
 
-    it('requires --base', () => {
-        expect(() => main([])).toThrow(/usage/);
-    });
-
-    it('lists the paths git added since the base by default', () => {
-        const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-        expect(() => main(['--base', head])).toThrow(/found none/);
+    it('fails on a missing or malformed base and on a branch that adds no entry', () => {
+        const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+        expect(run(['entry'], { root: repo, print: () => {} })).toBe(1);
+        expect(run(['entry', '--base', 'main; rm'], { root: repo, print: () => {} })).toBe(1);
+        expect(run(['entry', '--base', git(['rev-parse', 'HEAD'])], { root: repo, print: () => {} })).toBe(1);
+        expect(quiet).toHaveBeenLastCalledWith(expect.stringMatching(/found none/));
+        quiet.mockRestore();
     });
 });
