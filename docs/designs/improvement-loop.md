@@ -1,6 +1,6 @@
 # Improvement loop
 
-**Status:** Proposed - Phase 1 adds the nightly eval history, trend detection and the weekly improvement routine.
+**Status:** In progress - Phase 1: T1 (nightly history), T2 (trend check) and T5a (ledger prediction fields) built; next T1b (runner bench), then T3 to T7.
 **Validated:** 800030bc (2026-12-02)
 **Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - automates measuring and proposing once the headlines (Phase 5) say what a result is
 **Depends on:** [evolution-evals.md](evolution-evals.md), [evolution-rework.md](evolution-rework.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), [world-balance.md](world-balance.md), [deployment-and-community.md](deployment-and-community.md)
