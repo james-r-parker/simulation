@@ -1,0 +1,718 @@
+{
+  "splits": 1000,
+  "powerSplits": 200,
+  "sizes": [
+    16,
+    32,
+    64
+  ],
+  "metrics": [
+    "eval.basin_families",
+    "eval.basin_family_effective",
+    "eval.basin_lineage_effective",
+    "eval.basin_pop_cv",
+    "eval.basin_recolonisations",
+    "eval.boom_bust_count",
+    "eval.defender_repel_per_1k",
+    "eval.deliberate_food_trend",
+    "eval.floor_episodes",
+    "eval.herd_gap_crossings",
+    "eval.herd_recolonisations",
+    "eval.herd_season_shift",
+    "eval.hunter_ticks_last_quarter",
+    "eval.lineage_dominance",
+    "eval.population_mean",
+    "eval.pred_prey_lag_corr",
+    "eval.predator_births",
+    "eval.predator_share_cv",
+    "eval.prey_extinctions",
+    "eval.prey_summer_min",
+    "eval.skill_trend",
+    "eval.spec_dominance",
+    "eval.style_separation",
+    "eval.winter_basin_density",
+    "eval.winter_pop_ratio",
+    "eval.winter_shelter_distance"
+  ],
+  "includeWatch": true,
+  "rows": [
+    {
+      "metric": "eval.basin_families",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.067,
+      "note": "too few verdicts (7% of splits)"
+    },
+    {
+      "metric": "eval.basin_families",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.003,
+      "note": "too few verdicts (0% of splits)"
+    },
+    {
+      "metric": "eval.basin_families",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.basin_family_effective",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.068,
+      "note": "too few verdicts (7% of splits)"
+    },
+    {
+      "metric": "eval.basin_family_effective",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.basin_family_effective",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.basin_lineage_effective",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.065,
+      "note": "too few verdicts (7% of splits)"
+    },
+    {
+      "metric": "eval.basin_lineage_effective",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.004,
+      "note": "too few verdicts (0% of splits)"
+    },
+    {
+      "metric": "eval.basin_lineage_effective",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.basin_pop_cv",
+      "size": 16,
+      "falsePositive": 0.106,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.basin_pop_cv",
+      "size": 32,
+      "falsePositive": 0.105,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.basin_pop_cv",
+      "size": 64,
+      "falsePositive": 0.09,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.basin_recolonisations",
+      "size": 16,
+      "falsePositive": 0.033,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.basin_recolonisations",
+      "size": 32,
+      "falsePositive": 0.037,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.basin_recolonisations",
+      "size": 64,
+      "falsePositive": 0.025,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.boom_bust_count",
+      "size": 16,
+      "falsePositive": 0.061,
+      "detectable": 1,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.boom_bust_count",
+      "size": 32,
+      "falsePositive": 0.063,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.boom_bust_count",
+      "size": 64,
+      "falsePositive": 0.044,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.defender_repel_per_1k",
+      "size": 16,
+      "falsePositive": 0.094,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.defender_repel_per_1k",
+      "size": 32,
+      "falsePositive": 0.114,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.defender_repel_per_1k",
+      "size": 64,
+      "falsePositive": 0.094,
+      "detectable": 1,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.deliberate_food_trend",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.119,
+      "note": "too few verdicts (12% of splits)"
+    },
+    {
+      "metric": "eval.deliberate_food_trend",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.002,
+      "note": "too few verdicts (0% of splits)"
+    },
+    {
+      "metric": "eval.deliberate_food_trend",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.floor_episodes",
+      "size": 16,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "note": "mean is 0"
+    },
+    {
+      "metric": "eval.floor_episodes",
+      "size": 32,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "note": "mean is 0"
+    },
+    {
+      "metric": "eval.floor_episodes",
+      "size": 64,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "note": "mean is 0"
+    },
+    {
+      "metric": "eval.herd_gap_crossings",
+      "size": 16,
+      "falsePositive": 0.081,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_gap_crossings",
+      "size": 32,
+      "falsePositive": 0.135,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_gap_crossings",
+      "size": 64,
+      "falsePositive": 0.172,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_recolonisations",
+      "size": 16,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher",
+      "note": "mean is 0"
+    },
+    {
+      "metric": "eval.herd_recolonisations",
+      "size": 32,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher",
+      "note": "mean is 0"
+    },
+    {
+      "metric": "eval.herd_recolonisations",
+      "size": 64,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher",
+      "note": "mean is 0"
+    },
+    {
+      "metric": "eval.herd_season_shift",
+      "size": 16,
+      "falsePositive": 0.05,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_season_shift",
+      "size": 32,
+      "falsePositive": 0.05,
+      "detectable": 0.3,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.herd_season_shift",
+      "size": 64,
+      "falsePositive": 0.044,
+      "detectable": 0.2,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.hunter_ticks_last_quarter",
+      "size": 16,
+      "falsePositive": 0.096,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.hunter_ticks_last_quarter",
+      "size": 32,
+      "falsePositive": 0.075,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.hunter_ticks_last_quarter",
+      "size": 64,
+      "falsePositive": 0.064,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.lineage_dominance",
+      "size": 16,
+      "falsePositive": 0.05,
+      "detectable": 0.2,
+      "detectableKind": "absolute",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.lineage_dominance",
+      "size": 32,
+      "falsePositive": 0.042,
+      "detectable": 0.15,
+      "detectableKind": "absolute",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.lineage_dominance",
+      "size": 64,
+      "falsePositive": 0.047,
+      "detectable": 0.1,
+      "detectableKind": "absolute",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.population_mean",
+      "size": 16,
+      "falsePositive": 0.046,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.population_mean",
+      "size": 32,
+      "falsePositive": 0.044,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.population_mean",
+      "size": 64,
+      "falsePositive": 0.058,
+      "detectable": 0.3,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.pred_prey_lag_corr",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.pred_prey_lag_corr",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.pred_prey_lag_corr",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.predator_births",
+      "size": 16,
+      "falsePositive": 0.054,
+      "detectable": 1,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.predator_births",
+      "size": 32,
+      "falsePositive": 0.045,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.predator_births",
+      "size": 64,
+      "falsePositive": 0.044,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.predator_share_cv",
+      "size": 16,
+      "falsePositive": 0.066,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.predator_share_cv",
+      "size": 32,
+      "falsePositive": 0.058,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.predator_share_cv",
+      "size": 64,
+      "falsePositive": 0.047,
+      "detectable": 0.3,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.prey_extinctions",
+      "size": 16,
+      "falsePositive": 0.063,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.prey_extinctions",
+      "size": 32,
+      "falsePositive": 0.047,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.prey_extinctions",
+      "size": 64,
+      "falsePositive": 0.038,
+      "detectable": 0.3,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.prey_summer_min",
+      "size": 16,
+      "falsePositive": 0.087,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.prey_summer_min",
+      "size": 32,
+      "falsePositive": 0.06,
+      "detectable": 1,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.prey_summer_min",
+      "size": 64,
+      "falsePositive": 0.055,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.skill_trend",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.141,
+      "direction": "higher",
+      "note": "too few verdicts (14% of splits)"
+    },
+    {
+      "metric": "eval.skill_trend",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.004,
+      "direction": "higher",
+      "note": "too few verdicts (0% of splits)"
+    },
+    {
+      "metric": "eval.skill_trend",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    },
+    {
+      "metric": "eval.spec_dominance",
+      "size": 16,
+      "falsePositive": 0.053,
+      "detectable": 0.2,
+      "detectableKind": "absolute",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.spec_dominance",
+      "size": 32,
+      "falsePositive": 0.059,
+      "detectable": 0.15,
+      "detectableKind": "absolute",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.spec_dominance",
+      "size": 64,
+      "falsePositive": 0.044,
+      "detectable": 0.1,
+      "detectableKind": "absolute",
+      "validShare": 1
+    },
+    {
+      "metric": "eval.style_separation",
+      "size": 16,
+      "falsePositive": 0.065,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.style_separation",
+      "size": 32,
+      "falsePositive": 0.058,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.style_separation",
+      "size": 64,
+      "falsePositive": 0.046,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_basin_density",
+      "size": 16,
+      "falsePositive": 0.082,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_basin_density",
+      "size": 32,
+      "falsePositive": 0.061,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_basin_density",
+      "size": 64,
+      "falsePositive": 0,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_pop_ratio",
+      "size": 16,
+      "falsePositive": 0.087,
+      "detectable": 0.75,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_pop_ratio",
+      "size": 32,
+      "falsePositive": 0.069,
+      "detectable": 0.5,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_pop_ratio",
+      "size": 64,
+      "falsePositive": 0.086,
+      "detectable": 0.3,
+      "detectableKind": "relative",
+      "validShare": 1,
+      "direction": "higher"
+    },
+    {
+      "metric": "eval.winter_shelter_distance",
+      "size": 16,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.233,
+      "direction": "lower",
+      "note": "too few verdicts (23% of splits)"
+    },
+    {
+      "metric": "eval.winter_shelter_distance",
+      "size": 32,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "validShare": 0.036,
+      "direction": "lower",
+      "note": "too few verdicts (4% of splits)"
+    },
+    {
+      "metric": "eval.winter_shelter_distance",
+      "size": 64,
+      "falsePositive": null,
+      "detectable": null,
+      "detectableKind": "relative",
+      "note": "no verdict at this size"
+    }
+  ]
+}

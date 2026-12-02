@@ -1,0 +1,21 @@
+{
+  "id": "E306",
+  "plan": "metric-noise.md",
+  "task": "T4",
+  "stream": "coordinator",
+  "date": "2026-12-02",
+  "branch": "batch/2026-12-02-metric-noise-long",
+  "hypothesis": "Metric-noise Phase 2, long-window family: a 600000-tick window (complete years) narrows the detectable change of the 26 old metrics whose candidate is an annual, long or seed-median definition enough to reach the verification bar.",
+  "prediction": "None written before the screen: a read of saved E277 (600000 ticks) and E279 (200000 ticks) reports, season 12, 128 seeds per floor setting.",
+  "targets": [],
+  "before": "evals/power/defaults-floor-on-E279.json and defaults-floor-off-E279.json (200000 ticks)",
+  "after": "evals/power/long-floor-on-E277.json and long-floor-off-E277.json (600000 ticks)",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Counts, rare events and trends gain nothing that reaches the bar (0.3 to 1 relative at 64 seeds, or above the grid): the spread is between worlds. Between-world averages narrow by one grid step; four metrics unverified on E305 would reach 0.20 at 64 seeds on floor on (population_mean, herd_season_shift, basin_families, winter_basin_density). Not built: every plan judged on a long-window metric would run 3x the ticks. A plan already running 600000 ticks may add one annual twin.",
+  "kind": "characterisation",
+  "beforePolicy": "map-elites-v6",
+  "afterPolicy": "map-elites-v6",
+  "outcome": "finding",
+  "reports": ["evals/decisions/E306-long-window-screen/results.md"]
+}
