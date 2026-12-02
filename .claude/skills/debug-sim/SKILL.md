@@ -43,8 +43,8 @@ For a champion that fails a drill and needs neural-path evidence, follow the [in
     ```
 
     `--dump <tick>` writes the world state at that tick to `.sim/dumps/<runId>-<tick>.json` for inspection;
-    `--check-invariants` stops at the first broken invariant and logs `InvariantViolated`. `--policy` arrives with
-    `evolution-evals.md`; until then replay runs the `clone-with-noise` reference policy. To watch metrics, run
+    `--check-invariants` stops at the first broken invariant and logs `InvariantViolated`. `--policy <name>` (or `live`)
+    picks the policy that feeds the world. To watch metrics, run
     `bash -lic 'npm run aspire:dashboard'` and set `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318`. A replay that diverges from the
     logged run is itself the bug: something read `Math.random`, wall-clock time or iteration order of a `Map` keyed by
     object - check the `conventions` gate output and the RNG streams the code uses.
