@@ -639,6 +639,9 @@
     "test/scene-scorecard.test.js": [
         "evals/power/defaults-floor-on-E210.json"
     ],
+    "test/screenshots.test.js": [
+        "docs/images"
+    ],
     "test/ship-steps.test.js": [
         "scripts/change-scope.sh",
         "scripts/check.sh"
