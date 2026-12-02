@@ -5,8 +5,8 @@ description: Use when an evolution or performance change needs measuring - after
 
 # run-evolution-loop
 
-> Note: `npm run eval`, `eval:compare`, `evals/ledger/` (one `E<id>.json` per experiment) and `npm run bench` exist. The anti-exploit suite and
-> `npm run league` arrive with `evolution-evals.md` Phases 3 and 4.
+> Note: `npm run eval`, `eval:compare`, `evals/ledger/` (one `E<id>.json` per experiment), `npm run bench` and
+> `npm run league` exist; every command is in `docs/commands.md`.
 
 ## Overview
 
