@@ -1,7 +1,7 @@
 # Improvement loop
 
 **Status:** Proposed - Phase 1 adds the nightly eval history, trend detection and the weekly improvement routine.
-**Validated:** d6ca3e6c (2026-11-07)
+**Validated:** 800030bc (2026-12-02)
 **Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - automates measuring and proposing once the headlines (Phase 5) say what a result is
 **Depends on:** [evolution-evals.md](evolution-evals.md), [evolution-rework.md](evolution-rework.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), [world-balance.md](world-balance.md), [deployment-and-community.md](deployment-and-community.md)
 
@@ -43,17 +43,17 @@ not the token, protects `main`.
 `.github/workflows/nightly.yml` ([quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md) Phase 2) gains two jobs that run on the schedule
 and on `workflow_dispatch`, only when the evaluated ref is `main`:
 
-- **`nightly-eval`** (`contents: read`, `timeout-minutes: 150`): `npm run eval -- --seeds 16 --ticks 100000 --policy
-live` and uploads the report and `.sim/logs/eval-*.jsonl` as the `nightly-eval` artifact. It skips the run
+- **`nightly-eval`** (`contents: read`, `timeout-minutes` 200 until T1b): `npm run eval -- --seeds 16 --ticks 200000 --policy
+map-elites-v6` (`LIVE_POLICY` in `js/evo/policies/index.js`; 200000 ticks because the registry's power and `minSeeds` are read on 200000-tick reports) and uploads the report and `.sim/logs/eval-*.jsonl` as the `nightly-eval` artifact. It skips the run
   when the newest history line already has this sha and policy. 16 is the floor `compareReports` accepts (`MIN_SEEDS` in
   [compare.js](../../js/evo/compare.js)).
 - **`nightly-eval-wide`** (same shape, `--seeds 32`, artifact `nightly-eval-wide`): the metrics whose
-  `minSeedsFor(metric)` ([world-balance.md](world-balance.md) Phase 1, `js/evo/compare-seeds.js`) is 32 get no verdict from a
+  `minSeedsFor(metric)` (`js/evo/metric-registry/index.js`, from each metric's power reading) is 32 get no verdict from a
   16-seed report, so this run gives them one. It is its own segment (`seeds` differs).
 - Both jobs set up Node with `node-version-file: .node-version`, so the nightly evals run on the V8 that the goldens
   are pinned on. `timeout-minutes` of each is set from `npm run bench:parallel -- --counts 4` measured on the hosted
-  runner (T1b); at 6.75 ms a tick (4.5 ms times 1.5 for a runner core) and 3 workers, 16 seeds of 100000 ticks take
-  about 60 minutes and 32 seeds about 120.
+  runner (T1b); at about 4.3 ms a tick (2.86 ms at 500 agents on 2026-12-02 times 1.5 for a runner core) and 3 workers, 16 seeds of
+  200000 ticks take about 80 minutes and 32 seeds about 160.
 - **`history`** (`needs: [nightly-eval, nightly-eval-wide]`, `if: always()`, `contents: write`, `issues: write`, concurrency group `eval-history`): downloads
   the reports that exist and runs `node scripts/history-append.mjs --report <file>` then `node scripts/trend.mjs`, and pushes
   `eval-history`. It installs no dependencies beyond `npm ci --ignore-scripts`.
@@ -66,8 +66,12 @@ metric, and each metric's mean with its 95% interval from `bootstrapInterval` (`
 a run of lines with the same `policy`, `configHash`, `seeds` and `ticks`.
 
 **Trend.** `scripts/trend.mjs` compares, within the newest segment, the newest line with the segment's first line
-through `compareReports` on the per-seed values, at the Bonferroni level `1 - 0.05 / m` over the `m` metrics that
-have a direction and whose `minSeedsFor` is at most the segment's `seeds`. A metric is flagged when it is `worse` on the newest two distinct shas of the segment. A flag opens
+through `compareReports` on the per-seed values. The family is the decision metrics: the registry's headlines
+(`headlineNames` in `scripts/lib/compare-headlines.mjs`, the scene and world headlines) and the keep rule's guards
+(`GUARD_METRICS` in `js/evo/keep-rule.js`), each `verified` with `minSeedsFor` at most the segment's `seeds`, at the
+Bonferroni level `1 - 0.05 / m` over those `m`. A diagnostic metric never opens an issue: across about 200 directional
+metrics a Bonferroni level would leave 16 seeds no power, and without one a nightly would flag about ten by chance. A
+metric is flagged when it is `worse` on the newest two distinct shas of the segment. A flag opens
 an issue labelled `eval-trend` titled with the metric, or comments on the open one for that metric and segment only
 when the sha range is new. The issue body embeds the before and after values and intervals, the sha range and the run
 link. A segment with fewer than three distinct shas reports nothing. At 16 seeds the smallest drift the check can see is about
@@ -81,7 +85,7 @@ correlate by -0.14 to 0.24; a slower sustained drift is outside what the nightly
 this repo). It runs the `improve-weekly` skill:
 
 1. Fetches `eval-history` and reads `evals/history.jsonl` with `git show origin/eval-history:evals/history.jsonl`,
-   plus the open `eval-trend` issues, `evals/experiments.json` and `docs/designs/README.md`.
+   plus the open `eval-trend` issues, the ledger (`evals/ledger/E<id>.json`) and `docs/designs/README.md`.
 2. With fewer than three distinct shas in the newest segment, posts "insufficient history" on the weekly issue and
    stops.
 3. Proposes at most three experiments, following the `run-evolution-loop` skill: each is a draft PR adding a ledger
@@ -119,7 +123,7 @@ the PR. Report artifacts' URLs go into the entry's `before` and `after`.
 
 - `scripts/check.sh --ci` writes `TestResults/gates.json`: each gate's status (`passed`, `failed`, `skipped`) and
   seconds. The `check` and `nightly` jobs upload it as the `gates` artifact on every run.
-- `evals/experiments.schema.json` gains, in Phase 1, `predicted` (metric to `better`, `worse` or `no-difference`), `predictionAt`
+- `evals/experiments.schema.json` (the schema of each `evals/ledger/E<id>.json`) gains, in Phase 1, `predicted` (metric to `better`, `worse` or `no-difference`), `predictionAt`
   and `resultAt`; `predictionAt` is required when `predicted` is present. Entries without `predicted` are not counted.
 - `npm run retro` (`scripts/retro.mjs`) writes `evals/retros/R<n>.json` (the next `n` after the highest present):
     - **prediction hit rate:** the share of entries with `predicted` whose every predicted verdict matched;
@@ -148,15 +152,17 @@ The `main` ruleset exists.
 
 ## Decisions
 
-| Decision                                                                                                                | Reason                                                                                                                                         | By                |
-| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| The `main` ruleset is built and is the guard for every actor in the loop                                                | `GITHUB_TOKEN` cannot be scoped to one branch, and nothing guarded `main` before 2026-10-17                                                    | User              |
-| Proposals that change `rulesHash` (sweeps, rules experiments) target `main` with their `library/seasons.json` change    | Weekly default changes would otherwise open a season every week; a season opens at most every 4 weeks                                          | User              |
-| `nightly-eval` runs 16 seeds, and `nightly-eval-wide` runs 32 for the metrics whose `minSeedsFor` is 32                 | `compareReports` refuses fewer than 16 seeds, so the 8-seed nightly could never produce a verdict; the noisy lineage and floor metrics need 32 | Specialist review |
-| The trend check skips a metric whose `minSeedsFor` exceeds the segment's seeds                                          | A metric without a verdict at that seed count must not open an `eval-trend` issue                                                              | Specialist review |
-| `timeout-minutes` of the nightly evals is set from a measured `bench:parallel -- --counts 4` on the hosted runner (T1b) | The 7950X3D rate is not the rate of a 4 vCPU runner                                                                                            | Specialist review |
-| Nightly jobs read the Node version from `.node-version`                                                                 | Evals and goldens then run on one V8 locally and in CI                                                                                         | Specialist review |
-| The sweep confirmation seeds are 17 to 32 everywhere in the doc                                                         | The Determinism row said 9 to 16 while the sweep text and `evals/seeds.json` use 17 to 32                                                      | Specialist review |
+| Decision                                                                                                                | Reason                                                                                                                                                                                    | By                |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| The `main` ruleset is built and is the guard for every actor in the loop                                                | `GITHUB_TOKEN` cannot be scoped to one branch, and nothing guarded `main` before 2026-10-17                                                                                               | User              |
+| Proposals that change `rulesHash` (sweeps, rules experiments) target `main` with their `library/seasons.json` change    | Weekly default changes would otherwise open a season every week; a season opens at most every 4 weeks                                                                                     | User              |
+| `nightly-eval` runs 16 seeds, and `nightly-eval-wide` runs 32 for the metrics whose `minSeedsFor` is 32                 | `compareReports` refuses fewer than 16 seeds, so the 8-seed nightly could never produce a verdict; the noisy lineage and floor metrics need 32                                            | Specialist review |
+| The trend check skips a metric whose `minSeedsFor` exceeds the segment's seeds                                          | A metric without a verdict at that seed count must not open an `eval-trend` issue                                                                                                         | Specialist review |
+| `timeout-minutes` of the nightly evals is set from a measured `bench:parallel -- --counts 4` on the hosted runner (T1b) | The 7950X3D rate is not the rate of a 4 vCPU runner                                                                                                                                       | Specialist review |
+| Nightly jobs read the Node version from `.node-version`                                                                 | Evals and goldens then run on one V8 locally and in CI                                                                                                                                    | Specialist review |
+| The sweep confirmation seeds are 17 to 32 everywhere in the doc                                                         | The Determinism row said 9 to 16 while the sweep text and `evals/seeds.json` use 17 to 32                                                                                                 | Specialist review |
+| The nightly evals run 200000 ticks of `map-elites-v6` (2026-12-02)                                                      | The registry's power, `minSeeds` and headline picks are read on 200000-tick `map-elites-v6` reports (E305); a 100000-tick nightly would judge metrics on readings that do not apply to it | Coordinator       |
+| The trend family is the headlines and keep-rule guards, not every directional metric (2026-12-02)                       | Bonferroni over about 200 metrics leaves 16 seeds no power; the headlines (metric-noise.md Phase 5) are what a decision reads                                                             | Coordinator       |
 
 ## Phases
 
@@ -189,7 +195,7 @@ dashboard steps.
 | Architecture            | Node CLI scripts over pure functions: `scripts/history-append.mjs`, `scripts/trend.mjs`, `scripts/sweep.mjs`, `scripts/retro.mjs`, `scripts/dashboard-data.mjs` over `scripts/lib/history.mjs`, `trend.mjs`, `sweep.mjs`, `retro.mjs`, `dashboard.mjs`, which import `js/evo/compare.js` and `js/evo/report.js`. Workflows: jobs in `.github/workflows/nightly.yml` (the `nightly-eval`, `nightly-eval-wide` and `history` jobs), new `experiment.yml` and `sweep.yml`. Agent files: `.claude/routines/weekly-improvement.md`, `.claude/skills/improve-weekly/SKILL.md`. Data: `evals/sweep-plan.json`, `evals/sweeps/`, `evals/retros/`, `evals/dashboard/index.html`. No change to `js/sim` or `js/evo` behaviour                                                                                                                 |
 | Unit tests              | `test/history.test.js` (line format; segment boundaries on policy, config, seeds or ticks), `test/trend.test.js` (a persistent drift over two shas flags; a metric whose `minSeedsFor` is 32 is skipped in a 16-seed segment and compared in a 32-seed one; a one-sha blip does not; a new segment resets; fewer than three shas reports nothing; dedupe by metric and segment), `test/sweep.test.js` (candidate and winner rules on recorded reports; layout keys and fewer than 16 seeds refused), `test/retro.test.js` (hit rate, failure rates excluding skips, adherence, missing artifacts), `test/dashboard-data.test.js` (output shape); `test/check-experiments.test.js` gains the `predicted` and `predictionAt` rules; `test/workflows.test.js` asserts that `nightly.yml` runs `nightly-eval` with `--seeds 16` or more |
 | Headless e2e            | `test/nightly-dry-run.test.js` runs `history-append` and `trend --dry-run` over a fixture history of 12 lines across 4 shas with one injected persistent drift and asserts exactly one flagged metric; no network                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Performance budget      | `nightly-eval` (16 seeds x 100000 ticks) and `nightly-eval-wide` (32 seeds) each within their `timeout-minutes` (150 until T1b measures the runner) on `ubuntu-latest` (4 vCPU, 3 workers); each `experiment.yml` arm within 360 minutes. No `bench.*` or `browser.*` change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Performance budget      | `nightly-eval` (16 seeds x 200000 ticks) and `nightly-eval-wide` (32 seeds) each within their `timeout-minutes` (200 and 300 until T1b measures the runner) on `ubuntu-latest` (4 vCPU, 3 workers); each `experiment.yml` arm within 360 minutes. No `bench.*` or `browser.*` change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Evolution metrics       | N/A - the loop proposes changes; each proposal carries its own `eval:compare` verdicts against the Metrics table in [evolution-evals.md](evolution-evals.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Determinism             | Nightly evals use the fixed seeds, so a sha and policy give one report, and repeated nights on one sha are skipped; sweeps compare on the same seeds and confirm on seeds 17-32; the trend check is a pure function of the history file                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Config and persistence  | No `createConfig` keys. New files: `evals/history.jsonl` (on `eval-history` only), `evals/sweep-plan.json`, sweep and retro JSON, `evals/dashboard/data.json` (gitignored), `TestResults/gates.json`. The ledger schema gains `predicted`, `predictionAt` and `resultAt`. No IndexedDB change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
