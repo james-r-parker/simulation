@@ -34,6 +34,13 @@ describe('rates-pooled registry entries', () => {
         expect(readFileSync(new URL(e.tests.arithmetic, ROOT), 'utf8')).toContain(name.replace(/^eval\./, ''));
     });
 
+    it.each(Object.keys(RATES_POOLED))('%s is measured on E305 with its own power reading', (name) => {
+        const e = at(name);
+        expect(e.liveness).not.toBeNull();
+        expect(e.power).not.toBeNull();
+        expect(e.power).not.toEqual(at(name.replace(/_pooled$/, '')).power);
+    });
+
     it('verifies the strike miss twin at 16 seeds on E305, where the old ratio needs 64', () => {
         const pooled = at('eval.strike_miss_energy_ratio_pooled');
         expect([pooled.power.mde16, pooled.power.mde64, pooled.minSeeds]).toEqual([0.2, 0.1, 16]);
