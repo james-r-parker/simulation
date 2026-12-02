@@ -507,6 +507,9 @@
         "evals/ledger",
         "evals/ledger/E5.json"
     ],
+    "test/experiment-pr.test.js": [
+        "README.md"
+    ],
     "test/experiment.test.js": [
         "evals/ledger",
         "test"
@@ -810,6 +813,10 @@
         "scripts",
         "scripts/affected.mjs",
         "scripts/change-scope.sh"
+    ],
+    "test/workflows/experiment.test.js": [
+        ".github/workflows",
+        ".github/workflows/experiment.yml"
     ],
     "test/workflows/heavy-shards.test.js": [
         ".github/workflows/check.yml",

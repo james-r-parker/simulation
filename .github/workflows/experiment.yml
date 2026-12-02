@@ -1,0 +1,143 @@
+name: experiment
+
+# An experiment on a PR (docs/designs/improvement-loop.md, Phase 1): labelling a PR `run-experiment` evaluates its
+# merge-base (`before`) and its head (`after`) on 16 seeds of 200000 ticks, then posts the `eval:compare` table over the
+# ledger entry's targets on the PR. The PR adds exactly one evals/ledger/E<id>.json naming the targets and, optionally,
+# beforePolicy and afterPolicy (default live); scripts/experiment-entry.mjs refuses any unsafe value before a shell
+# sees it, and the values reach the shell only through env.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiment-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  entry:
+    if: ${{ github.event.label.name == 'run-experiment' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      id: ${{ steps.entry.outputs.id }}
+      before-policy: ${{ steps.entry.outputs.before-policy }}
+      after-policy: ${{ steps.entry.outputs.after-policy }}
+      targets: ${{ steps.entry.outputs.targets }}
+      base: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Merge-base
+        id: base
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: echo "sha=$(git merge-base "origin/$BASE_REF" HEAD)" >> "$GITHUB_OUTPUT"
+
+      # The script imports only Node's own modules, so the job needs no `npm ci`.
+      - name: Ledger entry
+        id: entry
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node scripts/experiment-entry.mjs --base "$BASE" >> "$GITHUB_OUTPUT"
+
+  eval:
+    needs: entry
+    name: ${{ matrix.arm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [before, after]
+    env:
+      ARM: ${{ matrix.arm }}
+      POLICY: ${{ matrix.arm == 'before' && needs.entry.outputs.before-policy || needs.entry.outputs.after-policy }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.arm == 'before' && needs.entry.outputs.base || github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # 4 workers: the hosted-runner measurement (docs/notes/2026-12/2026-12-02-hosted-runner-eval-throughput.md).
+      - name: Eval
+        run: |
+          mkdir -p reports
+          npm run eval -- --seeds 16 --ticks 200000 --policy "$POLICY" --workers 4 --out "reports/$ARM.json"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: experiment-${{ matrix.arm }}
+          path: reports/${{ matrix.arm }}.json
+          if-no-files-found: error
+
+  compare:
+    needs: [entry, eval]
+    if: ${{ always() && needs.entry.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      ID: ${{ needs.entry.outputs.id }}
+      BASE: ${{ needs.entry.outputs.base }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      BEFORE_POLICY: ${{ needs.entry.outputs.before-policy }}
+      AFTER_POLICY: ${{ needs.entry.outputs.after-policy }}
+      TARGETS: ${{ needs.entry.outputs.targets }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # A failed arm uploaded nothing; the comparison then reports the missing file in the comment.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: experiment-*
+          path: reports
+          merge-multiple: true
+        continue-on-error: true
+
+      - name: Compare and comment
+        run: |
+          {
+            echo "### $ID: eval:compare, 16 seeds x 200000 ticks"
+            echo
+            echo "before: merge-base \`${BASE:0:8}\` (\`$BEFORE_POLICY\`); after: \`${HEAD:0:8}\` (\`$AFTER_POLICY\`)"
+            echo
+            echo '```text'
+            npm run --silent eval:compare -- reports/before.json reports/after.json --targets "$TARGETS" 2>&1 || true
+            echo '```'
+            echo
+            echo "Reports: the \`experiment-before\` and \`experiment-after\` artifacts of $RUN_URL"
+          } > body.md
+          gh pr comment "$PR" --body-file body.md

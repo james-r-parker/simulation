@@ -103,7 +103,9 @@ this repo). It runs the `improve-weekly` skill:
 **Experiments run on CI.** `.github/workflows/experiment.yml` runs on a `run-experiment` label: two jobs (`before` on
 the PR's merge-base, `after` on its head), each `npm run eval -- --seeds 16 --ticks 200000 --policy <p>` (`p` the ledger entry's `beforePolicy` or `afterPolicy`) with `timeout-minutes:
 360`, then a `compare` job that runs `npm run eval:compare` with the ledger entry's `targets` and posts the table on
-the PR. Report artifacts' URLs go into the entry's `before` and `after`.
+the PR. The comment names the run whose `experiment-before` and `experiment-after` artifacts hold the reports; the
+entry's `before` and `after` record them when the result is written. The PR adds exactly one ledger entry, and
+`scripts/experiment-entry.mjs` refuses a policy, target or id that is not a plain name before any shell sees it.
 
 ## Config sweeps (Phase 2)
 
