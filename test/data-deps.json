@@ -587,6 +587,8 @@
     ],
     "test/ratchet-files.test.js": [
         "js/app",
+        "js/app/main.js",
+        "js/app/tv-mode.js",
         "js/sim"
     ],
     "test/ratchet-related.test.js": [

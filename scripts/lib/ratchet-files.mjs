@@ -4,6 +4,7 @@
 // files of a branch before the push.
 import { relative } from 'node:path';
 import { describeMiss, METRICS } from './coverage-detail.mjs';
+import { isCoverageExcluded } from './coverage-exclude.mjs';
 
 /** Directories a baseline can name, as repo-relative path prefixes (the same list as scripts/quality-ratchet.mjs). */
 const SCOPES = ['js/sim', 'js/evo', 'js/worker', 'js/app', 'scripts'];
@@ -37,7 +38,8 @@ export function fileLimits(baseline, rel, added) {
 }
 
 /**
- * Picks the changed files the gate measures: source files (not tests) that have a limit (`fileLimits`).
+ * Picks the changed files the gate measures: source files (not tests) that have a limit (`fileLimits`) and that
+ * coverage does not leave out (`coverage-exclude.mjs`).
  * @param {string[]} changed repo-relative paths changed against the base
  * @param {Set<string>} added the paths among them that the branch adds
  * @param {{coverage?: Record<string, Record<string, number>>}} baseline parsed quality-baseline.json
@@ -48,6 +50,7 @@ export function measuredSources(changed, added, baseline) {
         (rel) =>
             /\.m?js$/.test(rel) &&
             !rel.startsWith('test/') &&
+            !isCoverageExcluded(rel) &&
             Object.keys(fileLimits(baseline, rel, added.has(rel))).length > 0,
     );
 }

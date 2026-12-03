@@ -1,4 +1,5 @@
 import { configDefaults, defineConfig } from 'vitest/config';
+import { COVERAGE_EXCLUDE } from './scripts/lib/coverage-exclude.mjs';
 import { excludedFor, includedFor } from './scripts/lib/test-scope.mjs';
 import { busyScale, testTimeoutFor, timeoutFactorFor } from './scripts/lib/test-timeout.mjs';
 
@@ -33,27 +34,8 @@ export default defineConfig({
                 'functions/**',
                 'scripts/**/*.{js,mjs}',
             ],
-            // Shells measured end to end rather than by unit tests: alloc-check runs in a child process under
-            // --expose-gc; the browser helpers only run inside Vite and Chromium (browser-perf, browser-hash).
-            exclude: [
-                // Browser shells: they need a real worker or window and are covered by test/browser/app.spec.js.
-                'js/worker/sim-worker.js',
-                'js/app/pack/pack-worker.js',
-                'js/app/pack/pack-boot.js',
-                'js/app/main.js',
-                'js/app/renderer/scene.js',
-                'js/app/renderer/bloom.js',
-                'scripts/alloc-check.mjs',
-                // gh and vitest shells; their parsing is in scripts/lib/ci-log.mjs, ci-checks.mjs and test-report.mjs.
-                'scripts/ci-failures.mjs',
-                'scripts/ci-wait.mjs',
-                'scripts/test-report.mjs',
-                'scripts/browser/**',
-                'scripts/lib/browser-session.mjs',
-                'scripts/lib/perf-run.mjs',
-                'scripts/lib/perf-v6-run.mjs',
-                'scripts/lib/vite-server.mjs',
-            ],
+            // Shells measured end to end rather than by unit tests (scripts/lib/coverage-exclude.mjs).
+            exclude: [...COVERAGE_EXCLUDE],
             reportsDirectory: 'coverage',
         },
     },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isCoverageExcluded } from '../scripts/lib/coverage-exclude.mjs';
 import { fileLimits, fileMisses, measuredSources } from '../scripts/lib/ratchet-files.mjs';
 
 const BASELINE = {
@@ -43,6 +44,20 @@ describe('measuredSources', () => {
             'scripts/x.mjs',
             'js/app/b.mjs',
         ]);
+    });
+
+    it('drops files the coverage config excludes, which no unit test loads (js/app/main.js)', () => {
+        const changed = ['js/app/main.js', 'js/app/tv-mode.js', 'scripts/browser/x.mjs'];
+        expect(measuredSources(changed, new Set(['scripts/browser/x.mjs']), BASELINE)).toEqual(['js/app/tv-mode.js']);
+    });
+});
+
+describe('isCoverageExcluded', () => {
+    it('matches an exact path and everything under a /** pattern, nothing else', () => {
+        expect(isCoverageExcluded('js/app/main.js')).toBe(true);
+        expect(isCoverageExcluded('scripts/browser/a/b.mjs')).toBe(true);
+        expect(isCoverageExcluded('js/app/main.js.bak')).toBe(false);
+        expect(isCoverageExcluded('scripts/browser.mjs')).toBe(false);
     });
 });
 
