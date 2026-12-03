@@ -90,6 +90,30 @@ describe('createTvMode', () => {
         expect(tv.active()).toBe(false);
     });
 
+    it('entered before a world existed (?tv=1), leaves to the home view of the world that arrived, not the placeholder', () => {
+        const { tv, camera } = setup();
+        const placeholder = createCameraController({ canvas: { width: 1, height: 1 }, world: { width: 1, height: 1 } });
+        Object.assign(camera, placeholder);
+        tv.enter('url');
+        Object.assign(
+            camera,
+            createCameraController({ canvas: { width: 1920, height: 1080 }, world: { width: 14400, height: 8100 } }),
+        );
+        const home = { x: camera.targetX, y: camera.targetY, zoom: camera.targetZoom };
+        tv.rebase();
+        camera.targetX = 100;
+        camera.targetZoom = camera.minZoom * 3;
+        tv.noteInput({ type: 'keydown', code: 'KeyC' });
+        expect({ x: camera.targetX, y: camera.targetY, zoom: camera.targetZoom }).toEqual(home);
+    });
+
+    it('rebase does nothing while TV mode is off', () => {
+        const { tv, camera } = setup();
+        tv.rebase();
+        expect(tv.active()).toBe(false);
+        expect(camera.targetX).toBe(7200);
+    });
+
     it('does not leave on the TV key itself, so the key toggles instead of leaving then entering', () => {
         const { tv } = setup();
         tv.enter('url');

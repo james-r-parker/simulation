@@ -24,6 +24,8 @@ export const TV_KEY = 'KeyT';
  * @property {() => boolean} active whether TV mode is on
  * @property {(reason: 'url' | 'key' | 'idle') => void} enter starts it
  * @property {(reason: 'input' | 'key') => void} leave ends it
+ * @property {() => void} rebase a world arrived and replaced the camera while TV mode was on (`?tv=1` enters before the
+ *   first one exists): the pose to restore becomes its home view, not the placeholder's
  * @property {() => void} toggle the `T` key
  * @property {(event: {type: string, code?: string}) => void} noteInput leaves on any input but the TV key
  * @property {() => void} tick enters after the idle time; `tvIdleMinutes` of 0 turns that off
@@ -37,6 +39,7 @@ export function createTvMode({ driver, state, camera, iface, log = appLog }) {
     let on = false;
     /** @type {{x: number, y: number, zoom: number}} */
     let saved = { x: 0, y: 0, zoom: 0 };
+    const save = () => (saved = { x: camera.targetX, y: camera.targetY, zoom: camera.targetZoom });
     /** @type {TvMode} */
     const tv = {
         active: () => on,
@@ -45,7 +48,7 @@ export function createTvMode({ driver, state, camera, iface, log = appLog }) {
                 return;
             }
             on = true;
-            saved = { x: camera.targetX, y: camera.targetY, zoom: camera.targetZoom };
+            save();
             driver.start();
             iface.setTv(true);
             log('info', 'TvEntered', { reason });
@@ -61,6 +64,11 @@ export function createTvMode({ driver, state, camera, iface, log = appLog }) {
             state.autoSpeed = 0;
             iface.resetIdle();
             log('info', 'TvLeft', { reason });
+        },
+        rebase() {
+            if (on) {
+                save();
+            }
         },
         toggle: () => (on ? tv.leave('key') : tv.enter('key')),
         noteInput(event) {
