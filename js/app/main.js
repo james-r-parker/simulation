@@ -117,6 +117,7 @@ function onReady(app, message) {
     app.minPx = minPxTable(message.info);
     const world = { width: message.info.worldWidth, height: message.info.worldHeight };
     Object.assign(app.camera, createCameraController({ canvas: app.size, world }));
+    app.tv.rebase();
     if (app.deps.scene === null) {
         app.building ??= buildStage(app);
         return;

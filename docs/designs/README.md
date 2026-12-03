@@ -8,7 +8,6 @@ Add or change a status in the doc itself, then re-run. Conventions: [STYLE.md](S
 Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**` line; the evolution loop proposes re-ranks. Under a lead, the docs it schedules in step order (each doc's `**Scheduled by:**` line); the lead's own next phase comes first unless its Order section says otherwise.
 
 1. [Agent workflow](agent-workflow.md) - Workflow lead (dev tooling: cheap, and it speeds every step after it). Tooling that changes no sim rule; every session and every subagent pays the Phase 1 cost on its first token and every chunk ships through Phase 5, so both are built before the next training chunk
-    1. [v6 tidy-up and docs](v6-tidy-up-and-docs.md) - the last legacy and docs tasks (T7 to T10), after the context diet has moved the docs
 2. [Metric noise](metric-noise.md) - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its last step, improvement-loop.md (registries.md, detector-baseline.md and lean-observer.md are Implemented)
     1. [Improvement loop](improvement-loop.md) - automates measuring and proposing once the headlines (Phase 5) say what a result is
 3. [Fair chase](fair-chase.md) - Hunting lead (the world changes first: body-genes and status-effects adoption, the role budget, the chase). The `hunt` rung passes on 0 of 16 offsets after twelve falsified trainer levers (E191 to E232), and the live world's hunters fail the same way; no trainer, recruitment or champion work can pass a chase the bodies do not allow
@@ -44,7 +43,7 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     2. [Mobile view](mobile-view.md) - a phone is a second screen; after the TV and desktop experience is right
     3. [Deployment and community](deployment-and-community.md) - the last stage: the release flow is built, the community phases open once the app is worth sharing
 
-## Implemented (27)
+## Implemented (28)
 
 Describe shipped code. Trust these, and fix them when the code moves.
 
@@ -75,8 +74,9 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Sprint burst](sprint-burst.md) - Phase 1 detectors kept; Phase 2 gate not met on E210 (T3)
 - [Stillness](stillness.md) - Phases 1 to 3 are built: the detectors and E210 baseline; a still body reads at half proximity beyond 40% of view (`stillFaint` 0.5, `stillSpeed` 0.1, `stillNea...
 - [Web presence](web-presence.md) - a designed icon in every size, Open Graph and Twitter cards, a full `<head>`, an installable web app manifest with a splash, `robots.txt` and `sitemap.xml`
+- [v6 tidy-up and docs](v6-tidy-up-and-docs.md) - Phases 1 and 2 built: `npm run screenshots` and the four stills, the README rewrite and the docs audit. The hero clip was dropped (see Decisions)
 
-## In progress (29)
+## In progress (28)
 
 Partly built - the note says which phases are real.
 
@@ -108,7 +108,6 @@ Partly built - the note says which phases are real.
 - [WASM kernels](wasm-kernels.md) - Phases 1, 2, 4, 5 and 6 are built and adopted (T1 to T32): the brain, ray march, spatial hash, pheromone and physics loops run in the Rust/WASM kernels from bir... _(validated f5c7880, 2026-11-07)_ _(depends on [headless-sim-core.md](headless-sim-core.md))_
 - [Worker and renderer](worker-and-renderer.md) - the drawing parts are superseded by [crisp-renderer.md](crisp-renderer.md). Built: Phase 1 (the sim in a Web Worker), Phases 2 and 3 (merged, reviewed; the dev-... _(validated f5c7880, 2026-11-07)_ _(depends on [headless-sim-core.md](headless-sim-core.md), [evolution-rework.md](evolution-rework.md), [predator-prey.md](predator-prey.md), [body-temperature.md](body-temperature.md), [dev-workflow-and-gate.md](dev-workflow-and-gate.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md))_
 - [World balance and biology](world-balance.md) - Phases 1 to 4, Phase 5 round 1 and Phase 6 (the mating-edge screen, E145, E146: roaming range deleted, T103) are built. The post-feature queue was not run as wr... _(validated 80f10d1, 2026-11-22)_ _(depends on [predator-prey.md](predator-prey.md), [worker-and-renderer.md](worker-and-renderer.md), [evolution-evals.md](evolution-evals.md), [natural-selection.md](natural-selection.md), [flora.md](flora.md), [megafauna.md](megafauna.md), [disease.md](disease.md))_
-- [v6 tidy-up and docs](v6-tidy-up-and-docs.md) - Phase 1 built; Phase 2 built except the hero clip: `npm run screenshots` and the four stills, the README rewrite and the docs audit (T7 to T9) are in; `docs/ima... _(validated 93e0b0b, 2026-12-02)_ _(depends on [worker-and-renderer.md](worker-and-renderer.md), [improvement-loop.md](improvement-loop.md))_
 
 ## Proposed (7)
 

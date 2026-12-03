@@ -32,8 +32,8 @@ export const VIEWS = Object.freeze([
 ]);
 
 const USAGE =
-    'usage: screenshots [--seed <n>] [--hero-seed <n>] [--tick <n>] [--out <dir>] [--cdp=<url>] [--no-hero] [--headed]\n' +
-    '  --seed 7, --hero-seed 3, --tick 20000, --out docs/images; --cdp connects to a running GPU Chrome';
+    'usage: screenshots [--seed <n>] [--tick <n>] [--out <dir>] [--cdp=<url>] [--headed]\n' +
+    '  --seed 7, --tick 20000, --out docs/images; --cdp connects to a running GPU Chrome';
 
 /**
  * @param {string[]} argv the arguments after the script name
@@ -49,11 +49,9 @@ function splitEquals(argv) {
 /**
  * @typedef {object} ScreenshotArgs
  * @property {number} seed the world seed
- * @property {number} heroSeed the seed of the hero clip's world and of its `director:dry` run
  * @property {number} tick the tick every still is taken at
  * @property {string} out the directory the images go in
  * @property {string} cdp a running Chrome's debugging URL, empty to launch Playwright's Chromium
- * @property {boolean} hero whether to make the hero clip
  * @property {boolean} headed show the browser
  */
 
@@ -67,25 +65,15 @@ export function parseArgs(argv) {
         parseFlags(splitEquals(argv), {
             valueFlags: {
                 '--seed': intFlag('seed', 0, USAGE),
-                '--hero-seed': intFlag('heroSeed', 0, USAGE),
                 '--tick': intFlag('tick', 1, USAGE),
                 '--out': (value) => ['out', String(value)],
                 '--cdp': (value) => ['cdp', String(value ?? '')],
             },
             booleanFlags: { '--headed': 'headed' },
             usage: USAGE,
-            defaults: { seed: 7, heroSeed: 3, tick: 20000, out: 'docs/images', cdp: '', hero: true, headed: false },
+            defaults: { seed: 7, tick: 20000, out: 'docs/images', cdp: '', headed: false },
         })
     );
-}
-
-/**
- * @param {string[]} argv the arguments
- * @returns {ScreenshotArgs} `parseArgs` with `--no-hero` applied
- */
-export function parseWithHero(argv) {
-    const hero = !argv.includes('--no-hero');
-    return { ...parseArgs(argv.filter((arg) => arg !== '--no-hero')), hero };
 }
 
 /**

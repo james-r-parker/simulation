@@ -198,7 +198,7 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 ### Take the README screenshots
 
-`npm run screenshots` (`--seed <n>`, `--hero-seed <n>` (3), `--tick <n>`, `--out <dir>`, `--cdp=<url>` for a GPU Chrome, `--headed`, `--no-hero`; runs the app at a fixed seed and 1920x1080 to an exact tick and writes the overview, charts, inspector and insights WebP stills, each under 400 KiB, then the hero clip; docs/designs/v6-tidy-up-and-docs.md)
+`npm run screenshots` (`--seed <n>`, `--tick <n>`, `--out <dir>`, `--cdp=<url>` for a GPU Chrome, `--headed`; runs the app at a fixed seed and 1920x1080 to an exact tick and writes the overview, charts, inspector and insights WebP stills, each under 400 KiB; docs/designs/v6-tidy-up-and-docs.md)
 
 ### Cut the scene reel of a world
 
