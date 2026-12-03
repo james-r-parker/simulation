@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { parseArgs } from '../scripts/screenshots.mjs';
-import { requireHeroMachine } from '../scripts/lib/screenshots-hero-run.mjs';
 import {
     checkSizes,
     MAX_IMAGE_BYTES,
-    parseWithHero,
     reportLine,
     runUntil,
     STEP_WINDOW,
@@ -14,38 +12,25 @@ import {
 } from '../scripts/lib/screenshots-plan.mjs';
 
 describe('parseArgs', () => {
-    it('defaults to seed 7, tick 20000, docs/images, no CDP, with the hero', () => {
+    it('defaults to seed 7, tick 20000, docs/images, no CDP', () => {
         expect(parseArgs([])).toEqual({
             seed: 7,
-            heroSeed: 3,
             tick: 20000,
             out: 'docs/images',
             cdp: '',
-            hero: true,
             headed: false,
         });
     });
 
-    it('reads --cdp=<url> and --cdp <url>, --no-hero, --headed, --seed, --tick and --out', () => {
-        const equals = parseArgs(['--cdp=http://127.0.0.1:9222', '--no-hero', '--headed']);
-        expect(equals).toMatchObject({ cdp: 'http://127.0.0.1:9222', hero: false, headed: true });
-        const spaced = parseArgs([
-            '--cdp',
-            'http://h:1',
-            '--seed',
-            '4',
-            '--hero-seed',
-            '9',
-            '--tick',
-            '500',
-            '--out',
-            'x',
-        ]);
-        expect(spaced).toMatchObject({ cdp: 'http://h:1', seed: 4, heroSeed: 9, tick: 500, out: 'x', hero: true });
-        expect(parseWithHero(['--no-hero']).hero).toBe(false);
+    it('reads --cdp=<url> and --cdp <url>, --headed, --seed, --tick and --out', () => {
+        const equals = parseArgs(['--cdp=http://127.0.0.1:9222', '--headed']);
+        expect(equals).toMatchObject({ cdp: 'http://127.0.0.1:9222', headed: true });
+        const spaced = parseArgs(['--cdp', 'http://h:1', '--seed', '4', '--tick', '500', '--out', 'x']);
+        expect(spaced).toMatchObject({ cdp: 'http://h:1', seed: 4, tick: 500, out: 'x' });
     });
 
     it('rejects an unknown flag and a bad number', () => {
+        expect(() => parseArgs(['--no-hero'])).toThrow(/unknown argument: --no-hero/);
         expect(() => parseArgs(['--quality=0'])).toThrow(/unknown argument: --quality/);
         expect(() => parseArgs(['--tick=0'])).toThrow(/--tick must be an integer >= 1/);
         expect(() => parseArgs(['--seed', 'x'])).toThrow(/--seed must be an integer/);
@@ -109,19 +94,5 @@ describe('the size limit', () => {
         expect(reportLine({ file: 'docs/images/a.webp', bytes: 2048, tick: 20000 })).toBe(
             'docs/images/a.webp 2.0 KB tick 20000',
         );
-    });
-});
-
-describe('the hero machine check', () => {
-    afterEach(() => vi.unstubAllEnvs());
-
-    it('exits with a message naming a software renderer and a missing ffmpeg', () => {
-        vi.stubEnv('PATH', '');
-        expect(() => requireHeroMachine('webgl2')).toThrow(/WebGPU backend.*webgl2[^]*ffmpeg on the PATH/);
-    });
-
-    it('names only ffmpeg when the backend is WebGPU', () => {
-        vi.stubEnv('PATH', '');
-        expect(() => requireHeroMachine('webgpu')).toThrow(/^the hero needs ffmpeg on the PATH/);
     });
 });

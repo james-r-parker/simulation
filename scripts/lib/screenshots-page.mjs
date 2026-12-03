@@ -1,7 +1,7 @@
 // The browser half of `npm run screenshots`: opens the app at the fixed viewport, runs it to an exact tick with the
-// pause and step keys, selects the oldest living agent, captures each view as WebP and records the hero clip. A
+// pause and step keys, selects the oldest living agent, captures each view as WebP. A
 // Playwright shell (`npm run screenshots` covers it by use), so it is not unit tested; every decision with logic is in
-// `screenshots-plan.mjs` and `screenshots-hero.mjs`.
+// `screenshots-plan.mjs`.
 
 /* v8 ignore start -- drives Chrome; covered by `npm run screenshots`, not by unit tests */
 import { setMeasurementViewport } from './perf-v6-run.mjs';
@@ -26,31 +26,14 @@ const PICK_OFFSETS = [
 ];
 const STABLE_MS = 700;
 
-/** Keeps the app's clip download in the page: the recorder saves through a link click, which a remote Chrome would write to its own disk. */
-const CLIP_HOOK = `
-window.__clip = null;
+/** A blob's bytes as base64, for handing a WebP from the page to the script. */
+const BASE64_HOOK = `
 window.__base64 = (blob) =>
     new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(',')[1]);
         reader.readAsDataURL(blob);
-    });
-const blobs = new Map();
-const make = URL.createObjectURL.bind(URL);
-URL.createObjectURL = (blob) => {
-    const url = make(blob);
-    blobs.set(url, blob);
-    return url;
-};
-const click = HTMLAnchorElement.prototype.click;
-HTMLAnchorElement.prototype.click = function () {
-    const name = this.getAttribute('download') || '';
-    if (name.endsWith('.webm')) {
-        window.__clip = { name, blob: blobs.get(this.getAttribute('href')) };
-        return;
-    }
-    return click.call(this);
-};`;
+    });`;
 
 /**
  * @typedef {object} World
@@ -60,14 +43,14 @@ HTMLAnchorElement.prototype.click = function () {
 
 /**
  * @param {import('@playwright/test').Browser} browser the browser
- * @param {{url: string, seed: number, tv?: boolean}} options the app URL, the seed and whether to start in TV mode
+ * @param {{url: string, seed: number}} options the app URL and the seed
  * @returns {Promise<World>} the app at the fixed viewport, running at x8 with its worker started
  */
-export async function openWorld(browser, { url, seed, tv = false }) {
+export async function openWorld(browser, { url, seed }) {
     const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1 });
     await setMeasurementViewport(page, VIEWPORT);
     await page.bringToFront();
-    await page.addInitScript(CLIP_HOOK);
+    await page.addInitScript(BASE64_HOOK);
     let backend = 'unknown';
     page.on('console', async (message) => {
         const first = message.args()[0];
@@ -77,9 +60,6 @@ export async function openWorld(browser, { url, seed, tv = false }) {
         }
     });
     const query = new URLSearchParams({ seed: String(seed), speed: String(RUN_SPEED) });
-    if (tv) {
-        query.set('tv', '1');
-    }
     await page.goto(`${url}?${query}`);
     await page.waitForFunction(() => /** @type {any} */ (globalThis).__blob?.frames > 0, null, {
         timeout: READY_MS,
@@ -216,24 +196,4 @@ export async function showView(page, { key }) {
     await page.waitForTimeout(SETTLE_MS * 2);
 }
 
-/**
- * Resumes from the paused start tick, records until `seconds` of wall time pass (x1 is real time), and returns the WebM.
- * @param {import('@playwright/test').Page} page the page, paused at the hero's start tick
- * @param {number} seconds how long to record
- * @returns {Promise<Buffer>} the clip's bytes
- */
-export async function recordClip(page, seconds) {
-    for (let speed = RUN_SPEED; speed > 1; speed /= 2) {
-        await page.keyboard.press('[');
-    }
-    await page.keyboard.press('Shift+P');
-    await page.keyboard.press('Space');
-    await page.waitForTimeout(seconds * 1000);
-    await page.keyboard.press('Shift+P');
-    await page.waitForFunction(() => /** @type {any} */ (globalThis).__clip !== null, null, { timeout: 30_000 });
-    const base64 = await page.evaluate(() =>
-        /** @type {any} */ (globalThis).__base64(/** @type {any} */ (globalThis).__clip.blob),
-    );
-    return Buffer.from(base64, 'base64');
-}
 /* v8 ignore stop */
