@@ -1,0 +1,20 @@
+{
+  "id": "E309",
+  "plan": "fair-chase.md",
+  "task": "T7h",
+  "date": "2026-12-04",
+  "branch": "batch/2026-12-04-chase-opening",
+  "hypothesis": "A2 of E308: a starving hunter stops opening chases on prey it sees, because of its energy (A2-energy), its sprint store (A2-store) or its brain (A2-brain) (fair-chase.md, T7h prediction).",
+  "prediction": "Written in fair-chase.md before the build: chases opened per 100 idle prey-in-view ticks, binned by energy share and store quarters. A2-energy holds if the world rate in the lowest energy quarter is under half the top-half rate (predicted refused); A2-store holds if the rate under store 0.25 is under half the rate at 0.75+ (predicted refused, low confidence); A2-brain holds if the starved hunters bin-weighted rate is under half the world rate (predicted to hold).",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E309-chase-opening/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Chases opened per 100 idle prey-in-view hunter ticks, 4 seeds x 200000, from tick 10000. A2-energy refused (3.38 under a quarter of initialEnergy against 3.86 at half and up), A2-store refused (3.78 store under 0.25 against 3.55 at 0.75+), A2-brain refused (starved 946 openings against 1066.2 expected, 0.89; 0.77 to 1.05 by seed). Energy bins moved from quarters of max energy to the start stock before the run (hunters hold 200-750 of 10000). Prediction held on energy and store, failed on brain. Starved hunters spend about three quarters of their sightings inside chases they lose; next T7i reads theory A3 (they lose more chases than same-age survivors).",
+  "kind": "diagnosis",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "outcome": "falsified",
+  "reports": ["evals/decisions/E309-chase-opening/results.md"]
+}
