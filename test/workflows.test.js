@@ -281,3 +281,33 @@ describe('workflows', () => {
         expect(job).toContain('gh issue edit "$open"');
     });
 });
+
+describe('sweep.yml', () => {
+    const sweep = workflows.find(({ name }) => name === 'sweep.yml')?.text ?? '';
+
+    it('is dispatched by hand with the key, values and primary metric', () => {
+        expect(sweep).toContain('workflow_dispatch:');
+        for (const input of ['key', 'values', 'primary']) {
+            expect(sweep).toMatch(new RegExp(`\\n {6}${input}:\\n(?: {8}.*\\n)*? {8}required: true`));
+        }
+    });
+
+    it('evaluates main and only reads: no write permission, no PR, no push', () => {
+        expect(sweep).toMatch(/permissions:\n {2}contents: read\n/);
+        expect(sweep).not.toMatch(/: write/);
+        expect(sweep).toContain('ref: main');
+        expect(sweep).not.toMatch(/gh pr|git push/);
+    });
+
+    it('passes the inputs through env, never into the script text', () => {
+        const run = sweep.slice(sweep.indexOf('run: npm run sweep'));
+        expect(run.split('\n')[0]).toContain('--key "$KEY" --values "$VALUES" --primary "$PRIMARY"');
+        expect(sweep.match(/run:.*\$\{\{ inputs\./g)).toBeNull();
+    });
+
+    it('uploads the sweep file and the reports, within the 360 minute job cap', () => {
+        expect(sweep).toContain('name: sweep\n');
+        expect(sweep).toContain('name: sweep-reports');
+        expect(Number(sweep.match(/timeout-minutes: (\d+)/)?.[1])).toBeLessThanOrEqual(360);
+    });
+});

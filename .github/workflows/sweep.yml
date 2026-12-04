@@ -1,0 +1,77 @@
+name: sweep
+
+# A config sweep of `main` (docs/designs/improvement-loop.md, Phase 2): evaluates the default and the values of one
+# config key on seeds 1-16, then the candidates on seeds 17-32 (`npm run sweep`), and uploads the sweep file and the
+# reports as artifacts. It only reads: it opens no PR and pushes nothing. The weekly routine downloads the `sweep`
+# artifact and runs `npm run sweep -- --from <file> --propose` to open the draft PR (Standing permissions).
+#
+# A hosted runner evaluates 16 seeds of 200000 ticks in about 84 minutes with 4 workers (docs/notes/2026-12/
+# 2026-12-02-hosted-runner-eval-throughput.md), and GitHub caps a job at 360 minutes: one value fits (the default and
+# the value, then the same two on seeds 17-32 when the value is a candidate), so evals/sweep-plan.json lists one value
+# per entry. A longer sweep runs from a dev machine.
+#
+# The inputs reach the shell only through env and `scripts/sweep.mjs` refuses a key, value, metric or policy that is not
+# a plain name before it runs.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: Config key to sweep (not brainHidden, rayCount or any key that changes the brain layout)
+        required: true
+        type: string
+      values:
+        description: Comma-separated values to try, for example 0.0006
+        required: true
+        type: string
+      primary:
+        description: The metric the sweep must improve, for example eval.food_energy_per_1k
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      KEY: ${{ inputs.key }}
+      VALUES: ${{ inputs.values }}
+      PRIMARY: ${{ inputs.primary }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # 4 workers: the hosted-runner measurement. The map-elites-v6 policy is the live one (`LIVE_POLICY`).
+      - name: Sweep
+        run: npm run sweep -- --key "$KEY" --values "$VALUES" --primary "$PRIMARY" --workers 4
+
+      - name: Upload the sweep file
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sweep
+          path: evals/sweeps/*.json
+          if-no-files-found: error
+
+      - name: Upload the reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sweep-reports
+          path: evals/results/sweep-*/*.json
+          if-no-files-found: warn
