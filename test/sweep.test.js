@@ -1,5 +1,5 @@
-// reads: evals/seeds.json
-import { mkdtempSync, writeFileSync } from 'node:fs';
+// reads: evals/sweep-plan.json
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,8 @@ import {
     parseValue,
     sweepFile,
     sweepPath,
+    SWEEP_SEEDS,
+    SWEEP_TICKS,
     sweepProblems,
     verdictOf,
 } from '../scripts/lib/sweep.mjs';
@@ -294,5 +296,24 @@ describe('the command line', () => {
         });
         expect(log).toHaveBeenCalled();
         log.mockRestore();
+    });
+});
+
+describe('evals/sweep-plan.json', () => {
+    const planFile = JSON.parse(readFileSync('evals/sweep-plan.json', 'utf8'));
+
+    it('lists entries the sweep accepts: real keys, no layout key, registered primaries', () => {
+        expect(planFile.length).toBeGreaterThan(0);
+        for (const entry of planFile) {
+            expect(Object.keys(entry).sort()).toEqual(['key', 'primary', 'values']);
+            const problems = sweepProblems({
+                ...entry,
+                policy: 'map-elites-v6',
+                ticks: SWEEP_TICKS,
+                seeds: SWEEP_SEEDS,
+            });
+            expect(problems, entry.key).toEqual([]);
+        }
+        expect(new Set(planFile.map((/** @type {{key: string}} */ e) => e.key)).size).toBe(planFile.length);
     });
 });

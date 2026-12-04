@@ -717,7 +717,7 @@
         "test"
     ],
     "test/sweep.test.js": [
-        "evals/seeds.json"
+        "evals/sweep-plan.json"
     ],
     "test/sync-main.test.js": [
         "scripts/lib/merge-base.mjs",
