@@ -31,7 +31,9 @@ function share(hits, of) {
  */
 export function predictionHitRate(ledger) {
     const counted = ledger.filter((e) => e.predicted !== undefined && Object.keys(e.predicted).length > 0);
-    const hit = counted.filter((e) => Object.entries(e.predicted ?? {}).every(([m, v]) => e.verdicts?.[m] === v));
+    const hit = counted.filter((e) =>
+        Object.entries(/** @type {object} */ (e.predicted)).every(([m, v]) => e.verdicts?.[m] === v),
+    );
     const { considered, rate } = share(hit.length, counted.length);
     return {
         entries: considered,
@@ -69,7 +71,11 @@ export function gateFailureRates(runs) {
  * @returns {Record<string, any>} the same entries with their keys sorted
  */
 function sortedKeys(object) {
-    return Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)));
+    return Object.fromEntries(
+        Object.keys(object)
+            .sort()
+            .map((key) => [key, object[key]]),
+    );
 }
 
 /**

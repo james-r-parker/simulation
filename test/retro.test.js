@@ -86,6 +86,12 @@ describe('skill adherence', () => {
         expect(got).toEqual({ considered: 3, adherent: 2, rate: 2 / 3, without: [3] });
     });
 
+    it('reads a built heading with no Targets line near it as unknown', () => {
+        expect(builtPhases('+### Phase 4 - Y (built)\n+\n+text')).toEqual([
+            { heading: 'Phase 4 - Y (built)', targets: null },
+        ]);
+    });
+
     it('reads the phases a diff marks built, with their Targets, and not ones that were already built', () => {
         const diff = [
             '@@ -10,4 +10,4 @@',
@@ -227,13 +233,23 @@ describe('npm run retro', () => {
         expect(lines[0]).toBe('2 ledger entries newer than E0: not due');
     });
 
+    it('--due exits 0 once five entries are newer than the newest retro', () => {
+        for (const id of ['E3', 'E4', 'E5', 'E6', 'E7']) {
+            writeFileSync(join(root, 'evals', 'ledger', `${id}.json`), JSON.stringify({ id }));
+        }
+        const lines = /** @type {string[]} */ ([]);
+        expect(main(['--due', '--root', root], { print: (l) => lines.push(l) })).toBe(0);
+        expect(lines[0]).toBe('7 ledger entries newer than E0: retro due');
+    });
+
     it('names the retro file that is not JSON', () => {
         mkdirSync(join(root, 'evals', 'retros'));
         writeFileSync(join(root, 'evals', 'retros', 'R1.json'), '{oops');
         expect(() => main(['--due', '--root', root], { print: () => {} })).toThrow(/R1\.json: /);
     });
 
-    it('refuses an unknown flag', () => {
+    it('refuses an unknown flag and a flag with no value', () => {
         expect(() => main(['--nope'])).toThrow('unknown argument: --nope');
+        expect(() => main(['--root'])).toThrow('--root needs a value');
     });
 });

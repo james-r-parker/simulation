@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { exitCodeOf, intFlag, intValue, parseFlags } from '../scripts/lib/cli-args.mjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { runMain, exitCodeOf, intFlag, intValue, parseFlags } from '../scripts/lib/cli-args.mjs';
 
 const USAGE = 'usage: tool';
 /** @type {import('../scripts/lib/cli-args.mjs').FlagSpec} */
@@ -84,5 +84,34 @@ describe('intFlag', () => {
         const parse = intFlag('seeds', 1, 'usage: x');
         expect(parse('4', '--seeds')).toEqual(['seeds', 4]);
         expect(() => parse('0', '--seeds')).toThrow('--seeds must be an integer >= 1');
+    });
+});
+
+describe('runMain', () => {
+    const argv1 = process.argv[1];
+    const code = process.exitCode;
+    afterEach(() => {
+        process.argv[1] = argv1;
+        process.exitCode = code;
+    });
+
+    it('does nothing when the script is not the one being run', async () => {
+        const main = vi.fn(() => 0);
+        await runMain('file:///elsewhere.mjs', main);
+        expect(main).not.toHaveBeenCalled();
+    });
+
+    it('sets the exit code to the main it runs, or 1 after printing what it threw', async () => {
+        process.argv[1] = '/tool.mjs';
+        await runMain('file:///tool.mjs', async () => 3);
+        expect(process.exitCode).toBe(3);
+        const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        await runMain('file:///tool.mjs', () => {
+            throw new Error('boom');
+        });
+        await runMain('file:///tool.mjs', () => Promise.reject('plain'));
+        expect(process.exitCode).toBe(1);
+        expect(spy.mock.calls).toEqual([['boom'], ['plain']]);
+        spy.mockRestore();
     });
 });

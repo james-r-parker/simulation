@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFlags } from './lib/cli-args.mjs';
+import { runMain, parseFlags } from './lib/cli-args.mjs';
 import { readJsonNamed } from './lib/read-json.mjs';
 import { readLedger } from './lib/ledger.mjs';
 import { collectPrs, collectRuns } from './lib/retro-collect.mjs';
@@ -20,6 +20,19 @@ const USAGE = 'usage: retro [--due] [--root <dir>]';
 export const NOT_DUE = 3;
 
 /**
+ * @param {string | undefined} value a flag's value
+ * @param {string} flag the flag
+ * @returns {string} the value
+ * @throws {Error} when it is missing
+ */
+function needValue(value, flag) {
+    if (value === undefined) {
+        throw new Error(`${flag} needs a value\n${USAGE}`);
+    }
+    return value;
+}
+
+/**
  * @param {string[]} argv the arguments after the script
  * @returns {{due: boolean, root: string}} the options
  * @throws {Error} on an unknown flag
@@ -27,7 +40,7 @@ export const NOT_DUE = 3;
 export function parseArgs(argv) {
     return /** @type {any} */ (
         parseFlags(argv, {
-            valueFlags: { '--root': (v) => ['root', v ?? ROOT] },
+            valueFlags: { '--root': (v, f) => ['root', needValue(v, f)] },
             booleanFlags: { '--due': 'due' },
             defaults: { due: false, root: ROOT },
             usage: USAGE,
@@ -42,8 +55,8 @@ export function parseArgs(argv) {
 const retroNames = (dir) => (existsSync(dir) ? readdirSync(dir).filter((n) => /^R\d+\.json$/.test(n)) : []);
 
 /**
- * @typedef {Partial<{gh: (args: string[]) => string, tempDir: () => string, today: string,
- *   print: (line: string) => void}>} Given
+ * @typedef {Partial<{gh: (args: string[]) => string, tempDir: () => string, readFile: (path: string) => string,
+ *   today: string, print: (line: string) => void}>} Given
  */
 
 /* v8 ignore start -- the real `gh` process; `main` is tested against fakes */
@@ -59,16 +72,27 @@ function realGh(args) {
     }
     return done.stdout;
 }
+
+/** @returns {Required<Given>} the real `gh`, temp directory, file reader, date and console */
+function realGiven() {
+    return {
+        gh: realGh,
+        tempDir: () => mkdtempSync(join(tmpdir(), 'retro-')),
+        readFile: (path) => readFileSync(path, 'utf8'),
+        today: new Date().toISOString().slice(0, 10),
+        print: (line) => console.log(line),
+    };
+}
 /* v8 ignore stop */
 
 /**
  * @param {string[]} argv the arguments
- * @param {Given} [given] `gh`, the temp directory source, the date and the output (default: real)
+ * @param {Given} [given] `gh`, the temp directory source, the file reader, the date and the output (default: real)
  * @returns {number} the exit code
  */
 export function main(argv, given = {}) {
     const { root, due } = parseArgs(argv);
-    const print = given.print ?? ((/** @type {string} */ line) => console.log(line));
+    const { gh, tempDir, readFile, today, print } = { ...realGiven(), ...given };
     const dir = join(root, 'evals', 'retros');
     const names = retroNames(dir);
     const ledger = readLedger(root);
@@ -78,14 +102,9 @@ export function main(argv, given = {}) {
         print(`${state.newer} ledger entries newer than E${state.since}: ${state.due ? 'retro due' : 'not due'}`);
         return state.due ? 0 : NOT_DUE;
     }
-    const deps = {
-        gh: given.gh ?? realGh,
-        tempDir: given.tempDir ?? (() => mkdtempSync(join(tmpdir(), 'retro-'))),
-        readFile: (/** @type {string} */ path) => readFileSync(path, 'utf8'),
-    };
+    const deps = { gh, tempDir, readFile };
     const n = nextRetroNumber(names);
-    const date = given.today ?? new Date().toISOString().slice(0, 10);
-    const retro = buildRetro({ ledger, runs: collectRuns(deps), prs: collectPrs(deps), n, date });
+    const retro = buildRetro({ ledger, runs: collectRuns(deps), prs: collectPrs(deps), n, date: today });
     mkdirSync(dir, { recursive: true });
     const path = join(dir, `R${n}.json`);
     writeFileSync(path, `${JSON.stringify(retro, null, 2)}\n`);
@@ -97,13 +116,4 @@ export function main(argv, given = {}) {
     return 0;
 }
 
-/* v8 ignore start -- thin entrypoint; `main` is tested */
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    try {
-        process.exitCode = main(process.argv.slice(2));
-    } catch (error) {
-        console.error(error instanceof Error ? error.message : String(error));
-        process.exitCode = 1;
-    }
-}
-/* v8 ignore stop */
+await runMain(import.meta.url, () => main(process.argv.slice(2)));

@@ -49,7 +49,10 @@ describe('buildDashboard', () => {
         .trim()
         .split('\n')
         .map((l) => JSON.parse(l));
-    const ledger = [{ id: 'E2', date: '2026-12-02', hypothesis: 'h', effect: 'better', outcome: 'adopted' }];
+    const ledger = [
+        { id: 'E2', date: '2026-12-02', hypothesis: 'h', effect: 'better', outcome: 'adopted' },
+        { id: 'E3', date: '2026-12-02', hypothesis: 'g', effect: 'worse' },
+    ];
     const retros = [
         { id: 'R2', date: '2026-12-05' },
         { id: 'R10', date: '2026-12-09' },
@@ -77,6 +80,7 @@ describe('buildDashboard', () => {
         expect(Object.keys(data.metrics[FOOD][0].points[0])).toEqual(['date', 'sha', 'mean', 'low', 'high']);
         expect(data.experiments).toEqual([
             { id: 'E2', date: '2026-12-02', hypothesis: 'h', effect: 'better', outcome: 'adopted' },
+            { id: 'E3', date: '2026-12-02', hypothesis: 'g', effect: 'worse', outcome: null },
         ]);
         expect(data.merges).toEqual([{ date: '2026-12-03', sha: 'abc1234', title: 'Merge pull request #9 from x/y' }]);
         expect(data.retro.id).toBe('R10');
@@ -119,6 +123,14 @@ describe('npm run dashboard data', () => {
         expect(lines.at(-1)).toContain(
             'read ' + file + ' (6 lines), 1 ledger entries, 0 retros; 1 metrics in 3 segments',
         );
+    });
+
+    it('writes to the path --out names', () => {
+        const file = join(root, 'history.jsonl');
+        writeFileSync(file, history(RUNS));
+        const out = join(root, 'elsewhere', 'data.json');
+        expect(main([file, '--root', root, '--out', out], { git: () => '', print: () => {} })).toBe(0);
+        expect(JSON.parse(readFileSync(out, 'utf8')).version).toBe(1);
     });
 
     it('defaults to origin/eval-history through git show', () => {

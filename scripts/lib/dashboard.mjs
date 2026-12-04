@@ -76,7 +76,11 @@ export function seriesByMetric(lines) {
     });
     return {
         segments: segments.map(describeSegment),
-        metrics: Object.fromEntries(Object.entries(metrics).sort(([a], [b]) => (a < b ? -1 : 1))),
+        metrics: Object.fromEntries(
+            Object.keys(metrics)
+                .sort()
+                .map((name) => [name, metrics[name]]),
+        ),
     };
 }
 
@@ -89,8 +93,8 @@ export function experimentMarkers(ledger) {
     return ledger.map((e) => ({
         id: e.id,
         date: e.date,
-        hypothesis: String(e.hypothesis ?? '').slice(0, 200),
-        effect: e.effect ?? '-',
+        hypothesis: String(e.hypothesis).slice(0, 200),
+        effect: e.effect,
         outcome: e.outcome ?? null,
     }));
 }

@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runMain } from './lib/cli-args.mjs';
 import { buildDashboard } from './lib/dashboard.mjs';
 import { parseHistory } from './lib/history.mjs';
 import { readJsonNamed } from './lib/read-json.mjs';
@@ -50,6 +51,15 @@ function realGit(args, cwd) {
     }
     return done.stdout;
 }
+
+/** @returns {Required<Given>} the real git, date and console */
+function realGiven() {
+    return {
+        git: realGit,
+        today: new Date().toISOString().slice(0, 10),
+        print: (line) => console.log(line),
+    };
+}
 /* v8 ignore stop */
 
 /**
@@ -63,8 +73,7 @@ function realGit(args, cwd) {
  */
 export function main(argv, given = {}) {
     const opts = parseArgs(argv);
-    const git = given.git ?? realGit;
-    const print = given.print ?? ((/** @type {string} */ line) => console.log(line));
+    const { git, today, print } = { ...realGiven(), ...given };
     const source = opts.history ?? HISTORY_REF;
     const text = opts.history === null ? git(['show', HISTORY_REF], opts.root) : readFileSync(opts.history, 'utf8');
     let mergeLog = '';
@@ -86,7 +95,7 @@ export function main(argv, given = {}) {
         ledger,
         retros,
         mergeLog,
-        generated: given.today ?? new Date().toISOString().slice(0, 10),
+        generated: today,
     });
     const path = opts.out ?? join(opts.root, 'evals', 'dashboard', 'data.json');
     mkdirSync(dirname(path), { recursive: true });
@@ -99,13 +108,4 @@ export function main(argv, given = {}) {
     return 0;
 }
 
-/* v8 ignore start -- thin entrypoint; `main` is tested */
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    try {
-        process.exitCode = main(process.argv.slice(2));
-    } catch (error) {
-        console.error(error instanceof Error ? error.message : String(error));
-        process.exitCode = 1;
-    }
-}
-/* v8 ignore stop */
+await runMain(import.meta.url, () => main(process.argv.slice(2)));
