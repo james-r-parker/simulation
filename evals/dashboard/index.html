@@ -272,15 +272,14 @@
         const grid = document.getElementById('grid');
         const cards = Object.entries(data.metrics).map(([name, series]) => {
           const svg = chart(name, series, context, span);
-          if (!svg) return null;
           const card = html('div', { class: 'card', 'data-name': name });
-          card.append(html('h2', {}, name), svg);
+          card.append(html('h2', {}, name), svg ?? html('p', { class: 'muted' }, 'No value in any nightly yet.'));
           grid.append(card);
           return card;
         });
         document.getElementById('filter').addEventListener('input', (event) => {
           const q = event.target.value.trim().toLowerCase();
-          for (const card of cards) if (card) card.hidden = !card.dataset.name.includes(q);
+          for (const card of cards) card.hidden = !card.dataset.name.includes(q);
         });
       }
 
