@@ -64,7 +64,8 @@
     "baseline:status": "node scripts/baseline-status.mjs",
     "state": "node scripts/state.mjs",
     "sync": "scripts/sync-main.sh",
-    "sweep": "node scripts/sweep.mjs"
+    "sweep": "node scripts/sweep.mjs",
+    "retro": "node scripts/retro.mjs"
   },
   "keywords": [
     "simulation",

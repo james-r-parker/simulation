@@ -613,6 +613,9 @@
         "package.json",
         "wrangler.toml"
     ],
+    "test/retro.test.js": [
+        "evals/ledger"
+    ],
     "test/role-budget-drift.test.js": [
         "scripts/role-budget.mjs"
     ],
