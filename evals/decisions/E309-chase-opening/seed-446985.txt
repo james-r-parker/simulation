@@ -1,0 +1,26 @@
+seed 446985:
+  A2-energy refused: world rate under a quarter of the start stock against half of it and up, 3.80 against 4.12 per 100 chances (bar: under 0.5 of it)
+  A2-store refused: world rate at store under 0.25 against store 0.75 and up, 3.59 against 4.86 per 100 chances (bar: under 0.5 of it)
+  A2-brain refused: starved openings 452 against 494.8 the world's rates expect over 11939 chance ticks, ratio 0.91 (bar: under 0.5)
+world: rows energy over initialEnergy (<0.25, <0.5, <1, 1+), columns sprint store quarters; chance ticks, then openings per 100
+  energy q0:      2099    4.24 |      775    4.39 |      884    3.39 |      955    2.72
+  energy q1:      3422    4.06 |     1008    3.17 |      898    4.34 |     1702    4.99
+  energy q2:      4154    4.72 |     1561    3.91 |     1626    4.49 |     2759    5.00
+  energy q3:     22798    3.26 |     4263    4.50 |     4963    5.26 |     7534    5.04
+  q0: energy 4713 chances, 3.80 per 100; store 32473 chances, 3.59 per 100
+  q1: energy 7030 chances, 4.20 per 100; store 7607 chances, 4.19 per 100
+  q2: energy 10100 chances, 4.63 per 100; store 8371 chances, 4.81 per 100
+  q3: energy 39558 chances, 3.98 per 100; store 12950 chances, 4.86 per 100
+starved: rows energy over initialEnergy (<0.25, <0.5, <1, 1+), columns sprint store quarters; chance ticks, then openings per 100
+  energy q0:      1749    3.43 |      567    4.59 |      795    3.27 |      853    2.23
+  energy q1:      1408    3.76 |      549    2.91 |      537    2.98 |      854    4.57
+  energy q2:      1011    4.65 |      352    3.98 |      534    2.43 |      758    4.88
+  energy q3:       872    3.90 |      547    5.67 |      293    3.75 |      260    3.85
+  q0: energy 3964 chances, 3.30 per 100; store 5040 chances, 3.85 per 100
+  q1: energy 3348 chances, 3.70 per 100; store 2015 chances, 4.32 per 100
+  q2: energy 2655 chances, 4.18 per 100; store 2159 chances, 3.06 per 100
+  q3: energy 1972 chances, 4.36 per 100; store 2725 chances, 3.85 per 100
+pooled over 1 seeds from tick 10000:
+A2-energy refused: world rate under a quarter of the start stock against half of it and up, 3.80 against 4.12 per 100 chances (bar: under 0.5 of it)
+A2-store refused: world rate at store under 0.25 against store 0.75 and up, 3.59 against 4.86 per 100 chances (bar: under 0.5 of it)
+A2-brain refused: starved openings 452 against 494.8 the world's rates expect over 11939 chance ticks, ratio 0.91 (bar: under 0.5)
