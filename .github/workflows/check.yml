@@ -177,6 +177,16 @@ jobs:
           node scripts/check-experiments.mjs
           node scripts/check-metric-names.mjs
 
+      # Each gate's status and seconds (scripts/check.sh --ci), whatever the result: `npm run retro` reads the failure rates
+      # from the last 50 runs of these (docs/designs/improvement-loop.md, Phase 3).
+      - name: Upload gate results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gates
+          path: TestResults/gates.json
+          if-no-files-found: ignore
+
       - name: Upload check logs
         if: failure()
         uses: actions/upload-artifact@v7

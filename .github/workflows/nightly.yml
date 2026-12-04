@@ -94,6 +94,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run browser:hash
 
+      # Each gate's status and seconds (scripts/check.sh --ci), as in check.yml: the retro counts the nightly's failures too.
+      - name: Upload gate results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gates
+          path: TestResults/gates.json
+          if-no-files-found: ignore
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7

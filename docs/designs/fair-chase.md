@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phase 1 is built: the sprint store behind `sprintStoreEnabled` (on by default since the step 5 adoption, `step5-e`) and the envelope reading E253, where only the `courser` arm gives a fair band. E255 found that arm not learnable with an all-or-nothing sprint; T7a grades the sprint. Phase 2's training runs (T7b, T8) wait for the seven gates of "Before any training".
 **Validated:** e3549629 (2026-11-22)
-**Priority:** 3 - Hunting lead (the world changes first: body-genes and status-effects adoption, the role budget, the chase). The `hunt` rung passes on 0 of 16 offsets after twelve falsified trainer levers (E191 to E232), and the live world's hunters fail the same way; no trainer, recruitment or champion work can pass a chase the bodies do not allow
+**Priority:** 2 - Hunting lead (the world changes first: body-genes and status-effects adoption, the role budget, the chase). The `hunt` rung passes on 0 of 16 offsets after twelve falsified trainer levers (E191 to E232), and the live world's hunters fail the same way; no trainer, recruitment or champion work can pass a chase the bodies do not allow
 **Depends on:** [training-stages.md](training-stages.md)
 
 > Companion to [sprint-burst.md](sprint-burst.md), whose Phase 2 specifies the store and whose detectors this doc reads, and to [chase-physics.md](chase-physics.md), which owns heading inertia and terrain. This doc owns the store's build, the per-specialisation drain, and the three-reading judgement. [training-stages.md](training-stages.md) T62 is this doc.
