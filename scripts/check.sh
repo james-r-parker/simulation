@@ -197,6 +197,8 @@ PASSED=0
 FAILED=0
 SKIPPED=0
 FAILED_NAMES=()
+# One "<gate> <status> <seconds>" row per gate that ran or was skipped; --ci writes them to gates.json (write_gates_json).
+GATE_ROWS=()
 
 LOCKED_GATES="test,bench-check,eval-smoke,bench-compare,browser-smoke"
 
@@ -255,15 +257,19 @@ run_gate() {
     # An over-limit step time on a busy machine is inconclusive, not a failure (scripts/bench-check.mjs); a branch with
     # no changed file under a 100% coverage baseline has nothing to measure (scripts/ratchet-related.mjs).
     SKIPPED=$((SKIPPED + 1))
+    ms=$((($(date +%s%N) - start) / 1000000))
+    GATE_ROWS+=("$name skipped $((ms / 1000)).$((ms % 1000 / 100))")
     [[ $QUIET -eq 1 ]] || printf '\033[33m-\033[0m %-15s skipped (%s)\n' "$label" "$(tail -n 1 "$log")"
     rm -f "$log"
   elif [[ $rc -eq 0 ]]; then
     ms=$((($(date +%s%N) - start) / 1000000))
+    GATE_ROWS+=("$name passed $((ms / 1000)).$((ms % 1000 / 100))")
     [[ $QUIET -eq 1 ]] || printf '\033[32m✓\033[0m %-15s %d.%ds\n' "$label" $((ms / 1000)) $((ms % 1000 / 100))
     PASSED=$((PASSED + 1))
     rm -f "$log"
   else
     ms=$((($(date +%s%N) - start) / 1000000))
+    GATE_ROWS+=("$name failed $((ms / 1000)).$((ms % 1000 / 100))")
     printf '\033[31m✗\033[0m %-15s %d.%ds\n' "$label" $((ms / 1000)) $((ms % 1000 / 100))
     FAILED=$((FAILED + 1))
     FAILED_NAMES+=("$name")
@@ -275,6 +281,25 @@ skip_gate() {
   wanted "$1" || return 0
   [[ $QUIET -eq 1 ]] || printf '\033[33m-\033[0m %-15s skipped (%s)\n' "$1" "$2"
   SKIPPED=$((SKIPPED + 1))
+  GATE_ROWS+=("$1 skipped 0.0")
+}
+
+# write_gates_json: with --ci, every gate's status (passed, failed, skipped) and seconds in TestResults/gates.json
+# (CHECK_GATES_FILE overrides the path); the `gates` artifact of check.yml and nightly.yml, read by `npm run retro`.
+write_gates_json() {
+  [[ $CI -eq 1 ]] || return 0
+  local file="${CHECK_GATES_FILE:-$ROOT/TestResults/gates.json}" row first=1 gate status seconds
+  mkdir -p "$(dirname "$file")"
+  {
+    printf '{"gates":['
+    for row in ${GATE_ROWS[@]+"${GATE_ROWS[@]}"}; do
+      read -r gate status seconds <<<"$row"
+      [[ $first -eq 1 ]] || printf ','
+      first=0
+      printf '{"gate":"%s","status":"%s","seconds":%s}' "$gate" "$status" "$seconds"
+    done
+    printf ']}\n'
+  } >"$file"
 }
 
 # Whole-tree Prettier runs cache by file content (a passing file is skipped; a new or edited file is always checked), so
@@ -586,6 +611,8 @@ record_failed() {
   fi
 }
 record_failed
+
+write_gates_json
 
 [[ $FAILED -eq 0 ]] && rmdir "$LOG_DIR" 2>/dev/null
 

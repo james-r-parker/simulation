@@ -115,6 +115,9 @@
         "docs",
         "scripts/check-flag-ledger.mjs"
     ],
+    "test/check-gates-json.test.js": [
+        "scripts/check.sh"
+    ],
     "test/check-hook-env.test.js": [
         ".git",
         ".gitignore",
