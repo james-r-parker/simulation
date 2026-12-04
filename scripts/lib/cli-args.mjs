@@ -1,4 +1,5 @@
 // Shared command-line parsing for the scripts: integer flags and a table-driven flag loop.
+import { fileURLToPath } from 'node:url';
 
 /**
  * @param {string} flag the flag name
@@ -71,5 +72,24 @@ export async function exitCodeOf(run) {
         console.error(error instanceof Error ? error.message : String(error));
         const code = /** @type {any} */ (error)?.exitCode;
         return Number.isInteger(code) ? code : 1;
+    }
+}
+
+/**
+ * The entrypoint of a script: when `metaUrl` is the file being run, sets the exit code to what `main` returns, or to 1 after
+ * printing the message of an error it throws.
+ * @param {string} metaUrl the script's `import.meta.url`
+ * @param {() => number | Promise<number>} main the command body
+ * @returns {Promise<void>}
+ */
+export async function runMain(metaUrl, main) {
+    if (process.argv[1] !== fileURLToPath(metaUrl)) {
+        return;
+    }
+    try {
+        process.exitCode = await main();
+    } catch (error) {
+        console.error(error instanceof Error ? error.message : String(error));
+        process.exitCode = 1;
     }
 }

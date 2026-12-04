@@ -115,6 +115,9 @@
         "docs",
         "scripts/check-flag-ledger.mjs"
     ],
+    "test/check-gates-json.test.js": [
+        "scripts/check.sh"
+    ],
     "test/check-hook-env.test.js": [
         ".git",
         ".gitignore",
@@ -151,6 +154,10 @@
     ],
     "test/cpu-lock.test.js": [
         "scripts/lib/cpu-lock.sh"
+    ],
+    "test/dashboard-data.test.js": [
+        "evals/ledger",
+        "evals/ledger/E1.json"
     ],
     "test/data-deps.test.js": [
         "docs/designs",
@@ -609,6 +616,9 @@
         "library/seasons.json",
         "package.json",
         "wrangler.toml"
+    ],
+    "test/retro.test.js": [
+        "evals/ledger"
     ],
     "test/role-budget-drift.test.js": [
         "scripts/role-budget.mjs"

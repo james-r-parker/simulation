@@ -311,3 +311,22 @@ describe('sweep.yml', () => {
         expect(Number(sweep.match(/timeout-minutes: (\d+)/)?.[1])).toBeLessThanOrEqual(360);
     });
 });
+
+describe('gates artifact', () => {
+    for (const [file, job] of [
+        ['check.yml', 'static'],
+        ['nightly.yml', 'nightly'],
+    ]) {
+        it(`uploads TestResults/gates.json as gates on every ${file} ${job} run`, () => {
+            const text = workflows.find(({ name }) => name === file)?.text ?? '';
+            const start = text.indexOf(`\n  ${job}:`);
+            const next = text.indexOf('\n  # ', start + 1);
+            const step = text
+                .slice(start, next < 0 ? undefined : next)
+                .split('\n      - ')
+                .find((s) => s.includes('name: gates'));
+            expect(step).toContain('if: always()');
+            expect(step).toContain('path: TestResults/gates.json');
+        });
+    }
+});
