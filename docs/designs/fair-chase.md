@@ -1,7 +1,7 @@
 # Fair chase
 
-**Status:** In progress - Phase 1 is built: the sprint store behind `sprintStoreEnabled` (on by default since the step 5 adoption, `step5-e`) and the envelope reading E253, where only the `courser` arm gives a fair band. E255 found that arm not learnable with an all-or-nothing sprint; T7a grades the sprint. Phase 2's training runs (T7b, T8) wait for the seven gates of "Before any training".
-**Validated:** e3549629 (2026-11-22)
+**Status:** In progress - Phase 1 built (the store, on by default since Step 5) and T7a, T7c and the T7d script built. Next: the gate 4 `FAIL`s of `npm run features:audit` (`specFlipNoHunt`, `unitKnockoutRate`) and T7b, which waits for the seven gates.
+**Validated:** 1f72aa1e (2026-12-04)
 **Priority:** 1 - Hunting lead (the world changes first: body-genes and status-effects adoption, the role budget, the chase). The `hunt` rung passes on 0 of 16 offsets after twelve falsified trainer levers (E191 to E232), and the live world's hunters fail the same way; no trainer, recruitment or champion work can pass a chase the bodies do not allow
 **Depends on:** [training-stages.md](training-stages.md)
 

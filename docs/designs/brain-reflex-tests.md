@@ -1,7 +1,7 @@
 # Brain reflex tests
 
-**Status:** In progress - Phase 1 built (522 genomes/s); Phase 5 built through T22. Open before `E-RT-1` (T23): T22a (`prey-too-big` drill fix), T22b (`reflexBars` dynamic derivation + reproducer `MATE`), T22c (`reflex-correlate.mjs` role pairs + empty-league verdict), then T23 and T24.
-**Validated:** 80f10d18 (2026-11-22)
+**Status:** In progress - Phase 1 built (522 genomes/s); Phase 5 built through T22c (the `prey-too-big` test, `reflexBars` derived from green rows with `mate-when-ready:reproducer`, and the role pairs and empty-source verdict of `reflex-correlate.mjs`). Next: T23 (`E-RT-1` on `pooled-v6` genomes, the league row left out), then T24.
+**Validated:** 1f72aa1e (2026-12-04)
 **Scheduled by:** [training-loop.md](training-loop.md) step 1 - gate 3 of fair-chase.md "Before any training": Phase 5 (a case for each role, bars from the role budget) and then Phase 2 (the validation study) come before any training run
 **Depends on:** [training.md](training.md)
 
