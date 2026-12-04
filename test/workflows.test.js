@@ -239,11 +239,25 @@ describe('workflows', () => {
         const nightly = workflows.find(({ name }) => name === 'nightly.yml')?.text ?? '';
         const job = nightly.slice(nightly.indexOf('\n  nightly-failure:'));
         expect(job).toMatch(/needs:\s*nightly/);
-        expect(job).toContain('failure()');
         expect(job).toMatch(/issues:\s*write/);
         expect(job).toContain('nightly-failure');
         expect(job).toContain('scripts/lib/nightly-digest.mjs');
         expect(nightly).toContain('reports/nightly-summary.txt');
+    });
+
+    it('open the nightly-failure issue when the nightly job times out, not only when it fails', () => {
+        const nightly = workflows.find(({ name }) => name === 'nightly.yml')?.text ?? '';
+        const job = nightly.slice(nightly.indexOf('\n  nightly-failure:'));
+        const condition = job.match(/\n {4}if: (.*)/)?.[1] ?? '';
+        expect(condition).toContain('always()');
+        expect(condition).toContain("needs.nightly.result == 'failure'");
+        expect(condition).toContain("needs.nightly.result == 'cancelled'");
+    });
+
+    it('give the nightly gate job room above its 46 to 50 minute run', () => {
+        const nightly = workflows.find(({ name }) => name === 'nightly.yml')?.text ?? '';
+        const job = nightly.slice(nightly.indexOf('\n  nightly:'), nightly.indexOf('\n  nightly-failure:'));
+        expect(Number(job.match(/timeout-minutes: (\d+)/)?.[1])).toBeGreaterThanOrEqual(90);
     });
 
     it('upload the browser smoke flakes as an artifact whatever the smoke result', () => {
@@ -265,5 +279,35 @@ describe('workflows', () => {
         expect(job).toContain('gh run download "$id" --name smoke-flakes');
         expect(job).toContain('scripts/lib/smoke-flakes.mjs digest');
         expect(job).toContain('gh issue edit "$open"');
+    });
+});
+
+describe('sweep.yml', () => {
+    const sweep = workflows.find(({ name }) => name === 'sweep.yml')?.text ?? '';
+
+    it('is dispatched by hand with the key, values and primary metric', () => {
+        expect(sweep).toContain('workflow_dispatch:');
+        for (const input of ['key', 'values', 'primary']) {
+            expect(sweep).toMatch(new RegExp(`\\n {6}${input}:\\n(?: {8}.*\\n)*? {8}required: true`));
+        }
+    });
+
+    it('evaluates main and only reads: no write permission, no PR, no push', () => {
+        expect(sweep).toMatch(/permissions:\n {2}contents: read\n/);
+        expect(sweep).not.toMatch(/: write/);
+        expect(sweep).toContain('ref: main');
+        expect(sweep).not.toMatch(/gh pr|git push/);
+    });
+
+    it('passes the inputs through env, never into the script text', () => {
+        const run = sweep.slice(sweep.indexOf('run: npm run sweep'));
+        expect(run.split('\n')[0]).toContain('--key "$KEY" --values "$VALUES" --primary "$PRIMARY"');
+        expect(sweep.match(/run:.*\$\{\{ inputs\./g)).toBeNull();
+    });
+
+    it('uploads the sweep file and the reports, within the 360 minute job cap', () => {
+        expect(sweep).toContain('name: sweep\n');
+        expect(sweep).toContain('name: sweep-reports');
+        expect(Number(sweep.match(/timeout-minutes: (\d+)/)?.[1])).toBeLessThanOrEqual(360);
     });
 });

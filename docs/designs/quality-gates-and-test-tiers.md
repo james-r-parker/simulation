@@ -311,7 +311,7 @@ with scripts/check.sh --only=bench-check)`. Test timeouts follow the same rule: 
   change; the new gate printed the skipped line, and with a quiet load file the same measurement failed at +184%.
 - **Nightly diagnosis.** `withWorktree` in `scripts/bench-compare.mjs` runs `npm ci --ignore-scripts --loglevel=error`. The
   `bench-compare` digest in `check.sh` prints only the `base ... head ...` line and the table. `nightly.yml` gains a final
-  `if: failure()` job (`issues: write`) that opens, or comments on, one open issue labelled `nightly-failure` with the
+  job, run when the `nightly` job fails or times out (`cancelled`; `issues: write`), that opens, or comments on, one open issue labelled `nightly-failure` with the
   failed gates and the run URL. The `resume-plan` skill lists open `nightly-failure` issues first.
 - **Coverage timeout (built).** `testTimeoutFor(argv)` in `scripts/lib/test-timeout.mjs` returns 20000 when `argv`
   includes `--coverage` and Vitest's default 5000 otherwise; `vitest.config.js` sets `test.testTimeout` from it. V8

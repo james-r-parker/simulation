@@ -63,7 +63,8 @@
     "baseline:table": "node scripts/baseline-table.mjs",
     "baseline:status": "node scripts/baseline-status.mjs",
     "state": "node scripts/state.mjs",
-    "sync": "scripts/sync-main.sh"
+    "sync": "scripts/sync-main.sh",
+    "sweep": "node scripts/sweep.mjs"
   },
   "keywords": [
     "simulation",

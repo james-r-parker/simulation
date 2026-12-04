@@ -716,6 +716,9 @@
         "scripts/state.mjs",
         "test"
     ],
+    "test/sweep.test.js": [
+        "evals/sweep-plan.json"
+    ],
     "test/sync-main.test.js": [
         "scripts/lib/merge-base.mjs",
         "scripts/lib/sync-main.mjs"

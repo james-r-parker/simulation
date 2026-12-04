@@ -1,6 +1,6 @@
 ---
 name: improve-weekly
-description: Use when running the weekly improvement routine, or when asked to "propose this week's experiments", "read the nightly history", "what should we try next" from the eval history. Reads the nightly eval history, the eval-trend issues and the ledger, then proposes at most three experiments and one re-rank as draft PRs and reports them on the Weekly improvement report issue.
+description: Use when running the weekly improvement routine, or when asked to "propose this week's experiments", "read the nightly history", "what should we try next" from the eval history. Reads the nightly eval history, the eval-trend issues and the ledger, then proposes at most three experiments, one re-rank and one config sweep as draft PRs and reports them on the Weekly improvement report issue.
 ---
 
 # improve-weekly
@@ -18,9 +18,10 @@ into proposals. It proposes; it never decides. Every proposal is a draft PR that
 These are the only outward actions this skill takes (improvement-loop.md, Standing permissions). Anything else needs
 the user's ask in the session.
 
-- Push **new** branches only, named `feat/exp-<id>-<desc>` (an experiment) or `docs/rerank-<YYYY-MM-DD>` (a re-rank),
-  and open each as a **draft** PR to `main`.
-- At most **3 experiments and 1 re-rank** a week. Count this week's open and closed PRs on those prefixes first.
+- Push **new** branches only, named `feat/exp-<id>-<desc>` (an experiment), `docs/rerank-<YYYY-MM-DD>` (a re-rank) or
+  `chore/sweep-<key>-<YYYY-MM-DD>` (a sweep, made by `npm run sweep -- --propose`), and open each as a **draft** PR to `main`.
+- At most **3 experiments, 1 re-rank and 1 sweep** a week. Count this week's open and closed PRs on those prefixes first.
+- Dispatch `.github/workflows/sweep.yml` (it only reads and uploads artifacts) for the next sweep-plan entry.
 - Add the `run-experiment` label to its own experiment PRs.
 - Comment on the pinned `Weekly improvement report` issue.
 - Never: push to a branch it did not create, merge, close, force-push, delete a branch, or write to `main`.
@@ -66,13 +67,25 @@ the user's ask in the session.
    `docs/rerank-<YYYY-MM-DD>`, edit the `**Priority:**` lines (ranks stay unique; never move a doc whose reason starts
    with `pinned`), run `node scripts/designs-index.mjs --write`, and open a draft PR whose body cites the ledger ids.
 
-6. **Report.** Comment on the `Weekly improvement report` issue: one line per proposal (PR link, the metric or issue it
-   answers, the prediction), one line per candidate skipped and why, and the history read (lanes, shas, flags).
+6. **Sweep one config key** (at most one sweep a week; `npm run sweep` in docs/commands.md). Sweeps take hours, so a
+   sweep is dispatched one week and proposed the next:
+    - propose: when the newest `sweep.yml` run (`gh run list --workflow sweep.yml`) finished green and no
+      `chore/sweep-<key>-*` PR exists for its key, `gh run download <id> --name sweep`, then on a fresh `origin/main`
+      checkout `npm run sweep -- --from <the file> --propose`. It opens one draft PR on `chore/sweep-<key>-<date>`, or
+      prints "no winner" and opens nothing; either way report it;
+    - dispatch: take the next entry of `evals/sweep-plan.json` (in order) whose key has no `evals/sweeps/<key>-*.json`
+      on `main`, no open `chore/sweep-<key>-*` PR and no sweep run in flight, and run
+      `gh workflow run sweep.yml --ref main -f key=<key> -f values=<a,b> -f primary=<metric>`. The plan is exhausted
+      when every key has a sweep file: say so and dispatch nothing.
+
+7. **Report.** Comment on the `Weekly improvement report` issue: one line per proposal (PR link, the metric or issue it
+   answers, the prediction), one line for the sweep (proposed, no winner, dispatched or exhausted), one line per candidate skipped and why, and the history read (lanes, shas, flags).
 
 ## Red flags
 
 - A prediction written after a run, or a `predictionAt` later than the run's start.
 - A target that is not `verified` or whose `minSeedsFor` exceeds 16 (the experiment cannot give it a verdict).
-- More than three experiment PRs or one re-rank in a week, or a PR that is not a draft.
+- More than three experiment PRs, one re-rank or one sweep in a week, or a PR that is not a draft.
+- Sweeping `brainHidden`, `rayCount` or any key that changes the brain layout (the command refuses it).
 - Rescuing a failing behaviour by lowering its cost; dying of a bad behaviour is selection working.
 - Reading a whole report instead of summarising it with a script.

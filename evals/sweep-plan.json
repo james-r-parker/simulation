@@ -1,0 +1,6 @@
+[
+  { "key": "foodPatchRegrow", "values": [0.0006], "primary": "eval.food_energy_per_1k" },
+  { "key": "reproductionCooldown", "values": [100], "primary": "eval.births_per_1k" },
+  { "key": "foodEnergy", "values": [120], "primary": "eval.median_lifespan" },
+  { "key": "mateMinEnergy", "values": [160], "primary": "eval.births_per_1k" }
+]
