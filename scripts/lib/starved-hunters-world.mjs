@@ -152,11 +152,14 @@ export function hookChases(observer, c) {
 }
 
 /**
- * Runs one seed headless and returns the starved hunters' rows.
- * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
- * @returns {import('./starved-hunters.mjs').HunterRow[]} one row per hunter that starved at or after `burnIn`
+ * Runs one seed headless, deterministic from the seed and the config, calling `onTick` on the world after the start and after each
+ * step and the observer's feed.
+ * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string}} options the run
+ * @param {(config: Readonly<Record<string, any>>, observer: Record<string, any>) => (world: Record<string, any>) => void} start
+ *   called once with the config and the observer; returns the per-tick reader
+ * @returns {void}
  */
-export function collectStarved({ seed, ticks, configOverrides = {}, policy = LIVE_POLICY, burnIn = BURN_IN_TICKS }) {
+export function runHeadless({ seed, ticks, configOverrides = {}, policy = LIVE_POLICY }, start) {
     const config = createConfig({ ...configOverrides, seed });
     const observer = createObserver(config, fork(createRng(config.seed), 'eval'));
     const quiet = /** @type {unknown[]} */ ([]);
@@ -164,15 +167,29 @@ export function collectStarved({ seed, ticks, configOverrides = {}, policy = LIV
     const full = getPolicy(policy).create({ config, log, observer });
     const run = { policy: full, observer };
     const world = createWorld(config, full.brain);
-    const c = createCollector(config, { burnIn });
-    hookChases(observer, c);
+    const onTick = start(config, observer);
     const phases = observerPhases(observer);
     feedPolicy(run, world);
-    observeTick(c, world);
+    onTick(world);
     for (let t = 0; t < ticks; t++) {
         step(world, full.brain, phases);
         feedPolicy(run, world);
-        observeTick(c, world);
+        onTick(world);
     }
+}
+
+/**
+ * Runs one seed headless and returns the starved hunters' rows.
+ * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
+ * @returns {import('./starved-hunters.mjs').HunterRow[]} one row per hunter that starved at or after `burnIn`
+ */
+export function collectStarved({ burnIn = BURN_IN_TICKS, ...run }) {
+    /** @type {Record<string, any>} */
+    let c = {};
+    runHeadless(run, (config, observer) => {
+        c = createCollector(config, { burnIn });
+        hookChases(observer, c);
+        return (world) => observeTick(c, world);
+    });
     return c.rows;
 }
