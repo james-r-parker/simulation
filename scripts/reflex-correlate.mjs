@@ -26,12 +26,27 @@ export const PAIRS = Object.freeze([
     { case: 'flee-threat', drills: ['hunter-closing'] },
     { case: 'bite-discrimination', drills: ['prey-too-big'] },
     { case: 'approach-prey', drills: ['prey-ahead'] },
+    // The Phase 5 role cases that have a drill with the same subject and scene (brain-reflex-tests.md, T22c). The scout, the
+    // defender and the herd have no drill, so no case of theirs is here, and `flee-on-alarm`, which hears a call no drill gives
+    // its forager, has none either.
+    { case: 'sprint-on-prey', drills: ['prey-ahead', 'prey-weak', 'prey-mid'] },
+    { case: 'hold-the-bite', drills: ['prey-adrift'] },
+    { case: 'answer-the-call', drills: ['pack-converge'] },
+    { case: 'flee-what-closes', drills: ['hunter-flank'] },
 ]);
 /** The prediction: rho at least this on a drill pair, and at least `OUTCOME_RHO` against the archive bound and Elo. */
 export const PAIR_RHO = 0.4;
 export const OUTCOME_RHO = 0.2;
-/** Pairs that must pass for the reflex tier to be worth building on. */
-export const PAIRS_NEEDED = 3;
+/**
+ * The share of the pairs that must pass for the reflex tier to be worth building on: 3 of the 4 pairs of Phase 1, restated as
+ * a share now that there are more (6 of 8). A pair with no rows reads as a failed pair, never as a skipped one.
+ */
+export const PAIRS_SHARE = 0.75;
+/**
+ * @param {number} count how many pairs the study has
+ * @returns {number} how many must pass
+ */
+export const pairsNeeded = (count) => Math.ceil(PAIRS_SHARE * count);
 const DRILL_NAMES = PAIRS.flatMap((p) => p.drills);
 const SEEDS_URL = new URL('../evals/reflex-seeds.json', import.meta.url);
 const USAGE =
@@ -87,7 +102,7 @@ const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
  * the reflex score against the archive lower bound and the league Elo.
  * @param {readonly StudyRow[]} rows the genomes
  * @param {{resamples?: number}} [options] the resample count (default 2000)
- * @returns {{pairs: (Relation & {case: string, drills: string[]})[], outcomes: (Relation & {name: string})[], verdict: 'both' | 'filter only' | 'drop'}}
+ * @returns {{pairs: (Relation & {case: string, drills: string[]})[], outcomes: (Relation & {name: string})[], skipped: string[], verdict: 'both' | 'filter only' | 'drop'}}
  *   the correlations and the verdict of the decision rule
  */
 export function correlate(rows, { resamples = 2000 } = {}) {
@@ -113,22 +128,37 @@ export function correlate(rows, { resamples = 2000 } = {}) {
         const y = (/** @type {StudyRow} */ r) => /** @type {number} */ (value(r));
         return { name, ...relate(usable, { x: (r) => r.score, y, bar: OUTCOME_RHO, resamples }) };
     });
-    return { pairs, outcomes, verdict: verdictOf(pairs, outcomes) };
+    return { pairs, outcomes, skipped: skippedOutcomes(outcomes), verdict: verdictOf(pairs, outcomes) };
 }
 
 /**
- * The decision rule: both uses when at least 3 of 4 pairs pass and both outcomes pass; the gate alone when only the
- * pairs pass; otherwise the tier is dropped.
+ * @param {readonly {n?: number}[]} outcomes the archive bound and Elo
+ * @returns {boolean} whether the outcome has rows (an outcome with no `n` is read as having some)
+ */
+const hasRows = (outcomes) => outcomes.length > 0 && outcomes.every((o) => o.n !== 0);
+
+/**
+ * The decision rule: both uses when `pairsNeeded` of the pairs pass and every outcome that has rows passes; the gate alone
+ * when only the pairs pass (and when no outcome has a row, since nothing then shows the score predicts the world); otherwise
+ * the tier is dropped. An outcome source with 0 rows (a league with no champions of this layout) is omitted, not failed: it
+ * cannot be read, and `correlate` reports it as skipped.
  * @param {readonly {passes: boolean}[]} pairs the drill pairs
- * @param {readonly {passes: boolean}[]} outcomes the archive bound and Elo
+ * @param {readonly {passes: boolean, n?: number}[]} outcomes the archive bound and Elo
  * @returns {'both' | 'filter only' | 'drop'} the verdict
  */
 export function verdictOf(pairs, outcomes) {
-    if (pairs.filter((p) => p.passes).length < PAIRS_NEEDED) {
+    if (pairs.length === 0 || pairs.filter((p) => p.passes).length < pairsNeeded(pairs.length)) {
         return 'drop';
     }
-    return outcomes.every((o) => o.passes) ? 'both' : 'filter only';
+    const read = outcomes.filter((o) => o.n !== 0);
+    return hasRows(read) && read.every((o) => o.passes) ? 'both' : 'filter only';
 }
+
+/**
+ * @param {readonly {name: string, n: number}[]} outcomes the outcome rows
+ * @returns {string[]} the names of the outcome sources with 0 rows
+ */
+export const skippedOutcomes = (outcomes) => outcomes.filter((o) => o.n === 0).map((o) => o.name);
 
 /**
  * @typedef {import('../js/evo/memory-probe-run.js').Subject & {group: string, bound: number | null, elo: number | null}} StudySubject
@@ -384,7 +414,8 @@ export function formatStudy(result) {
         `n ${r.n}  rho ${r.rho.toFixed(2)}  [${r.low.toFixed(2)}, ${r.high.toFixed(2)}]  partial ${r.partial.toFixed(2)}  ${Number.isNaN(r.low) ? 'underpowered' : r.passes ? 'pass' : 'fail'}`;
     return [
         ...result.pairs.map((p) => `${p.case} vs ${p.drills.join('+')}: ${fmt(p)}`),
-        ...result.outcomes.map((o) => `reflex score vs ${o.name}: ${fmt(o)}`),
+        ...result.outcomes.filter((o) => o.n > 0).map((o) => `reflex score vs ${o.name}: ${fmt(o)}`),
+        ...result.skipped.map((name) => `reflex score vs ${name}: skipped (0 rows)`),
         `verdict: ${result.verdict}`,
     ];
 }
