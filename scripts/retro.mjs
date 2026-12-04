@@ -116,4 +116,6 @@ export function main(argv, given = {}) {
     return 0;
 }
 
+/* v8 ignore start -- thin entrypoint; `main` and `runMain` are tested */
 await runMain(import.meta.url, () => main(process.argv.slice(2)));
+/* v8 ignore stop */
