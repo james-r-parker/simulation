@@ -205,6 +205,24 @@ A and B can both hold. If B holds, scent-trails.md's carrion scent moves up to b
 stays a candidate and keeps its place as step 8. The new theory, A2, is that a starving hunter stops opening chases on prey
 it sees; T7h reads it before any screen. Full table: `evals/decisions/E308-starved-hunters/results.md`.
 
+**T7h prediction and detector.** Written before the diagnostic is built or run. In nature hunger raises attack
+readiness: a hungrier mantis strikes at prey from further away and more often (Holling, 1966), so a predator that stops
+attacking as it starves is the odd case. The detector is the opening rate: chases opened per 100 ticks that a hunter is
+not in a chase and has prey on a ray, binned by energy share (energy over the specialisation's maximum, quarters) and by
+sprint store level (quarters), for the starved hunters' last 500 ticks and for every hunter tick after burn-in. Three
+readings, on the four E308 seeds pooled:
+
+- **A2-energy** holds if the world's rate in the lowest energy quarter is under half its rate over the top half. Predicted
+  refused: the rate is flat or rises with hunger.
+- **A2-store** holds if the world's rate with the store under 0.25 is under half its rate with the store at 0.75 or more.
+  Predicted refused, with low confidence: the store refills between sightings.
+- **A2-brain** holds if the starved hunters' rate, weighted by their own ticks per bin, is under half the world's rate in
+  the same bins. Predicted to hold: the starved are mostly young lineages whose brains do not pursue what they see.
+
+If only A2-brain holds, the failure is in the genes and selection is working (nothing is cheapened); the next question
+is what keeps refilling the non-pursuing genes. If A2-energy or A2-store holds, the world gates chases on state, and that
+gate is read against the calculator before any screen.
+
 ## Phases
 
 ### Phase 1 - The store behind a switch, and the envelope (built)
