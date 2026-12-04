@@ -172,8 +172,7 @@ from the E307 control world (16 seeds x 200000 ticks, `89104377`).
 | `eval.hunter_zero_kill_carcass_share`          | 0.044            | a hunter that never kills gets almost nothing from carcasses      |
 | `eval.hunter_income_share` bite, kill, carcass | 0.66, 0.19, 0.15 | most income is non-fatal bites                                    |
 
-The calculator agrees with none of this: it prices a failed chase at 224 (`giveUp: 'kill-time'`) against the world's 66,
-and reads `predator:living` and `predator:first-meal` red on the net per chase, while the world's chase pays.
+The calculator reads `predator:living` and `predator:first-meal` red on the net per chase, while the world's chase pays. (Corrected by T7g: the 224 against 66 compared the calculator's cost of a failed chase with the world's net, which counts the bites a failed chase lands; net against net the default `kill-time` give-up reads -57.3 against -65.8. What the calculator leaves out is that bite income, worth about +105 a chase at 0.3 against the world's +36.7.)
 
 **Nature.** Young predators starve in the wild too: about 31% of Kalahari cheetah cubs reach independence, and starvation
 is a main cause; but they are fed by their mother until then, and released cheetahs made a first kill about 6 days after
