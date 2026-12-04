@@ -113,6 +113,45 @@ describe('chaseCosts and the give-up of a good hunter (giveUp)', () => {
     });
 });
 
+describe('the failed chase against the world (E307 control, `eval.chase_failed_energy` -65.8, fair-chase.md T7g)', () => {
+    const WORLD_FAILED_ENERGY = -65.8;
+    /** The world's number is net of the bites a failed chase lands (the energy at the resolution less that at the opening). */
+    const failedNet = (/** @type {'kill-time' | 'lapse' | 'stalled'} */ giveUp) => {
+        const config = createPreStep5Config({});
+        const hunter = roleParams(config, 'predator');
+        const nets = PREY_SPECS.map((spec) => {
+            const run = chaseCosts(hunter, roleParams(config, spec), { ...MODEL_DEFAULTS, giveUp });
+            return run.failIncome - run.failCost;
+        });
+        return nets.reduce((a, b) => a + b, 0) / nets.length;
+    };
+
+    it('is within 25% of the world on the defaults (kill-time), the failed chase counted net of its bites', () => {
+        expect(Math.abs(failedNet('kill-time') / WORLD_FAILED_ENERGY - 1)).toBeLessThan(0.25);
+    });
+
+    it('is not within 25% with the stalled rule, which runs a failed chase to the lead holding for INTENT_WINDOW ticks', () => {
+        expect(Math.abs(failedNet('stalled') / WORLD_FAILED_ENERGY - 1)).toBeGreaterThan(0.25);
+    });
+
+    it('is far off with the lapse, which runs the failed chase to MAX_TICKS', () => {
+        expect(failedNet('lapse')).toBeLessThan(2 * WORLD_FAILED_ENERGY);
+    });
+});
+
+describe('the stalled give-up', () => {
+    it('ends a failed chase where the gap stopped closing, no later than the lapse and never at the default', () => {
+        const config = createPreStep5Config({});
+        const hunter = roleParams(config, 'predator');
+        const prey = roleParams(config, 'forager');
+        const stalled = chaseCosts(hunter, prey, { ...MODEL_DEFAULTS, giveUp: 'stalled' });
+        const lapse = chaseCosts(hunter, prey, { ...MODEL_DEFAULTS, giveUp: 'lapse' });
+        expect(stalled.failTicks).toBeLessThan(lapse.failTicks);
+        expect(stalled.killCost).toBe(lapse.killCost);
+        expect(MODEL_DEFAULTS.giveUp).not.toBe('stalled');
+    });
+});
+
 describe('budgetLiving where a kill does not pay for its chase', () => {
     it('is impossible on eat when the net at a catch share of 1 is 0 or less: the chase costs more than the kill returns', () => {
         const b = living({ movementCost: 0.2 });
