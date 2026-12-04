@@ -1,0 +1,20 @@
+{
+  "id": "E308",
+  "plan": "fair-chase.md",
+  "task": "T7f",
+  "date": "2026-12-04",
+  "branch": "batch/2026-12-04-first-meal",
+  "hypothesis": "Juvenile hunters starve because (A) they meet too little prey or (B) they never find the carcasses near them (fair-chase.md, Juvenile hunters (T7e)).",
+  "prediction": "Written in fair-chase.md before the run: A holds if prey is in view under 0.3 of the last 500 ticks and under 2 chases are opened; B holds if at least half the starved hunters had a carcass within 600 px never in view.",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E308-starved-hunters/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "627 starved hunters over 4 seeds. Prey in view 0.35 of their last 500 ticks, 1.15 chases a hunter (world 2.73), 0.87 lost; 235 (0.37) had a carcass within 600 px never in view. A half holds (chase-poor, not blind), B refused at the 0.5 bar (holds on 1 of 4 seeds). New theory A2: a starving hunter stops opening chases on prey it sees; T7h reads chase opening per sighting against energy and the sprint store.",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E308-starved-hunters/results.md"]
+}

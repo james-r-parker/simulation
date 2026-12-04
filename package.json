@@ -29,6 +29,7 @@
     "reel": "node scripts/reel.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "replay": "node scripts/replay.mjs",
+    "diag:starved-hunters": "node scripts/starved-hunters.mjs",
     "eval": "node scripts/eval.mjs",
     "food:ratio": "node scripts/food-ratio.mjs",
     "audit:chase": "node scripts/audit-chase.mjs",

@@ -125,7 +125,7 @@ function groupOf(world, slot) {
  * @param {number} slot an alive slot
  * @returns {boolean} whether any ray of the slot carries a prey hit
  */
-function preyInView(world, slot) {
+export function preyInView(world, slot) {
     const origin = slot * world.layout.rawInputCount + CH_PREY;
     for (let k = 0; k < world.config.rayCount; k++) {
         if (world.inputs[origin + k * RAY_CHANNELS] > 0) {

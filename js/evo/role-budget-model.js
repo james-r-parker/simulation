@@ -12,7 +12,7 @@
  * @property {number | null} foodDensity food items per px2 inside a patch, null to derive it from the config
  * @property {number} naiveEffort the constant sprint effort of the `naive` tier
  * @property {number} catchShare the share of chases a hunter wins
- * @property {'kill-time' | 'lapse'} giveUp when a good hunter drops a chase it is losing: `kill-time` ends a failed chase at the earlier
+ * @property {'kill-time' | 'lapse' | 'stalled'} giveUp when a good hunter drops a chase it is losing: `kill-time` ends a failed chase at the earlier
  *   of the sim's lapse and the ticks a killing chase on the same prey takes (cheetah and lion chases are short, and a failed one is
  *   dropped once the prey keeps its lead); `lapse` runs it to the sim's lapse or `MAX_TICKS`, as the scripted pursuer does
  * @property {number} defenderGap the distance a scout stands from the forager it warns, in px (the 0.5 of `callRadius` of the hearing anchor)
@@ -55,7 +55,7 @@ const VALID = {
     foodDensity: (v) => v === null || (typeof v === 'number' && v > 0),
     naiveEffort: (v) => typeof v === 'number' && v > 0 && v <= 1,
     catchShare: (v) => typeof v === 'number' && v > 0 && v <= 1,
-    giveUp: (v) => v === 'kill-time' || v === 'lapse',
+    giveUp: (v) => v === 'kill-time' || v === 'lapse' || v === 'stalled',
     defenderGap: (v) => typeof v === 'number' && v > 0,
     escortGap: (v) => v === null || (typeof v === 'number' && v > 0),
     guardPosture: (v) => v === null || v === 'side' || v === 'between',

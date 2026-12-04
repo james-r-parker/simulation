@@ -10,7 +10,7 @@ import { bite, charge, collide, costOf, createBody, inJaws, mayBite, speedOf, st
 import { HUNTER_PERFECT, hunterOut, preyOut } from './role-budget-play.js';
 import { viewReach } from './role-budget-senses.js';
 import { JINK_RANGE } from './chase-oracles.js';
-import { createLapse, lapseTicks, noteLapse } from './role-budget-lapse.js';
+import { createLapse, createStall, lapseTicks, noteLapse, noteStall, stallTicks } from './role-budget-lapse.js';
 
 /** The longest a chase runs, in ticks: `MAX_TICKS` of chase-envelope.js. */
 export const MAX_TICKS = 250;
@@ -42,17 +42,18 @@ export const MAX_TICKS = 250;
  * @property {number} speed the hunter's speed at the end
  * @property {number} ticks the ticks played
  * @property {number} lapse the ticks a chase that does not kill lasts: the sim's give-up (`lapseTicks`), at most the ticks played
+ * @property {number} stall the ticks to the first tick the gap has not closed for `INTENT_WINDOW` ticks (`stallTicks`), at most the ticks played
  * @property {number} heat the heat the hunter gained: its speed over `maxVelocity` each tick, times `gainMove`
  */
 
 /**
  * @param {{h: import('./role-budget-body.js').Body, p: import('./role-budget-body.js').Body, heat: number,
  *   tick: number, tally: {bites: number, income: number, kick: number, contact: number | null, gate: boolean},
- *   fatal: boolean, closing: import('./role-budget-lapse.js').Lapse}} at the hunter, the prey, the heat gained so far, the tick played
- *   (from 0), the bites so far, whether the last bite killed and the closing tracker
+ *   fatal: boolean, closing: import('./role-budget-lapse.js').Lapse, stalled: import('./role-budget-lapse.js').Stall}} at the hunter, the prey, the heat gained so far, the tick played
+ *   (from 0), the bites so far, whether the last bite killed, the closing tracker and the stall tracker
  * @returns {Timeline} the run as it stands
  */
-function result({ h, p, heat, tick, tally, fatal, closing }) {
+function result({ h, p, heat, tick, tally, fatal, closing, stalled }) {
     return {
         contactTick: tally.contact,
         killTick: fatal ? tick + 1 : null,
@@ -67,6 +68,7 @@ function result({ h, p, heat, tick, tally, fatal, closing }) {
         speed: speedOf(h),
         ticks: tick + 1,
         lapse: lapseTicks(closing, tick + 1),
+        stall: stallTicks(stalled, tick + 1),
         heat,
     };
 }
@@ -136,6 +138,7 @@ export function chaseTimeline(hunter, prey, options) {
     const slow = turnCircle(hunter.thrust.cruise, hunter.damping, hunter.turnRate.start, hunter.cap.cruise).speed;
     const tally = { bites: 0, income: 0, kick: 0, contact: /** @type {number | null} */ (null), gate: false };
     const closing = createLapse();
+    const stalled = createStall(o.gap);
     const sight = viewReach(hunter, 0) + prey.size;
     const missCost = strikeMissOf(hunter, hunterPlay);
     let heat = 0;
@@ -150,9 +153,10 @@ export function chaseTimeline(hunter, prey, options) {
         }
         heat += Math.min(speedOf(h) / hunter.cap.cruise, 1) * hunter.heat.gainMove;
         noteLapse(closing, { h, p, tick, maxVelocity: hunter.cap.cruise, sight });
+        noteStall(stalled, { gap: norm(p.x - h.x, p.y - h.y), tick, maxVelocity: hunter.cap.cruise });
         const touch = touchStep(h, p, tick, tally);
         if (touch === FATAL) {
-            return result({ h, p, heat, tick, tally, fatal: true, closing });
+            return result({ h, p, heat, tick, tally, fatal: true, closing, stalled });
         }
         // a hunter holding BITE with no body in its jaws pays `strikeMissCost` (the feed phase of the sim); one that holds BITE
         // only with the prey in its jaws (`hold: 'jaws'`, the good performer) never does
@@ -162,7 +166,7 @@ export function chaseTimeline(hunter, prey, options) {
         charge(h, costOf(h, ho, hf));
         charge(p, costOf(p, po, pf));
     }
-    return result({ h, p, heat, tick: o.maxTicks - 1, tally, fatal: false, closing });
+    return result({ h, p, heat, tick: o.maxTicks - 1, tally, fatal: false, closing, stalled });
 }
 
 /**

@@ -34,6 +34,10 @@ describe('validateModel', () => {
         expect(Object.isFrozen(model)).toBe(true);
     });
 
+    it.each(['kill-time', 'lapse', 'stalled'])('accepts the give-up %s', (giveUp) => {
+        expect(validateModel({ giveUp }).giveUp).toBe(giveUp);
+    });
+
     it('refuses an unknown option, naming it', () => {
         expect(() => validateModel({ reactionTick: 3 })).toThrow(/unknown option "reactionTick"/);
     });

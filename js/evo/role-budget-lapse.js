@@ -69,3 +69,52 @@ export function noteLapse(lapse, { h, p, tick, maxVelocity, sight }) {
 export function lapseTicks(lapse, maxTicks) {
     return lapse.ended > 0 ? lapse.ended : maxTicks;
 }
+
+/**
+ * @typedef {object} Stall
+ * @property {number} gap the centre gap at the last tick (the start gap before the first)
+ * @property {number} lastClosed the last tick the gap fell by more than `CLOSING_SPEED x maxVelocity` (-1 for never)
+ * @property {number} ended the ticks the chase lasted when it stalled: the tick count at the first tick `INTENT_WINDOW` after
+ *   the gap last closed (0 while it has not)
+ */
+
+/**
+ * The stall rule of a good hunter (`giveUp` `stalled`): it drops a chase on the first tick the centre gap has not closed for
+ * `INTENT_WINDOW` ticks, the window the sim's own lapse allows a hunter to stop closing; a closing tick is a gap shrinking by
+ * more than `CLOSING_SPEED x maxVelocity`, the sim's closing speed read on the gap (the sim's rule reads the hunter's speed
+ * towards the prey, so a hunter that runs flat out behind a prey that runs as fast never lapses; this rule sees the lead hold).
+ * @param {number} gap the centre gap at tick 0, before the first step
+ * @returns {Stall} an empty tracker
+ */
+export function createStall(gap) {
+    return { gap, lastClosed: -1, ended: 0 };
+}
+
+/**
+ * Notes one tick of a chase.
+ * @param {Stall} stall the tracker, updated in place
+ * @param {{gap: number, tick: number, maxVelocity: number}} at the centre gap after the tick's step, the tick (from 0) and the
+ *   hunter's `maxVelocity`
+ * @returns {void}
+ */
+export function noteStall(stall, { gap, tick, maxVelocity }) {
+    if (stall.ended > 0) {
+        return;
+    }
+    if (stall.gap - gap > CLOSING_SPEED * maxVelocity) {
+        stall.lastClosed = tick;
+    }
+    stall.gap = gap;
+    if (tick - stall.lastClosed >= INTENT_WINDOW) {
+        stall.ended = tick + 1;
+    }
+}
+
+/**
+ * @param {Stall} stall the tracker at the end of a run
+ * @param {number} maxTicks the run's length
+ * @returns {number} the ticks a chase lasts to its stall, `maxTicks` when the gap never stalled
+ */
+export function stallTicks(stall, maxTicks) {
+    return stall.ended > 0 ? stall.ended : maxTicks;
+}
