@@ -1,0 +1,18 @@
+seed 337535: 13 hunters starved from tick 10000
+      genome        died       ticks        prey      chases       catch      escape      giveup  carcass px     sighted
+         195       16525          20        0.95           0           0           0           0        7401          no
+         330       56332         358        0.65           1           0           0           1        7267          no
+         582      100623         500        0.21           1           0           0           1        1168          no
+         665      103393         399        0.65           2           0           1           1         684          no
+         816      108801          17        0.94           0           0           0           0        2246          no
+         965      115602         406        0.70           4           0           2           2        1912          no
+        1084      120472         262        0.34           0           0           0           0        5310          no
+        1337      148915         119        0.99           1           0           0           1        5747          no
+        1504      168030         500        0.94           5           0           4           1           -           -
+        1516      168033          23        0.74           0           0           0           0           -           -
+        1548      171882          45        0.62           0           0           0           0           -           -
+        1549      172989         500        0.87           5           1           2           2           -           -
+        1581      175557          29        0.66           0           0           0           0           -           -
+summary: 13 starved hunters; prey in view 0.66 of ticks; 1.46 chases a hunter, 0.95 lost; 0 had a carcass within 600 px, 0 never in view
+A neither held nor refused: prey in view 0.66 of ticks (under 0.3), 1.46 chases a hunter (under 2; the world opens 2.73), 0.95 of them lost
+B refused: 0 of 13 hunters (0.00, needs 0.5) had a carcass within 600 px and never in view (0 had one within 600 px)
