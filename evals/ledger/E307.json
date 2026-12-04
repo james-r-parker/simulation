@@ -1,0 +1,27 @@
+{
+  "id": "E307",
+  "plan": "fair-chase.md",
+  "task": "T7b",
+  "date": "2026-12-04",
+  "branch": "batch/2026-12-04-hunter-living",
+  "hypothesis": "A hunter's kill pays too little for its chases: with the role-budget calculator's good-hunter corrections (bite only on contact, give up a failed chase at the kill time) predator:living nets -12.3 a chase at catchShare 0.3 on killGorgeShare 0.4, +2 at 0.5 and +16 at 0.6. Nature: a kill feeds a predator for days and a hunt costs a small share of it (wild dogs profit at about 15% success, cheetah and lion chases are short), so a killer that takes more of its kill should live longer and starve less without hunting more.",
+  "prediction": "Written before the run (16 seeds x 200000, policy live, floor on; arms killGorgeShare 0.4 control, 0.5, 0.6): eval.hunter_death_share.starved lower and eval.hunter_median_lifespan higher on both arms, more at 0.6 (watch metrics: intervals, no verdict); eval.hunter_kills_per_life_mean higher (watch); eval.hunter_catches_per_1k_settled (the keep-rule guard) no-difference, since the take per kill changes and the chase does not; hunterless seeds fewer than control. Expected cost: eval.carcass_loss_share.eaten and the carrion income of scavengers lower, since less of each body is left as a carcass. A finalist goes to a 64-seed keep-rule pair; no adoption without it.",
+  "targets": [],
+  "before": "evals/screens/results/gorge-share/control.report.json",
+  "after": "evals/screens/results/gorge-share/gorge05.report.json and gorge06.report.json",
+  "verdicts": {
+    "eval.food_energy_per_1k": "no-difference",
+    "eval.median_lifespan": "no-difference",
+    "eval.hunter_catches_per_1k_settled": "-",
+    "eval.hunter_death_share.starved": "-",
+    "eval.hunter_median_lifespan": "-",
+    "eval.hunter_kills_per_life_mean": "-"
+  },
+  "effect": "no-difference",
+  "note": "No verdict at 16 seeds; the point estimates go against the prediction. Starved share 0.793 / 0.793 / 0.778 (0.4 / 0.5 / 0.6); kills per life 1.23 / 1.09 / 1.13 (predicted higher); catches per 1k settled 1.45 / 1.30 / 1.27 (the keep-rule guard, needs 64 seeds); hunter median lifespan 1015 / 1021 / 1107; hunterless seeds 16.4 / 12.5 / 14.4; hunter carcass income share 0.150 / 0.128 / 0.100 (interval excludes 0: the predicted cost). The theory is wrong about where hunters fail: in the control world a chase already nets +36.7 (catch share 0.23, a failed chase -66 over a median 48 ticks, give-up share 0.43), but 87% of hunter deaths are juveniles, the median hunter starves at 977 ticks, its first kill comes at a KM median of 583, and 66% of hunter income is non-fatal bites, 19% kills. A larger take per kill cannot feed a hunter that dies before it kills, so no 64-seed pair was run and killGorgeShare stays 0.4. Next: predator:first-meal (the juvenile's first kill). The calculator still prices a failed chase at 224 against the world's 66, so its give-up is slower than live hunters'.",
+  "kind": "compare",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "outcome": "falsified",
+  "reports": ["evals/decisions/E307-gorge-share/results.md"]
+}
