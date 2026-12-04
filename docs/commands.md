@@ -260,6 +260,10 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 `node scripts/hunter-income.mjs .sim/logs/<runId>.jsonl` (the replay needs `--level debug`; prints the kill, bite and carcass shares and the share of carcass energy eaten by zero-kill lives)
 
+### Diagnose the hunters that starve
+
+`npm run diag:starved-hunters -- --seeds 1,2,3,4 --ticks 200000 [--config <file.json>] [--policy <name>|live] [--burn-in <ticks>]` (runs each seed headless, as `replay` does, because the sim log holds neither prey on a hunter's rays nor carcass positions; `--config` is a config-overrides file or an eval report, whose `config` it reads; for each hunter that starves at or after `--burn-in` (default 10000, where the chase record starts) it prints its last 500 ticks: the share with prey on a ray, the chases opened and how they ended, and the nearest carcass and whether it came inside the hunter's `visionRange`; then the summary and the verdicts on theories A and B of fair-chase.md "Juvenile hunters (T7e)" at the thresholds written there; a long run, so detach it with `scripts/run-detached.sh`)
+
 ## Train
 
 ### Train genomes in whole worlds

@@ -1,0 +1,178 @@
+// Feeds `starved-hunters.mjs` from a running world (the sim log holds neither per-tick prey on the rays nor carcass positions, so the
+// diagnostic runs the world itself, deterministic from the seed and the config, as `scripts/replay.mjs` does, and reads it each
+// tick without touching `js/sim`). Per tick it costs one scan of the food pool for carcasses and, per live hunter, one pass over them.
+
+import { createObserver, observerPhases } from '../../js/evo/observer.js';
+import { getPolicy, LIVE_POLICY } from '../../js/evo/policies/index.js';
+import { preyInView } from '../../js/evo/scene-search.js';
+import { BURN_IN_TICKS } from '../../js/sim/burn-in.js';
+import { FOOD_KIND } from '../../js/sim/carcass.js';
+import { createConfig } from '../../js/sim/config.js';
+import { DEATH_CAUSE, EVENT, EVENT_STRIDE, EVENT_TYPE, readEvents } from '../../js/sim/events.js';
+import { createSimLog } from '../../js/sim/log.js';
+import { createRng, fork } from '../../js/sim/rng.js';
+import { createWorld } from '../../js/sim/spawn.js';
+import { step } from '../../js/sim/step.js';
+import { visionOf } from '../../js/sim/traits.js';
+import { feedPolicy } from './feed-policy.mjs';
+import { createRings, hunterRow, recordTick, resetSlot } from './starved-hunters.mjs';
+
+/**
+ * Collects the standing carcasses into the collector's arrays.
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @returns {void}
+ */
+function gatherCarcasses(c, world) {
+    c.carcasses = 0;
+    for (let food = 0; food < world.foodAlive.length; food++) {
+        if (world.foodAlive[food] === 1 && world.foodKind[food] === FOOD_KIND.MEAT) {
+            c.cx[c.carcasses] = world.foodX[food];
+            c.cy[c.carcasses] = world.foodY[food];
+            c.carcasses += 1;
+        }
+    }
+}
+
+/**
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @param {number} slot a live slot
+ * @returns {number} the centre gap to the nearest carcass (`Infinity` for none)
+ */
+function nearestCarcass(c, world, slot) {
+    let best = Infinity;
+    for (let i = 0; i < c.carcasses; i++) {
+        const dx = c.cx[i] - world.x[slot];
+        const dy = c.cy[i] - world.y[slot];
+        best = Math.min(best, dx * dx + dy * dy);
+    }
+    return Math.sqrt(best);
+}
+
+/**
+ * @param {Readonly<Record<string, any>>} config the world's config
+ * @param {{burnIn?: number}} [options] the first tick whose starvations are read (the chase record starts at `BURN_IN_TICKS`)
+ * @returns {Record<string, any>} a collector: rings, the chases each slot resolved this life, the carcass scratch and the rows
+ */
+export function createCollector(config, { burnIn = BURN_IN_TICKS } = {}) {
+    return {
+        burnIn,
+        rings: createRings(config.maxAgents),
+        chases: Array.from({ length: config.maxAgents }, () => []),
+        cx: new Float64Array(config.maxFood),
+        cy: new Float64Array(config.maxFood),
+        carcasses: 0,
+        rows: /** @type {import('./starved-hunters.mjs').HunterRow[]} */ ([]),
+    };
+}
+
+/**
+ * Notes a resolved chase of a hunter (the chase record of `scene-approach.js`).
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @param {{slot: number, outcome: number, openedTick: number}} chase the record
+ * @returns {void}
+ */
+export function noteChase(c, world, { slot, outcome, openedTick }) {
+    c.chases[slot].push({ outcome, openedTick, tick: world.tick });
+}
+
+/**
+ * Reads the tick just stepped: closes the lives that starved (from the rings up to the tick before), clears born slots, then adds
+ * this tick for every live hunter.
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world, after the step and the observer's feed
+ * @returns {void}
+ */
+export function observeTick(c, world) {
+    const events = world.events;
+    for (let i = 0; i < readEvents(events); i++) {
+        const o = i * EVENT_STRIDE;
+        if (events.data[o] === EVENT_TYPE.AGENT_DIED) {
+            closeLife(c, world, o);
+        }
+    }
+    for (let i = 0; i < readEvents(events); i++) {
+        const o = i * EVENT_STRIDE;
+        if (events.data[o] === EVENT_TYPE.AGENT_BORN) {
+            const slot = events.data[o + EVENT.AGENT_BORN.SLOT];
+            resetSlot(c.rings, slot);
+            c.chases[slot].length = 0;
+        }
+    }
+    gatherCarcasses(c, world);
+    for (let slot = 0; slot < world.alive.length; slot++) {
+        if (world.alive[slot] === 1 && world.huntBySpec[world.spec[slot]] === 1) {
+            recordTick(c.rings, slot, preyInView(world, slot), nearestCarcass(c, world, slot));
+        } else {
+            resetSlot(c.rings, slot);
+        }
+    }
+}
+
+/**
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @param {number} o the offset of an `AGENT_DIED` record
+ * @returns {void}
+ */
+function closeLife(c, world, o) {
+    const d = world.events.data;
+    const slot = d[o + EVENT.AGENT_DIED.SLOT];
+    const hunter = world.huntBySpec[d[o + EVENT.AGENT_DIED.SPEC]] === 1;
+    if (hunter && d[o + EVENT.AGENT_DIED.CAUSE] === DEATH_CAUSE.STARVED && world.tick >= c.burnIn) {
+        const vision = visionOf(world, slot);
+        c.rows.push(
+            hunterRow(c.rings, slot, {
+                genomeId: d[o + EVENT.AGENT_DIED.GENOME_ID],
+                tick: world.tick,
+                vision,
+                chases: c.chases[slot],
+            }),
+        );
+    }
+    resetSlot(c.rings, slot);
+    c.chases[slot].length = 0;
+}
+
+/**
+ * Has the observer's approach scene tell the collector of each chase it resolves, besides the detectors it already tells.
+ * @param {Record<string, any>} observer the observer
+ * @param {Record<string, any>} c the collector
+ * @returns {void}
+ */
+export function hookChases(observer, c) {
+    const approach = observer.scenes.approach;
+    const linked = approach.onChase;
+    approach.onChase = (/** @type {Record<string, any>} */ world, /** @type {any} */ chase) => {
+        noteChase(c, world, chase);
+        linked?.(world, chase);
+    };
+}
+
+/**
+ * Runs one seed headless and returns the starved hunters' rows.
+ * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
+ * @returns {import('./starved-hunters.mjs').HunterRow[]} one row per hunter that starved at or after `burnIn`
+ */
+export function collectStarved({ seed, ticks, configOverrides = {}, policy = LIVE_POLICY, burnIn = BURN_IN_TICKS }) {
+    const config = createConfig({ ...configOverrides, seed });
+    const observer = createObserver(config, fork(createRng(config.seed), 'eval'));
+    const quiet = /** @type {unknown[]} */ ([]);
+    const log = createSimLog(quiet.push.bind(quiet), { level: 'error' });
+    const full = getPolicy(policy).create({ config, log, observer });
+    const run = { policy: full, observer };
+    const world = createWorld(config, full.brain);
+    const c = createCollector(config, { burnIn });
+    hookChases(observer, c);
+    const phases = observerPhases(observer);
+    feedPolicy(run, world);
+    observeTick(c, world);
+    for (let t = 0; t < ticks; t++) {
+        step(world, full.brain, phases);
+        feedPolicy(run, world);
+        observeTick(c, world);
+    }
+    return c.rows;
+}
