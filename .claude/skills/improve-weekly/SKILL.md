@@ -1,6 +1,6 @@
 ---
 name: improve-weekly
-description: Use when running the weekly improvement routine, or when asked to "propose this week's experiments", "read the nightly history", "what should we try next" from the eval history. Reads the nightly eval history, the eval-trend issues and the ledger, then proposes at most three experiments, one re-rank and one config sweep as draft PRs and reports them on the Weekly improvement report issue.
+description: Use when running the weekly improvement routine, or when asked to "propose this week's experiments", "read the nightly history", "what should we try next" from the eval history. Reads the nightly eval history, the eval-trend issues and the ledger, then proposes at most three experiments, one re-rank and one config sweep as draft PRs, runs the retro when it is due, refreshes the dashboard and reports on the Weekly improvement report issue.
 ---
 
 # improve-weekly
@@ -19,8 +19,9 @@ These are the only outward actions this skill takes (improvement-loop.md, Standi
 the user's ask in the session.
 
 - Push **new** branches only, named `feat/exp-<id>-<desc>` (an experiment), `docs/rerank-<YYYY-MM-DD>` (a re-rank) or
-  `chore/sweep-<key>-<YYYY-MM-DD>` (a sweep, made by `npm run sweep -- --propose`), and open each as a **draft** PR to `main`.
-- At most **3 experiments, 1 re-rank and 1 sweep** a week. Count this week's open and closed PRs on those prefixes first.
+  `chore/sweep-<key>-<YYYY-MM-DD>` (a sweep, made by `npm run sweep -- --propose`) or `docs/retro-r<n>` (a retro), and open
+  each as a **draft** PR to `main`.
+- At most **3 experiments, 1 re-rank, 1 sweep and 1 retro** a week. Count this week's open and closed PRs on those prefixes first.
 - Dispatch `.github/workflows/sweep.yml` (it only reads and uploads artifacts) for the next sweep-plan entry.
 - Add the `run-experiment` label to its own experiment PRs.
 - Comment on the pinned `Weekly improvement report` issue.
@@ -78,14 +79,33 @@ the user's ask in the session.
       `gh workflow run sweep.yml --ref main -f key=<key> -f values=<a,b> -f primary=<metric>`. The plan is exhausted
       when every key has a sweep file: say so and dispatch nothing.
 
-7. **Report.** Comment on the `Weekly improvement report` issue: one line per proposal (PR link, the metric or issue it
-   answers, the prediction), one line for the sweep (proposed, no winner, dispatched or exhausted), one line per candidate skipped and why, and the history read (lanes, shas, flags).
+7. **Retro** (`npm run retro`, docs/commands.md) when `node scripts/retro.mjs --due` exits 0: the ledger holds five
+   entries newer than the newest retro. Otherwise say "retro not due" and go on.
+    - `npm run retro` writes `evals/retros/R<n>.json` (it needs `gh`): the prediction hit rate, each gate's failure rate
+      over the last 50 `check` runs (runs with no `gates` artifact are counted as missing) and skill adherence. Read it
+      with a script, not whole.
+    - Open a draft PR on `docs/retro-r<n>` that commits the retro file (the next due check counts from it) and, when a
+      number shows a rule or skill being skipped or a gate flaking, one change to a skill, `AGENTS.md` or
+      `docs/designs/STYLE.md` that answers it, citing the retro and its number in the PR body. `AGENTS.md` is at its byte
+      cap, so a change to it swaps a line.
+8. **Dashboard.** `npm run dashboard` builds `evals/dashboard/data.json` from the history, ledger and retros; the page is
+   `evals/dashboard/index.html`.
+    - With the Artifact tool, publish the page as a private claude.ai Artifact (`file_path` `evals/dashboard/index.html`,
+      `files` `{"data.json": "evals/dashboard/data.json"}`), passing the `url` in the `Dashboard artifact:` line of
+      `.claude/routines/weekly-improvement.md` so each week republishes the same link. The first publish has no URL: put
+      the new one in the retro PR's change to that line when one is open, and in the report otherwise, for the user to add.
+    - Without it, attach `data.json` to the weekly issue comment. A comment holds 65536 characters and `data.json` is
+      larger, so where the routine can only post text, post the headline metrics' series in a `<details>` block and
+      say the file was not attached.
+9. **Report.** Comment on the `Weekly improvement report` issue: one line per proposal (PR link, the metric or issue it
+   answers, the prediction), one line for the sweep (proposed, no winner, dispatched or exhausted), one line for the retro
+   (R<n> PR, or not due) and the dashboard (link), one line per candidate skipped and why, and the history read (lanes, shas, flags).
 
 ## Red flags
 
 - A prediction written after a run, or a `predictionAt` later than the run's start.
 - A target that is not `verified` or whose `minSeedsFor` exceeds 16 (the experiment cannot give it a verdict).
-- More than three experiment PRs, one re-rank or one sweep in a week, or a PR that is not a draft.
+- More than three experiment PRs, one re-rank, one sweep or one retro in a week, or a PR that is not a draft.
 - Sweeping `brainHidden`, `rayCount` or any key that changes the brain layout (the command refuses it).
 - Rescuing a failing behaviour by lowering its cost; dying of a bad behaviour is selection working.
 - Reading a whole report instead of summarising it with a script.
