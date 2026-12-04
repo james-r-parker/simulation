@@ -1,7 +1,7 @@
 # Improvement loop
 
-**Status:** In progress - Phase 1 is built (nightly eval history and trend check, experiment.yml, ledger prediction fields, the improve-weekly skill and routine); it goes live after the Setup steps (eval-history branch, labels, weekly issue, routine). Next: Phase 2, config sweeps.
-**Validated:** 800030bc (2026-12-02)
+**Status:** In progress - Phase 1 is built and live (the nightly appends to `eval-history`, the labels and the weekly issue exist). Next: Phase 2, config sweeps.
+**Validated:** e72505f7 (2026-12-04)
 **Scheduled by:** [metric-noise.md](metric-noise.md) step 1 - automates measuring and proposing once the headlines (Phase 5) say what a result is
 **Depends on:** [evolution-evals.md](evolution-evals.md), [evolution-rework.md](evolution-rework.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), [world-balance.md](world-balance.md), [deployment-and-community.md](deployment-and-community.md)
 
@@ -256,6 +256,6 @@ dashboard steps.
 4. Adding `run-experiment` to a draft PR runs `experiment.yml`, which posts an `eval:compare` table on the PR.
 5. The weekly routine's first run opens only draft PRs on the allowed branch prefixes, or reports insufficient
    history, and comments on the weekly issue.
-6. `npm run sweep -- --key foodSpawnRate --values 0.015,0.025 --primary eval.food_energy_per_1k` writes a sweep file
+6. `npm run sweep -- --key foodPatchRegrow --values 0.0004,0.0006 --primary eval.food_energy_per_1k` writes a sweep file
    with verdicts on both seed sets.
 7. `npm run dashboard` serves a page charting every metric's nightly series.
