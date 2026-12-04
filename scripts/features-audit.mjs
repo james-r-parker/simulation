@@ -23,8 +23,10 @@ export function runAudit(ledgerPath = LEDGER, root = ROOT) {
     return { lines: formatAudit(rows), failed };
 }
 
+/* v8 ignore start -- thin CLI; runAudit is tested, and so is the exit code through a child process */
 if (import.meta.main) {
     const { lines, failed } = runAudit(process.argv[2] ?? LEDGER);
     console.log(lines.join('\n'));
     process.exitCode = failed === 0 ? 0 : 1;
 }
+/* v8 ignore stop */

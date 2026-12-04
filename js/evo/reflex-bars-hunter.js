@@ -56,6 +56,19 @@ function quarterTurn(config, spec, margin) {
 }
 
 /**
+ * @param {Readonly<Record<string, any>>} config the validated config
+ * @param {import('./role-budget-model.js').RoleModel} model the model options
+ * @returns {number} the ticks the perfect chase of the predator against the forager takes to the kill (a run step with slack
+ *   is read only from a chase that kills, so the tick is there)
+ */
+function killTicks(config, model) {
+    const [hunter, prey] = [roleParams(config, 'predator'), roleParams(config, 'forager')];
+    const aware = gapAtAwareness(hunter, prey);
+    const { effort } = bestEffort(hunter, prey, { model }, aware);
+    return /** @type {number} */ (playFrame(hunter, prey, aware, { model, effort }).killTick);
+}
+
+/**
  * The hunter's bars from its row against the forager. `turn` is the quarter turn at the predator's turn rate inside the
  * `turn` step's slack. `thrust` is the time-dilation bound of the `run` step: the perfect chase takes `T` ticks to the kill and
  * the step leaves `m` more, so a hunter running at the share `T / (T + m)` of its thrust still kills in time.
@@ -66,44 +79,27 @@ function quarterTurn(config, spec, margin) {
  *   where the row gave none) and one record each
  */
 export function predatorBars(config, model, row) {
-    const turnStep = row.cells.turn;
-    const runStep = row.cells.run;
-    const { turn: handTurn, thrust: handThrust } = HAND_SET.predator;
+    const { turn: turnStep, run: runStep } = row.cells;
+    /** @type {number} */
+    let turn = HAND_SET.predator.turn;
+    /** @type {number} */
+    let thrust = HAND_SET.predator.thrust;
     const sources = [];
-    let turn = handTurn;
-    let thrust = handThrust;
     if (readable(turnStep)) {
         turn = quarterTurn(config, 'predator', turnStep.margin);
-        sources.push(
-            fromRow(
-                'predator.turn',
-                turn,
-                row,
-                `turn step: a quarter turn at the predator's turn rate with ${turnStep.margin} ticks of slack`,
-            ),
-        );
+        const note = `turn step: a quarter turn at the predator's turn rate with ${turnStep.margin} ticks of slack`;
+        sources.push(fromRow('predator.turn', turn, row, note));
     } else {
-        sources.push(byHand('predator.turn', handTurn, row, 'turn'));
+        sources.push(byHand('predator.turn', turn, row, 'turn'));
     }
     if (readable(runStep)) {
-        const [hunter, prey] = [roleParams(config, 'predator'), roleParams(config, 'forager')];
-        const aware = gapAtAwareness(hunter, prey);
-        const { effort } = bestEffort(hunter, prey, { model }, aware);
-        const kill = playFrame(hunter, prey, aware, { model, effort }).killTick;
-        if (kill !== null) {
-            thrust = kill / (kill + runStep.margin);
-            sources.push(
-                fromRow(
-                    'predator.thrust',
-                    thrust,
-                    row,
-                    `run step: the kill takes ${kill} ticks and the step leaves ${runStep.margin}, so the least share of the thrust is the first over the sum`,
-                ),
-            );
-            return { turn, thrust, sources };
-        }
+        const kill = killTicks(config, model);
+        thrust = kill / (kill + runStep.margin);
+        const note = `run step: the kill takes ${kill} ticks and the step leaves ${runStep.margin}, so the least share of the thrust is the first over the sum`;
+        sources.push(fromRow('predator.thrust', thrust, row, note));
+    } else {
+        sources.push(byHand('predator.thrust', thrust, row, 'run'));
     }
-    sources.push(byHand('predator.thrust', handThrust, row, 'run'));
     return { turn, thrust, sources };
 }
 

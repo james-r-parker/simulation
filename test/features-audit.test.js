@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -149,8 +150,35 @@ describe('runAudit', () => {
         expect(lines[0]).toMatch(/^sprintStoreEnabled\s+on\s/);
     });
 
+    it('fails a flag whose plan file is not there', () => {
+        const ledger = join(root, 'gone.json');
+        writeFileSync(ledger, JSON.stringify([{ key: 'alpha', plan: 'docs/none.md', task: 'T1', reason: 'x' }]));
+        const { lines, failed } = runAudit(ledger, pathToFileURL(`${root}/`));
+        expect(failed).toBe(1);
+        expect(lines[0]).toContain('is not there');
+    });
+
     it('runs on the real ledger, in which the sprint store is on', () => {
         const { lines } = runAudit();
         expect(lines.some((l) => /^sprintStoreEnabled\s+on\s/.test(l))).toBe(true);
+    });
+
+    it('exits 1 on a FAIL and 0 without one, printing the report', () => {
+        const run = (/** @type {string} */ file) =>
+            spawnSync(process.execPath, ['scripts/features-audit.mjs', file], { encoding: 'utf8' });
+        mkdirSync(join(root, 'docs'), { recursive: true });
+        writeFileSync(join(root, 'docs', 'p.md'), PLAN_BUILT);
+        const failing = join(root, 'fail.json');
+        writeFileSync(
+            failing,
+            JSON.stringify([{ key: 'checkInvariants', plan: 'missing/plan.md', task: 'T1', reason: 'x' }]),
+        );
+        const passing = join(root, 'pass.json');
+        writeFileSync(passing, JSON.stringify([{ key: 'sprintStoreEnabled', plan: null, task: null, reason: 'x' }]));
+        const bad = run(failing);
+        expect(bad.status).toBe(1);
+        expect(bad.stdout).toContain('checkInvariants');
+        expect(bad.stdout).toContain('1 FAIL');
+        expect(run(passing).status).toBe(0);
     });
 });

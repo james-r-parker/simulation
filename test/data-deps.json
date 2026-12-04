@@ -526,7 +526,8 @@
         "test"
     ],
     "test/features-audit.test.js": [
-        "docs"
+        "docs",
+        "scripts/features-audit.mjs"
     ],
     "test/functions/release-serve.test.js": [
         "index.html",
