@@ -1,8 +1,6 @@
 # Metric noise
 
-**Status:** In progress - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase 3 audit retires nothing yet. Intervals are studentised (D7, D8) and small shares read on the relative bar (D9). Next: its last step, improvement-loop.md.
-**Validated:** 5d678319 (2026-11-25)
-**Priority:** 2 - Measurement lead (needed to judge every balance read after it). Every phase is built (Phases 1 to 6; gate 2 met, E276; E305 the shared baseline). Next: its last step, improvement-loop.md (registries.md, detector-baseline.md and lean-observer.md are Implemented).
+**Status:** Implemented - every phase is built: E305 (season 13) is the shared baseline, every Phase 2 family is read (E277 to E279, E305, E306; two pooled twins verified) and the Phase 3 audit retires nothing yet. Intervals are studentised (D7, D8) and small shares read on the relative bar (D9). Its steps (registries.md, detector-baseline.md, lean-observer.md, improvement-loop.md) are Implemented.
 **Depends on:** [metric-trust.md](metric-trust.md)
 
 Active plans need detectors that can judge their Targets, done criteria and predictions. This work serves every scene
@@ -10,13 +8,7 @@ in [principles.md](../principles.md) through its detector, without paying for a 
 
 ## Order
 
-This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
-
-Step 1 (registries.md Phases 1 and 3) and every phase of this doc are built: gate 2 is met (E276), E305 is the shared baseline, every Phase 2 family is read (E306 closed the long-window family) and the Phase 3 audit retires nothing yet. registries.md, detector-baseline.md and lean-observer.md, its first three steps, are Implemented (2026-12-02). Next: step 1, improvement-loop.md.
-
-| Step | Doc                                        | Built when                                                                          |
-| ---- | ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| 1    | [improvement-loop.md](improvement-loop.md) | Automates measuring and proposing once the headlines (Phase 5) say what a result is |
+Every phase of this doc is built: gate 2 is met (E276), E305 is the shared baseline, every Phase 2 family is read (E306 closed the long-window family) and the Phase 3 audit retires nothing yet. Its four steps, registries.md, detector-baseline.md, lean-observer.md and improvement-loop.md, are Implemented.
 
 ## Contract
 
@@ -462,7 +454,7 @@ A report holds 370 metrics; 54 of the 110 that carry a verdict can see a 20% cha
 | ----- | ---------- | ------- |
 | Q     | T16 to T19 | Sonnet  |
 
-### Phase 6 - Role metrics
+### Phase 6 - Role metrics (built)
 
 **Targets:** none - it checks and tags existing metrics; its reading is, for each role, the metrics that say the role is done, each equal to the planted truth of the role's scripted scene
 
@@ -570,7 +562,7 @@ Training selects on what the metrics report, so a role whose metric is wrong can
 | T18 | (built: the three skills; the rows are T24 of alarm-calls.md and T11 of scent-trails.md; Something unnamed gets none, since principles.md leaves it to a clip and a metric would be a reward for it) Point the `run-evolution-loop`, `create-plan` and `create-pr` skills at the headlines (Targets, the record's `verdicts`, the PR body), and write each `no headline` scene as a task in its plan                                                                                                                                                                                                                                                                                                                                                                                                                                     | [judgement] | T17        |
 | T19 | (built: see Reviewed under Phase 5; one signed unit added to the since-deleted `SIGNED_UNITS`, two follow-ups T30 and T31) Conformance review of Phase 5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | [judgement] | T18        |
 
-### Phase 6 - Role metrics
+### Phase 6 - Role metrics (built)
 
 | #    | Task                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Nature       | Depends on |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
