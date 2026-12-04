@@ -75,3 +75,10 @@ describe('stageArena energy share', () => {
         expect(fat.energy[0]).toBeCloseTo(2 * base.energy[0], 6);
     });
 });
+
+describe('stageArena energy below the birth energy', () => {
+    it('stages a body with less energy than it is born with, the difference booked as a cost', () => {
+        const { world } = stageArena(arenaConfig(), [{ spec: 2, x: 1, y: 1, angle: 0, energy: 50 }]);
+        expect(world.energy[0]).toBeCloseTo(50, 6);
+    });
+});

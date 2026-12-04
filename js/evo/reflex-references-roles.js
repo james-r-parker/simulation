@@ -2,11 +2,11 @@
 // only what a brain reads (the ray block and the body inputs) and does the right thing, so a case's bar can say whether
 // it separates anything. Each is memoryless and writes a whole output row.
 
-import { BODY_INPUT, CH_MEGAFAUNA, OUTPUT_INDEX } from '../sim/brain-layout.js';
+import { BODY_INPUT, BRAIN_IO, CH_MEGAFAUNA, OUTPUT_INDEX } from '../sim/brain-layout.js';
 import { nearestClassRay } from './observer-tick.js';
 import { BODY_BEHAVIOURS } from './reflex-references-body.js';
 import { GO_THRUST, closeOnPrey, heardLoudness, heardSide, nearness, sprintOnPrey } from './reflex-references-parts.js';
-import { turnAway } from './scripted-combat.js';
+import { bodyInput, turnAway } from './scripted-combat.js';
 import { CH_THREAT, eachAlive, setOutput, write } from './scripted-parts.js';
 
 /** A prey ray this near (1 at contact, 0 at the eye's range) is in the jaws; the staged jaws read about 0.8, a prey at half the view 0.5. */
@@ -60,6 +60,19 @@ function clearTheHerd(world, slot) {
     write(world, slot, k < 0 ? 0 : HERD_THRUST, k < 0 ? 0 : turnAway(k, world.config.rayCount));
 }
 
+/** The offset of the `ready_to_mate` body input (it carries no `key`, so `BODY_INPUT` does not name it). */
+const READY_TO_MATE = BRAIN_IO.body.findIndex((input) => input.label === 'ready_to_mate');
+
+/**
+ * @param {Record<string, any>} world the world
+ * @param {number} slot the agent
+ * @returns {void}
+ */
+function mateWhenReady(world, slot) {
+    write(world, slot, 0, 0);
+    setOutput(world, slot, OUTPUT_INDEX.MATE, bodyInput(world, slot, READY_TO_MATE) > 0 ? 1 : 0);
+}
+
 /** The reference's behaviour for each role case. */
 const BEHAVIOURS = Object.freeze({
     'sprint-on-prey': sprintOnPrey,
@@ -68,6 +81,7 @@ const BEHAVIOURS = Object.freeze({
     'turn-to-alarm': onAlarm(1),
     'flee-on-alarm': onAlarm(-1),
     'clear-the-herd': clearTheHerd,
+    'mate-when-ready': mateWhenReady,
     ...BODY_BEHAVIOURS,
 });
 

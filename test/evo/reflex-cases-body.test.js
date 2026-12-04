@@ -13,7 +13,15 @@ import { RAY_LANES, buildCaseTable } from '../../js/evo/reflex-table.js';
 const { rayCount } = createConfig();
 const BODY = rayCount * RAY_CHANNELS;
 const BARS = reflexBars(createConfig());
-const out = (/** @type {Record<string, number>} */ o) => ({ thrust: 0, turn: 0, sprint: 0, bite: 0, alarm: 0, ...o });
+const out = (/** @type {Record<string, number>} */ o) => ({
+    thrust: 0,
+    turn: 0,
+    sprint: 0,
+    bite: 0,
+    alarm: 0,
+    mate: 0,
+    ...o,
+});
 const staging = (/** @type {string} */ kind, bearing = 0) => /** @type {any} */ ({ kind, bearing });
 const byName = (/** @type {string} */ name) => caseNamed(name);
 

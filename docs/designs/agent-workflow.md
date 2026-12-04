@@ -1,23 +1,11 @@
 # Agent workflow
 
-**Status:** In progress - Phases 1 to 6 are built and reviewed (Phase 6: affected runs 3.1 min median, full runs 9.5, 1 miss in 78); Phase 7 is built (gate 7 before any training).
-**Validated:** 6761a1cf (2026-11-25)
-**Priority:** 1 - Workflow lead (dev tooling: cheap, and it speeds every step after it). Tooling that changes no sim rule; every session and every subagent pays the Phase 1 cost on its first token and every chunk ships through Phase 5, so both are built before the next training chunk
+**Status:** Implemented - Phases 1 to 7 are built and reviewed (Phase 6: affected runs 3.1 min median, full runs 9.5, 1 miss in 78; Phase 7 is gate 7 before any training); its one step, [v6-tidy-up-and-docs.md](v6-tidy-up-and-docs.md), is Implemented.
 **Depends on:** [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md)
 
 > Companion to [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md), which owns the gates and CI jobs, and [dev-workflow-and-gate.md](dev-workflow-and-gate.md), which owns the workflow. This doc owns the files an agent reads, the experiment ledger, the pre-push checks that mirror CI's most common failures, and the commands that show what is running.
 
 The repo is built by coding agents: a coordinator, its subagents, and outside streams started from a handoff prompt. Each one starts cold. This doc sets a size budget on what a cold start reads, makes an experiment a file with a typed outcome, runs CI's two most common failure classes before the push, and gives one command for the state of the machine.
-
-## Order
-
-This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
-
-Own work first: Phases 1 to 6 are built and reviewed. Phase 7 is built (gate 7 of fair-chase.md "Before any training"). Next: the open reviews (T15 among them).
-
-| Step | Doc                                              | Built when                                                                            |
-| ---- | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| 1    | [v6-tidy-up-and-docs.md](v6-tidy-up-and-docs.md) | The last legacy and docs tasks (T7 to T10), after the context diet has moved the docs |
 
 ## Scope
 
@@ -296,7 +284,7 @@ An affected run that passes where the full run on the merged result fails is a m
 | ----- | -------------------- | ------- |
 | F     | T28, T29, T31 to T33 | Sonnet  |
 
-### Phase 6 - Affected tests in CI
+### Phase 6 - Affected tests in CI (built)
 
 **Targets:** none - it moves no sim metric; its readings are the median `check` wall time of pull requests by mode (against 7 to 9 minutes for every non-docs pull request), the jobs run per pull request (against 16 test jobs), and misses per 100 merged pull requests (at most 2)
 
@@ -477,7 +465,7 @@ Where the time went on 2026-11-21: `docs/designs/README.md`, `docs/designs/metri
 | T32 | (built) Rewrite the `create-pr` and `resume-plan` skills and the `AGENTS.md` workflow around `task-start.sh` and `ship.sh`; add both to `docs/commands.md`                    | [judgement]  | T28, T29   |
 | T33 | (built) Conformance review of Phase 5                                                                                                                                         | [judgement]  | T31, T32   |
 
-### Phase 6 - Affected tests in CI
+### Phase 6 - Affected tests in CI (built)
 
 | #   | Task                                                                                                                                                                                                                                                                                                                                                             | Nature       | Depends on |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { REFLEX_CASES, caseNamed, casesFor } from '../../js/evo/reflex-cases.js';
 
 describe('REFLEX_CASES', () => {
-    it('lists the twenty-three cases, the foragers, predators and roles in turn, frozen', () => {
+    it('lists the twenty-four cases, the foragers, predators and roles in turn, frozen', () => {
         expect(REFLEX_CASES.map((c) => c.name)).toEqual([
             'flee-threat',
             'approach-food',
@@ -16,6 +16,7 @@ describe('REFLEX_CASES', () => {
             'turn-to-alarm',
             'flee-on-alarm',
             'flee-on-alarm:reproducer',
+            'mate-when-ready:reproducer',
             'clear-the-herd',
             'clear-the-herd:predator',
             'clear-the-herd:reproducer',
@@ -42,10 +43,10 @@ describe('REFLEX_CASES', () => {
 });
 
 describe('casesFor', () => {
-    it('gives foragers seven cases, predators eight, the reproducer three, the scout three and the defender two', () => {
+    it('gives foragers seven cases, predators eight, the reproducer four, the scout three and the defender two', () => {
         expect(casesFor(0)).toHaveLength(7);
         expect(casesFor(1)).toHaveLength(8);
-        expect(casesFor(2)).toHaveLength(3);
+        expect(casesFor(2)).toHaveLength(4);
         expect(casesFor(3)).toHaveLength(3);
         expect(casesFor(4)).toHaveLength(2);
     });

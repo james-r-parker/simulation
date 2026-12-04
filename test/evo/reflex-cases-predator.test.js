@@ -17,6 +17,7 @@ const out = (/** @type {number} */ turn, /** @type {number} */ thrust, /** @type
     thrust,
     sprint: 0,
     alarm: 0,
+    mate: 0,
     bite,
 });
 

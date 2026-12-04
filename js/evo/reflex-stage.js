@@ -45,6 +45,7 @@ export const DEG = Math.PI / 180;
  * @property {number} sprint `OUTPUT_INDEX.SPRINT`
  * @property {number} bite `OUTPUT_INDEX.BITE`
  * @property {number} alarm `OUTPUT_INDEX.ALARM`
+ * @property {number} mate `OUTPUT_INDEX.MATE`
  */
 
 /**
@@ -105,7 +106,7 @@ export function subjectAgent(spec, angle) {
  * @param {Float32Array} outputs a world's `outputs` rows
  * @param {number} slot the slot
  * @param {ReflexOutputs} into the record to fill
- * @returns {ReflexOutputs} `into`, holding the slot's thrust, turn, sprint, bite and alarm
+ * @returns {ReflexOutputs} `into`, holding the slot's thrust, turn, sprint, bite, alarm and mate
  */
 export function readOutputs(outputs, slot, into) {
     const o = slot * OUTPUT_COUNT;
@@ -114,5 +115,6 @@ export function readOutputs(outputs, slot, into) {
     into.sprint = outputs[o + OUTPUT_INDEX.SPRINT];
     into.bite = outputs[o + OUTPUT_INDEX.BITE];
     into.alarm = outputs[o + OUTPUT_INDEX.ALARM];
+    into.mate = outputs[o + OUTPUT_INDEX.MATE];
     return into;
 }

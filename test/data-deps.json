@@ -349,6 +349,9 @@
     "test/evo/predator-world.slow.test.js": [
         "evals/predator-world.json"
     ],
+    "test/evo/reflex-bars-hunter.test.js": [
+        "evals/role-budget/step5-d.json"
+    ],
     "test/evo/reflex-isolation.test.js": [
         "./",
         "js/app",
@@ -521,6 +524,10 @@
     "test/experiment.test.js": [
         "evals/ledger",
         "test"
+    ],
+    "test/features-audit.test.js": [
+        "docs",
+        "scripts/features-audit.mjs"
     ],
     "test/functions/release-serve.test.js": [
         "index.html",
