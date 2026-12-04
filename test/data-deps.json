@@ -525,6 +525,9 @@
         "evals/ledger",
         "test"
     ],
+    "test/features-audit.test.js": [
+        "docs"
+    ],
     "test/functions/release-serve.test.js": [
         "index.html",
         "test"
