@@ -132,6 +132,14 @@ describe('npm run dashboard data', () => {
         expect(asked[0]).toEqual(['show', 'origin/eval-history:evals/history.jsonl']);
     });
 
+    it('names a retro file that is not JSON', () => {
+        mkdirSync(join(root, 'evals', 'retros'));
+        writeFileSync(join(root, 'evals', 'retros', 'R3.json'), '{oops');
+        const file = join(root, 'history.jsonl');
+        writeFileSync(file, history(RUNS));
+        expect(() => main([file, '--root', root], { git: () => '', print: () => {} })).toThrow(/R3\.json: /);
+    });
+
     it('refuses an unknown flag and a malformed history line naming the line', () => {
         expect(() => main(['--nope'])).toThrow('unknown or incomplete argument --nope');
         const file = join(root, 'bad.jsonl');

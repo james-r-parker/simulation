@@ -227,6 +227,12 @@ describe('npm run retro', () => {
         expect(lines[0]).toBe('2 ledger entries newer than E0: not due');
     });
 
+    it('names the retro file that is not JSON', () => {
+        mkdirSync(join(root, 'evals', 'retros'));
+        writeFileSync(join(root, 'evals', 'retros', 'R1.json'), '{oops');
+        expect(() => main(['--due', '--root', root], { print: () => {} })).toThrow(/R1\.json: /);
+    });
+
     it('refuses an unknown flag', () => {
         expect(() => main(['--nope'])).toThrow('unknown argument: --nope');
     });

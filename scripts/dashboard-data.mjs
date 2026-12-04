@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDashboard } from './lib/dashboard.mjs';
 import { parseHistory } from './lib/history.mjs';
+import { readJsonNamed } from './lib/read-json.mjs';
 import { readLedger } from './lib/ledger.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -76,7 +77,7 @@ export function main(argv, given = {}) {
     const retros = existsSync(retroDir)
         ? readdirSync(retroDir)
               .filter((n) => /^R\d+\.json$/.test(n))
-              .map((n) => JSON.parse(readFileSync(join(retroDir, n), 'utf8')))
+              .map((n) => readJsonNamed(join(retroDir, n)))
         : [];
     const lines = parseHistory(text);
     const ledger = readLedger(opts.root);

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from './lib/cli-args.mjs';
+import { readJsonNamed } from './lib/read-json.mjs';
 import { readLedger } from './lib/ledger.mjs';
 import { collectPrs, collectRuns } from './lib/retro-collect.mjs';
 import { buildRetro, nextRetroNumber, retroDue } from './lib/retro.mjs';
@@ -72,7 +73,7 @@ export function main(argv, given = {}) {
     const names = retroNames(dir);
     const ledger = readLedger(root);
     if (due) {
-        const retros = names.map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')));
+        const retros = names.map((n) => readJsonNamed(join(dir, n)));
         const state = retroDue(ledger, retros);
         print(`${state.newer} ledger entries newer than E${state.since}: ${state.due ? 'retro due' : 'not due'}`);
         return state.due ? 0 : NOT_DUE;
