@@ -5,6 +5,7 @@ import {
     BARS,
     BINS,
     cellOf,
+    energyBinOf,
     createOpeningRings,
     createTable,
     FLAG,
@@ -45,6 +46,11 @@ describe('binning', () => {
         expect(quarterOf(-0.1)).toBe(0);
         expect(quarterOf(NaN)).toBe(3);
         expect(cellOf(0.3, 1)).toBe(cell(1, 3));
+    });
+
+    it('bins energy by the start stock: under a quarter, under a half, under all of it, above it', () => {
+        expect([0, 0.2499, 0.25, 0.4999, 0.5, 0.999, 1, 12, NaN].map(energyBinOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 3]);
+        expect(cellOf(0.6, 0.1)).toBe(cell(2, 0));
     });
 });
 

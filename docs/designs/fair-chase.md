@@ -208,12 +208,11 @@ it sees; T7h reads it before any screen. Full table: `evals/decisions/E308-starv
 **T7h prediction and detector.** Written before the diagnostic is built or run. In nature hunger raises attack
 readiness: a hungrier mantis strikes at prey from further away and more often (Holling, 1966), so a predator that stops
 attacking as it starves is the odd case. The detector is the opening rate: chases opened per 100 ticks that a hunter is
-not in a chase and has prey on a ray, binned by energy share (energy over the specialisation's maximum, quarters) and by
-sprint store level (quarters), for the starved hunters' last 500 ticks and for every hunter tick after burn-in. Three
+not in a chase and has prey on a ray, binned by energy and by sprint store level (quarters), for the starved hunters' last 500 ticks and for every hunter tick after burn-in. Three
 readings, on the four E308 seeds pooled:
 
-- **A2-energy** holds if the world's rate in the lowest energy quarter is under half its rate over the top half. Predicted
-  refused: the rate is flat or rises with hunger.
+- **A2-energy** holds if the world's rate under a quarter of the start stock (`initialEnergy`) is under half its rate at
+  half the start stock and more. Predicted refused: the rate is flat or rises with hunger.
 - **A2-store** holds if the world's rate with the store under 0.25 is under half its rate with the store at 0.75 or more.
   Predicted refused, with low confidence: the store refills between sightings.
 - **A2-brain** holds if the starved hunters' rate, weighted by their own ticks per bin, is under half the world's rate in
@@ -222,6 +221,11 @@ readings, on the four E308 seeds pooled:
 If only A2-brain holds, the failure is in the genes and selection is working (nothing is cheapened); the next question
 is what keeps refilling the non-pursuing genes. If A2-energy or A2-store holds, the world gates chases on state, and that
 gate is read against the calculator before any screen.
+
+The energy bins were first quarters of the specialisation's maximum energy. The built diagnostic showed that a hunter holds
+200 to 750 of a 10000 maximum, so nearly every tick fell in the bottom quarter and A2-energy could never read. Before the
+run, the bins moved to the start stock: under 0.25, 0.5 and 1 of `initialEnergy` (800), and above it. The bar's shape (the
+bottom bin against the top half) is unchanged.
 
 ## Phases
 

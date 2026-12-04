@@ -38,11 +38,11 @@ export function createOpeningCollector(config, burnIn) {
 /**
  * @param {Record<string, any>} world the world
  * @param {number} slot a live slot
- * @returns {number} the table cell of its energy share and store
+ * @returns {number} the table cell of its energy (over `initialEnergy`) and store
  */
 function cellOfSlot(world, slot) {
-    const share = world.energy[slot] / world.maxEnergyBySpec[world.spec[slot]];
-    return cellOf(share, world.sprintStore === undefined ? 1 : world.sprintStore.level[slot]);
+    const ratio = world.energy[slot] / world.config.initialEnergy;
+    return cellOf(ratio, world.sprintStore === undefined ? 1 : world.sprintStore.level[slot]);
 }
 
 /**

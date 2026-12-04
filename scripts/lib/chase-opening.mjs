@@ -1,5 +1,5 @@
 // The chase-opening reading's pure core (fair-chase.md, "T7h prediction and detector"): per sighting, how often does a hunter that is
-// not in a chase open one, by energy share and sprint-store level, for every hunter tick after burn-in (the world) and for the
+// not in a chase open one, by energy (over `initialEnergy`) and sprint-store level, for every hunter tick after burn-in (the world) and for the
 // starved hunters' last `WINDOW` ticks. No world, no RNG: `chase-opening-world.mjs` feeds it from a running world, tests by hand.
 
 import { advanceRing, resetSlot, ringBase, WINDOW } from './starved-hunters.mjs';
@@ -10,7 +10,7 @@ const CELLS = BINS * BINS;
 
 /**
  * The bars of the doc's "T7h prediction and detector" paragraph, fixed before the diagnostic was run. A2-energy holds when the
- * world's rate in energy quarter 0 is under `ratio` times its rate over energy quarters `topFrom` and up; A2-store when the rate with
+ * world's rate in energy bin 0 (under a quarter of the start stock) is under `ratio` times its rate over energy bins `topFrom` and up (half the start stock and more); A2-store when the rate with
  * the store under `lowStore` is under `ratio` times its rate with the store at `highStore` or more (both in quarters here); A2-brain
  * when the starved hunters' openings are under `ratio` of the openings the world's per-cell rates expect over the starved
  * hunters' own chance ticks.
@@ -29,12 +29,31 @@ export function quarterOf(share) {
 }
 
 /**
- * @param {number} energyShare energy over the specialisation's maximum
+ * The energy bin edges, in units of `initialEnergy` (the stock a hunter starts with). Quarters of the specialisation's maximum
+ * put nearly every hunter tick in the bottom bin (a hunter holds 200 to 750 of a 10000 maximum), so the bins were moved to the
+ * start stock before the run (fair-chase.md, T7h): under a quarter of it, under a half, under all of it, and above it.
+ */
+export const ENERGY_EDGES = Object.freeze([0.25, 0.5, 1]);
+
+/**
+ * @param {number} energyRatio energy over `initialEnergy`
+ * @returns {number} its bin, 0 to 3 (a NaN reads as the top)
+ */
+export function energyBinOf(energyRatio) {
+    let bin = 0;
+    while (bin < ENERGY_EDGES.length && !(energyRatio < ENERGY_EDGES[bin])) {
+        bin += 1;
+    }
+    return bin;
+}
+
+/**
+ * @param {number} energyRatio energy over `initialEnergy`
  * @param {number} storeLevel the sprint store, 0 to 1
  * @returns {number} the table cell
  */
-export function cellOf(energyShare, storeLevel) {
-    return quarterOf(energyShare) * BINS + quarterOf(storeLevel);
+export function cellOf(energyRatio, storeLevel) {
+    return energyBinOf(energyRatio) * BINS + quarterOf(storeLevel);
 }
 
 /** @typedef {{chances: Float64Array, openings: Float64Array}} Table chance ticks and openings per cell */
@@ -176,7 +195,7 @@ function compare(name, low, high, detail) {
 export function verdictEnergy(world) {
     const low = rateOf(sumCells(world, (c) => Math.floor(c / BINS) === BARS.lowQuarter));
     const high = rateOf(sumCells(world, (c) => Math.floor(c / BINS) >= BARS.topFrom));
-    return compare('A2-energy', low, high, 'world rate at the lowest energy quarter against energy 0.5 and up');
+    return compare('A2-energy', low, high, 'world rate under a quarter of the start stock against half of it and up');
 }
 
 /** @param {Table} world the world's table @returns {Verdict} A2-store */
@@ -221,11 +240,11 @@ const rates = (table) => Array.from(table.chances, (n, c) => (n === 0 ? NaN : (1
 /**
  * @param {string} name the population
  * @param {Table} table its table
- * @returns {string[]} the chances and rate grids (rows energy quarters, columns store quarters) and both marginals
+ * @returns {string[]} the chances and rate grids (rows energy bins of the start stock, columns store quarters) and both marginals
  */
 export function formatTable(name, table) {
     const out = [
-        `${name}: rows energy share quarters, columns sprint store quarters; chance ticks, then openings per 100`,
+        `${name}: rows energy over initialEnergy (<0.25, <0.5, <1, 1+), columns sprint store quarters; chance ticks, then openings per 100`,
     ];
     const r = rates(table);
     for (let e = 0; e < BINS; e++) {

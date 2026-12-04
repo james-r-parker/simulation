@@ -15,7 +15,7 @@ const OPEN = 1;
 function makeWorld() {
     return {
         tick: 5,
-        config: { rayCount: 1 },
+        config: { rayCount: 1, initialEnergy: 100 },
         layout: { rawInputCount: RAW },
         alive: Uint8Array.of(1),
         spec: Uint8Array.of(1),

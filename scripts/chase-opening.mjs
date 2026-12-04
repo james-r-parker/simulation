@@ -1,6 +1,6 @@
 // The chase-opening reading (fair-chase.md T7h): `npm run diag:chase-opening -- --seeds 1,2,3,4 --ticks 200000 [--json <file>]`.
 // Runs each seed headless and prints, for the world's hunters and for the starved hunters' last 500 ticks, the chance ticks and the
-// chase-opening rate by energy share and sprint store, then the verdicts on A2-energy, A2-store and A2-brain, pooled and per seed.
+// chase-opening rate by energy (over `initialEnergy`) and sprint store, then the verdicts on A2-energy, A2-store and A2-brain, pooled and per seed.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { exitCodeOf } from './lib/cli-args.mjs';
