@@ -156,7 +156,6 @@
         "scripts/lib/cpu-lock.sh"
     ],
     "test/dashboard-data.test.js": [
-        "evals/dashboard/data.json",
         "evals/ledger",
         "evals/ledger/E1.json"
     ],
