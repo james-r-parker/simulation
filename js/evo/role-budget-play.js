@@ -21,6 +21,9 @@ const REST = 0.05;
  * @property {number} runAt the tick the sprint may start (the `run` delay)
  * @property {number} slowTicks ticks its speed is held at the turn circle's (the `turn` delay)
  * @property {number} seeGap the centre gap inside which it acts: it cruises straight, blind, while the prey is further
+ * @property {'always' | 'jaws'} [hold] when it holds `BITE`: `always` (default: the oracle pursuer and a beginner, so a tick with nothing in the
+ *   jaws pays `strikeMissCost`) or `jaws` (a good brain: `BITE` only with the prey in the jaws, `HOLD_THE_BITE` of reflex-cases-roles.js, so it
+ *   never strikes at nothing and pays no miss)
  * @property {number} [lead] the most ticks of the prey's motion it leads its aim (default `LEAD_MAX`; 0 aims at the prey where it is)
  */
 

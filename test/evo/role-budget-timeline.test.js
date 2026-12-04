@@ -227,3 +227,32 @@ describe('the prey start (T15a)', () => {
         expect(aside).toBeLessThan(away);
     });
 });
+
+describe('the strike miss of a hunter that holds BITE only in the jaws', () => {
+    const far = (/** @type {any} */ hold) =>
+        chaseTimeline(defaults.hunter, defaults.prey, {
+            gap: 600,
+            maxTicks: 20,
+            prey: { sprint: 'always', jink: 0 },
+            hunter: { hold },
+        });
+
+    it('pays no strikeMissCost on ticks the bodies do not touch: it spends what a hunter with no miss cost spends', () => {
+        const free = { ...defaults.hunter, bite: { ...defaults.hunter.bite, miss: 0 } };
+        const run = chaseTimeline(free, defaults.prey, {
+            gap: 600,
+            maxTicks: 20,
+            prey: { sprint: 'always', jink: 0 },
+            hunter: { hold: 'always' },
+        });
+        const always = far('always');
+        const jaws = far('jaws');
+        expect(always.contactTick).toBeNull();
+        expect(jaws.hunterSpent).toBe(run.hunterSpent);
+        expect(jaws.hunterSpent).toBeLessThan(always.hunterSpent);
+    });
+
+    it('still charges the miss by default, as the oracle pursuer holds BITE the whole chase', () => {
+        expect(far(undefined).hunterSpent).toBe(far('always').hunterSpent);
+    });
+});

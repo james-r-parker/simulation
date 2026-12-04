@@ -109,6 +109,7 @@ export function frameOptions(hunter, prey, aware, frame) {
         const performer = {
             ...hunterPlay,
             effort: frame.effort ?? 1,
+            hold: /** @type {const} */ ('jaws'),
             ...(frame.sprint === undefined ? {} : { sprint: frame.sprint }),
         };
         return { gap: aware, bearing, hunterStart: 'cruise', hunter: performer, prey: play, preyStart };
@@ -119,7 +120,7 @@ export function frameOptions(hunter, prey, aware, frame) {
         gap: Math.max(gapAtSight(hunter, prey, model.reliableSight), aware),
         bearing,
         hunterStart: 'rest',
-        hunter: { ...hunterPlay, wait: late, effort },
+        hunter: { ...hunterPlay, wait: late, effort, hold: tier === 'naive' ? 'always' : 'jaws' },
         prey: { ...play, awareGap: aware },
         preyStart,
     };
@@ -251,7 +252,9 @@ export function bestEffort(hunter, prey, frame, aware = gapAtAwareness(hunter, p
 
 /**
  * The two passes over the efforts, the effort that did best on the pair's last read first: a frame the best effort already beats is
- * dropped after two chases (`reachAt` with `beat`), so the order changes the cost and never the answer, ties included.
+ * dropped after two chases (`reachAt` with `beat`) in the coarse pass, so the order changes the cost and never the answer, ties included. The
+ * fine pass walks every effort to the end: a kill is not monotone in the gap, so a fine effort that misses at the best reach can still
+ * reach further than it (the 0.79 of `courser` once the hunter pays no strike miss), and the pruning would hide it.
  * @param {import('./role-budget-params.js').RoleParams} hunter the hunter
  * @param {import('./role-budget-params.js').RoleParams} prey the prey
  * @param {Frame} frame the frame
@@ -260,9 +263,9 @@ export function bestEffort(hunter, prey, frame, aware = gapAtAwareness(hunter, p
  */
 function sweep(hunter, prey, frame, { aware, hint }) {
     let best = { effort: hint, gap: -Infinity };
-    const read = (/** @type {number[]} */ efforts) => {
+    const read = (/** @type {number[]} */ efforts, prune = true) => {
         for (const effort of efforts) {
-            const gap = reachAt(hunter, prey, { ...frame, effort }, { aware, beat: best.gap });
+            const gap = reachAt(hunter, prey, { ...frame, effort }, { aware, beat: prune ? best.gap : -Infinity });
             if (gap > best.gap || (gap === best.gap && effort > best.effort)) {
                 best = { effort, gap };
             }
@@ -279,6 +282,7 @@ function sweep(hunter, prey, frame, { aware, hint }) {
             { length: 2 * steps + 1 },
             (_, i) => Math.round((coarse + (steps - i) * FINE_EFFORT) * 1e6) / 1e6,
         ).filter((e) => e >= 0 && e <= 1 && e !== coarse && !EFFORTS.some((c) => Math.abs(c - e) < 1e-9)),
+        false,
     );
     return best;
 }
