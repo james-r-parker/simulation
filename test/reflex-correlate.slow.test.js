@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { main, parseArgs, runStudy } from '../scripts/reflex-correlate.mjs';
+import { PAIRS, main, parseArgs, runStudy } from '../scripts/reflex-correlate.mjs';
 import { scaleTimeout } from '../scripts/lib/test-timeout.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'reflex-correlate-slow-'));
@@ -37,7 +37,7 @@ describe('runStudy', () => {
             /** @type {string[]} */
             const lines = [];
             const result = await runStudy(parseArgs(smallStudy()), { print: (l) => lines.push(l) });
-            expect(result.pairs).toHaveLength(4);
+            expect(result.pairs).toHaveLength(PAIRS.length);
             expect(result.pairs.every((p) => p.n === 6)).toBe(true);
             expect(result.outcomes.map((o) => o.n)).toEqual([0, 0]);
             expect(['both', 'filter only', 'drop']).toContain(result.verdict);
