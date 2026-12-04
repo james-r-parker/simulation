@@ -1,14 +1,15 @@
 // The bars of the reflex cases (brain-reflex-tests.md, Phase 5 and T22): every threshold a case's `check` reads, in one
 // place, each with where it comes from. A bar is derived from a row of the role budget (docs/designs/role-budget.md) when
-// the row exists and is not impossible (`reflex-bars-derived.js`); otherwise it is the hand-set number a case always had,
-// labelled with the row's status, and the case's reference passes or fails it as before (`evalCase`). A bar from an
-// impossible row is never invented. Pure: it reads the validated config and the model options.
+// the row exists and is not impossible (`reflex-bars-derived.js`, `reflex-bars-hunter.js`); otherwise it is the hand-set
+// number a case always had, labelled with the row's status, and the case's reference passes or fails it as before
+// (`evalCase`). A bar from an impossible row is never invented, and a green row is never ignored. Pure: it reads the validated config and the model options.
 
 import { createConfig, rulesHash } from '../sim/config.js';
 import { SPEC_NAMES } from '../sim/specs.js';
 import { matrix } from './role-budget-matrix.js';
 import { validateModel } from './role-budget-model.js';
 import { herdBars, turnAwayBars } from './reflex-bars-derived.js';
+import { defenderTurnBar, predatorBars } from './reflex-bars-hunter.js';
 import { HAND_SET, NO_ROW } from './reflex-bars-hand.js';
 import { source } from './reflex-bars-source.js';
 
@@ -48,15 +49,20 @@ function rowsOf(config, model) {
 /**
  * @param {Record<string, import('./role-budget-matrix.js').Row>} rows the built rows
  * @param {number} alarm the config's `alarmThreshold`
- * @returns {BarSource[]} the sources of the bars no derivation reaches: the config's alarm, the rows that are red, the bars
- *   no row reads
+ * @returns {BarSource[]} the sources of the bars no derivation reaches: the config's alarm, the sprint and bite bars the
+ *   hunter's row cannot give as a share (a red row says so; a green one counts ticks and misses, not an output level), the
+ *   bars no row reads
  */
 function otherSources(rows, alarm) {
-    const red = (/** @type {string} */ bar, /** @type {number} */ value, /** @type {string} */ row) =>
+    const hunt = rows['predator:forager'];
+    const hand = (/** @type {string} */ bar, /** @type {number} */ value) =>
         source(bar, value, {
-            row,
-            rowStatus: rows[row].status,
-            note: `the row is ${rows[row].status} at the defaults: no bar is derived from it; hand-set, the reference's result is reported`,
+            row: hunt.name,
+            rowStatus: hunt.status,
+            note:
+                hunt.status === 'impossible'
+                    ? `the row is impossible at this config: no bar is derived from it; hand-set, the reference's result is reported`
+                    : 'the row counts ticks of delay and misses, not a share of an output; hand-set',
         });
     const unread = NO_ROW.map(({ bar, value, why }) =>
         source(bar, value, { rowStatus: 'n/a', note: `${why}; hand-set` }),
@@ -68,13 +74,8 @@ function otherSources(rows, alarm) {
             rowStatus: rows['scout:predator'].status,
             note: 'the call output the sim fires above (`alarmThreshold`), the `warn` step',
         }),
-        red('role.turn', HAND_SET.role.turn, 'defender:predator'),
-        red('predator.turn', HAND_SET.predator.turn, 'predator:forager'),
-        red('predator.thrust', HAND_SET.predator.thrust, 'predator:forager'),
-        ...Object.entries(HAND_SET.role.sprint).map(([when, value]) =>
-            red(`role.sprint.${when}`, value, 'predator:forager'),
-        ),
-        red('role.bite', HAND_SET.role.bite, 'predator:forager'),
+        ...Object.entries(HAND_SET.role.sprint).map(([when, value]) => hand(`role.sprint.${when}`, value)),
+        hand('role.bite', HAND_SET.role.bite),
         ...unread,
     ];
 }
@@ -95,11 +96,14 @@ export function reflexBars(config, modelOptions = {}) {
     const rows = rowsOf(config, model);
     const away = turnAwayBars(config, model, rows['scout:predator']);
     const herd = herdBars(config, rows, { specs: [...SPEC_NAMES], reaction: model.reactionTicks });
+    const hunt = predatorBars(config, model, rows['predator:forager']);
+    const defend = defenderTurnBar(config, rows['defender:predator']);
     const bars = Object.freeze({
         forager: HAND_SET.forager,
-        predator: HAND_SET.predator,
+        predator: Object.freeze({ ...HAND_SET.predator, turn: hunt.turn, thrust: hunt.thrust }),
         role: Object.freeze({
             ...HAND_SET.role,
+            turn: defend.turn,
             alarm: config.alarmThreshold,
             herdTurn: Object.freeze(herd.herdTurn),
             herdThrust: Object.freeze(herd.herdThrust),
@@ -107,7 +111,13 @@ export function reflexBars(config, modelOptions = {}) {
                 Object.fromEntries(SPEC_NAMES.map((n) => [n, away.turnAway[n] ?? HAND_SET.role.turn])),
             ),
         }),
-        sources: Object.freeze([...away.sources, ...herd.sources, ...otherSources(rows, config.alarmThreshold)]),
+        sources: Object.freeze([
+            ...away.sources,
+            ...herd.sources,
+            ...hunt.sources,
+            defend.source,
+            ...otherSources(rows, config.alarmThreshold),
+        ]),
     });
     MEMO.set(key, bars);
     return bars;

@@ -22,7 +22,15 @@ const byName = (/** @type {string} */ name) => {
     return found;
 };
 const plan = (/** @type {string} */ name, seed = 1) => byName(name).plan(fork(createRng(seed), `reflex:${name}`), VIEW);
-const out = (/** @type {Record<string, number>} */ o) => ({ thrust: 0, turn: 0, sprint: 0, bite: 0, alarm: 0, ...o });
+const out = (/** @type {Record<string, number>} */ o) => ({
+    thrust: 0,
+    turn: 0,
+    sprint: 0,
+    bite: 0,
+    alarm: 0,
+    mate: 0,
+    ...o,
+});
 const staging = (/** @type {string} */ kind, bearing = 0) => /** @type {any} */ ({ kind, bearing });
 
 /**
@@ -47,6 +55,7 @@ describe('ROLE_CASES', () => {
             ['turn-to-alarm', 4],
             ['flee-on-alarm', 0],
             ['flee-on-alarm:reproducer', 2],
+            ['mate-when-ready:reproducer', 2],
             ['clear-the-herd', 0],
             ['clear-the-herd:predator', 1],
             ['clear-the-herd:reproducer', 2],
@@ -261,5 +270,25 @@ describe('clear-the-herd', () => {
             expect(c.check(out({ turn: -1, thrust: 1 }), staging('herd', 25 * DEG))).toBe(true);
             expect(c.check(out({ turn: 1, thrust: 1 }), staging('herd', 25 * DEG))).toBe(false);
         }
+    });
+});
+
+describe('mate-when-ready:reproducer', () => {
+    it('stages a grown reproducer with the energy to mate and one without, in both orientations', () => {
+        const stagings = plan('mate-when-ready:reproducer');
+        expect(stagings.map((s) => s.kind)).toEqual(['ready', 'unready', 'ready', 'unready']);
+        const [ready, unready] = stagings.map((s) => s.ticks[0].agents[0]);
+        const { mateMinEnergy, maturityTicks } = createConfig();
+        expect(ready.energy).toBeGreaterThan(mateMinEnergy);
+        expect(unready.energy).toBeLessThan(mateMinEnergy);
+        expect(ready.ageTicks).toBeGreaterThanOrEqual(maturityTicks);
+    });
+
+    it('asks to mate when ready and not when unready, which a constant output cannot do', () => {
+        const { check } = byName('mate-when-ready:reproducer');
+        expect(check(out({ mate: 1 }), staging('ready'))).toBe(true);
+        expect(check(out({ mate: 0 }), staging('ready'))).toBe(false);
+        expect(check(out({ mate: 0 }), staging('unready'))).toBe(true);
+        expect(check(out({ mate: 1 }), staging('unready'))).toBe(false);
     });
 });

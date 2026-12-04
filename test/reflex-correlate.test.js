@@ -7,7 +7,18 @@ import { createArchive, seedArchive } from '../js/evo/archive.js';
 import { brainLayout } from '../js/sim/brain-layout.js';
 import { createConfig } from '../js/sim/config.js';
 import { createRng, nextGaussian } from '../js/sim/rng.js';
-import { PAIRS, collectSubjects, correlate, formatStudy, parseArgs, verdictOf } from '../scripts/reflex-correlate.mjs';
+import { DRILLS } from '../js/evo/drill-scenarios.js';
+import { REFLEX_CASES } from '../js/evo/reflex-cases.js';
+import {
+    PAIRS,
+    collectSubjects,
+    correlate,
+    formatStudy,
+    pairsNeeded,
+    parseArgs,
+    skippedOutcomes,
+    verdictOf,
+} from '../scripts/reflex-correlate.mjs';
 import { makeChampionFile } from './evo/helpers/champion-file.js';
 
 const root = mkdtempSync(join(tmpdir(), 'reflex-correlate-'));
@@ -74,13 +85,31 @@ describe('parseArgs', () => {
 });
 
 describe('PAIRS', () => {
-    it('are the four case and drill pairs of the prediction', () => {
+    it('are the four case and drill pairs of the prediction, then the role cases that have a drill', () => {
         expect(PAIRS.map((p) => [p.case, ...p.drills])).toEqual([
             ['approach-food', 'food-ahead', 'food-behind'],
             ['flee-threat', 'hunter-closing'],
             ['bite-discrimination', 'prey-too-big'],
             ['approach-prey', 'prey-ahead'],
+            ['sprint-on-prey', 'prey-ahead', 'prey-weak', 'prey-mid'],
+            ['hold-the-bite', 'prey-adrift'],
+            ['answer-the-call', 'pack-converge'],
+            ['flee-what-closes', 'hunter-flank'],
         ]);
+    });
+
+    it('pair each case with drills of its own specialisation', () => {
+        for (const pair of PAIRS) {
+            const spec = REFLEX_CASES.find((c) => c.name === pair.case)?.spec;
+            const drillSpecs = pair.drills.map((d) => DRILLS.find((x) => x.name === d)?.spec);
+            expect(drillSpecs, pair.case).toEqual(pair.drills.map(() => spec));
+        }
+    });
+});
+
+describe('pairsNeeded', () => {
+    it('is 3 of the 4 pairs of Phase 1 and the same share of more', () => {
+        expect([4, 8, 6, 1].map(pairsNeeded)).toEqual([3, 6, 5, 1]);
     });
 });
 
@@ -88,7 +117,9 @@ describe('verdictOf', () => {
     const pass = { passes: true };
     const fail = { passes: false };
 
-    it('is both when three pairs and both outcomes pass', () => {
+    const eight = (/** @type {number} */ passing) => Array.from({ length: 8 }, (_, i) => (i < passing ? pass : fail));
+
+    it('is both when three of four pairs and both outcomes pass', () => {
         expect(verdictOf([pass, pass, pass, fail], [pass, pass])).toBe('both');
         expect(verdictOf([pass, pass, pass, pass], [pass, pass])).toBe('both');
     });
@@ -98,9 +129,32 @@ describe('verdictOf', () => {
         expect(verdictOf([pass, pass, pass, fail], [fail, fail])).toBe('filter only');
     });
 
-    it('drops the tier when fewer than three pairs pass, whatever the outcomes', () => {
+    it('drops the tier when fewer than three of four pairs pass, whatever the outcomes', () => {
         expect(verdictOf([pass, pass, fail, fail], [pass, pass])).toBe('drop');
         expect(verdictOf([fail, fail, fail, fail], [pass, pass])).toBe('drop');
+    });
+
+    it('holds eight pairs to the same share: six pass, five do not', () => {
+        expect(verdictOf(eight(6), [pass, pass])).toBe('both');
+        expect(verdictOf(eight(5), [pass, pass])).toBe('drop');
+        expect(verdictOf([], [pass, pass])).toBe('drop');
+    });
+
+    it('omits an outcome with 0 rows instead of failing on it, and does not call it both when none is read', () => {
+        const empty = { passes: false, n: 0 };
+        expect(verdictOf(eight(8), [pass, empty])).toBe('both');
+        expect(verdictOf(eight(8), [fail, empty])).toBe('filter only');
+        expect(verdictOf(eight(8), [empty, empty])).toBe('filter only');
+        expect(verdictOf(eight(4), [pass, empty])).toBe('drop');
+    });
+
+    it('names the outcome sources that have no rows', () => {
+        expect(
+            skippedOutcomes([
+                { name: 'archive lower bound', n: 9 },
+                { name: 'league Elo', n: 0 },
+            ]),
+        ).toEqual(['league Elo']);
     });
 });
 
@@ -119,14 +173,31 @@ function studyRows({ tied, groups = 14 }) {
         /** @type {Record<string, number>} */
         const reflex =
             spec === 0
-                ? { 'approach-food': pass(share), 'flee-threat': pass(share + 0.01 * i) }
-                : { 'bite-discrimination': pass(share), 'approach-prey': pass(share + 0.01 * i) };
+                ? {
+                      'approach-food': pass(share),
+                      'flee-threat': pass(share + 0.01 * i),
+                      'flee-what-closes': pass(share + 0.02 * i),
+                  }
+                : {
+                      'bite-discrimination': pass(share),
+                      'approach-prey': pass(share + 0.01 * i),
+                      'sprint-on-prey': pass(share + 0.02 * i),
+                      'hold-the-bite': pass(share + 0.03 * i),
+                      'answer-the-call': pass(share + 0.04 * i),
+                  };
         const edge = share + noise();
         /** @type {Record<string, number>} */
         const drill =
             spec === 0
-                ? { 'food-ahead': edge, 'food-behind': edge + 0.01, 'hunter-closing': edge }
-                : { 'prey-too-big': edge, 'prey-ahead': edge };
+                ? { 'food-ahead': edge, 'food-behind': edge + 0.01, 'hunter-closing': edge, 'hunter-flank': edge }
+                : {
+                      'prey-too-big': edge,
+                      'prey-ahead': edge,
+                      'prey-weak': edge,
+                      'prey-mid': edge,
+                      'prey-adrift': edge,
+                      'pack-converge': edge,
+                  };
         return {
             label: `g${i}`,
             group: `run${Math.floor(i / 2)}`,
@@ -143,7 +214,7 @@ function studyRows({ tied, groups = 14 }) {
 describe('correlate', () => {
     it('finds a clear pass on every pair and outcome when the drill edge follows the reflex score', () => {
         const result = correlate(studyRows({ tied: true }), { resamples: 300 });
-        expect(result.pairs).toHaveLength(4);
+        expect(result.pairs).toHaveLength(8);
         for (const pair of result.pairs) {
             expect(pair.n).toBe(14);
             expect(pair.rho, pair.case).toBeGreaterThan(0.9);
@@ -157,7 +228,7 @@ describe('correlate', () => {
 
     it('drops the tier when nothing is related', () => {
         const result = correlate(studyRows({ tied: false }), { resamples: 300 });
-        expect(result.pairs.filter((p) => p.passes).length).toBeLessThan(3);
+        expect(result.pairs.filter((p) => p.passes).length).toBeLessThan(pairsNeeded(result.pairs.length));
         expect(result.verdict).toBe('drop');
     });
 
@@ -178,10 +249,22 @@ describe('correlate', () => {
 describe('formatStudy', () => {
     it('prints a line per pair and outcome, then the verdict', () => {
         const lines = formatStudy(correlate(studyRows({ tied: true }), { resamples: 200 }));
-        expect(lines).toHaveLength(7);
+        expect(lines).toHaveLength(11);
         expect(lines[0]).toMatch(/^approach-food vs food-ahead\+food-behind: n 14 {2}rho \d\.\d\d/);
-        expect(lines[4]).toMatch(/^reflex score vs archive lower bound: n 28/);
-        expect(lines[6]).toBe('verdict: both');
+        expect(lines[8]).toMatch(/^reflex score vs archive lower bound: n 28/);
+        expect(lines[10]).toBe('verdict: both');
+    });
+});
+
+describe('a study with no league rows', () => {
+    it('reports Elo as skipped and reads the verdict from the outcome that has rows', () => {
+        const rows = studyRows({ tied: true }).map((r) => ({ ...r, elo: null }));
+        const result = correlate(rows, { resamples: 200 });
+        expect(result.skipped).toEqual(['league Elo']);
+        expect(result.verdict).toBe('both');
+        const lines = formatStudy(result);
+        expect(lines).toContain('reflex score vs league Elo: skipped (0 rows)');
+        expect(lines.some((l) => l.startsWith('reflex score vs league Elo: n'))).toBe(false);
     });
 });
 

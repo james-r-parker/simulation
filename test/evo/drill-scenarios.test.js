@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { brainLayout } from '../../js/sim/brain-layout.js';
+import { couldBite } from '../../js/sim/bite-rule.js';
 import { createConfig } from '../../js/sim/config.js';
 import { createRng, fork } from '../../js/sim/rng.js';
 import { DRILLS, RING_DISTANCE, RING_RADIUS } from '../../js/evo/drill-scenarios.js';
 import { CENTRE_X, CENTRE_Y, FOOD_VIEW_SHARE } from '../../js/evo/memory-probe-scenarios.js';
+import { stageWorld } from '../../js/evo/pool-discrimination-stage.js';
 import { playTrial } from '../../js/evo/memory-probe-run.js';
 import { referenceSubject } from '../../js/evo/memory-probe-references.js';
 
@@ -158,6 +160,19 @@ describe('DRILLS', () => {
         expect(dist(closing.agents[0], closing.agents[1])).toBeCloseTo(500, 6);
         const big = byName('prey-too-big').plan(stream('prey-too-big'), 350).stage;
         expect(big.agents[1].energy).toBe(2 * big.agents[0].energy);
+    });
+
+    it("stages the prey of prey-too-big out of the hunter's size gate, so couldBite is false (T22a)", () => {
+        const rng = stream('prey-too-big');
+        for (let t = 0; t < 10; t++) {
+            const { stage } = byName('prey-too-big').plan(rng, 350);
+            const { world } = stageWorld(
+                /** @type {import('../../js/evo/pool-discrimination-stage.js').Stage} */ (
+                    /** @type {unknown} */ ({ ...stage, seed: 1 + t })
+                ),
+            );
+            expect(couldBite(world, 0, 1)).toBe(false);
+        }
     });
 
     it('builds the refuge ring on the far side of the subject, which starts outside it', () => {

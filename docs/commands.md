@@ -304,6 +304,10 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 `npm run probe:memory -- --champions <dir>` (`--scenarios food-then-blind,predator-out-of-view,scent-after-sight-loss,food-then-blind@600,group-hunt` (default all), `--seed <n>` (1), `--trials <n>` (32), `--config <file.json>`, `--no-references`; prints the scores per control (intact, blindfold, amnesia) and the gain for each champion and for the memoryless and memory-storing reference controllers, then the set's mean; a champion that does not fit the layout logs `probe.layout` and exits 1; logs every trial to `.sim/logs/probe-<seed>x<trials>.jsonl`)
 
+### Audit that every built feature is on
+
+`npm run features:audit` (`[ledger.json]`; reads `scripts/flag-ledger.json` and `DEFAULTS` and prints, per flag of a built feature, `on`, `off with a Decisions reason` (a row of the owning plan's Decisions table names the key and says it is off, and the ledger names the deleting task) or `FAIL`; a flag with no plan is permanent and one of a `Proposed` plan is not built, both `skipped`; exits 1 on any `FAIL`; gate 4 of [fair-chase.md](designs/fair-chase.md), T7d)
+
 ### Audit the chase envelope
 
 `npm run audit:chase` (`--pairs predator:forager,...` (default every hunter against every specialisation), `--trials <n>` (4 per distance and bearing), `--seed <n>`, `--no-sprint`, `--straight` (the evader never breaks: a bound), `--config <file.json>`, `--json`, `--out <path>`; prints the body table (speeds, turning circles, stopping distance, energy per 100 ticks), then each pair's catch grid, fair band and energy per kill; scripted oracles in an empty arena, so it needs no champion; logs to `.sim/logs/audit-chase-<seed>.jsonl`)

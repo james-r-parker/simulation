@@ -2,6 +2,7 @@
 // the sim gives it - a sprint at prey, a bite held for the jaws, an alarm on a threat, a turn to a heard call, a flight
 // from one, and a step round a herd. Bearings are in the subject's frame, positive towards positive `TURN`.
 
+import { createConfig } from '../sim/config.js';
 import { SPEC, SPEC_NAMES } from '../sim/specs.js';
 import { HUNTER_ENERGY, SUBJECT_ENERGY, heading } from './memory-probe-scenarios.js';
 import { victimStaging } from './reflex-cases-predator.js';
@@ -171,6 +172,28 @@ const FLEE_ON_ALARM_REPRODUCER = {
     check: awayCheck(SPEC.REPRODUCER),
 };
 
+/** The ready reproducer holds `SUBJECT_ENERGY` (above `mateMinEnergy`) and is grown; the unready one holds this share of it. */
+const UNREADY_ENERGY_SHARE = 0.1;
+const GROWN_AGE = createConfig().maturityTicks;
+
+/** @type {ReflexCase} A grown reproducer with the energy to mate asks to mate (`MATE` above 0), and one without it does not. */
+const MATE_WHEN_READY_REPRODUCER = {
+    name: 'mate-when-ready:reproducer',
+    scene: 'Family tolerance',
+    spec: SPEC.REPRODUCER,
+    plan(rng) {
+        return withMirrors({ angle: heading(rng) }, ({ angle }, mirror) =>
+            ['ready', 'unready'].map((kind) => {
+                const energy = kind === 'ready' ? SUBJECT_ENERGY : SUBJECT_ENERGY * UNREADY_ENERGY_SHARE;
+                const [subject] = lone(angle, SPEC.REPRODUCER).agents;
+                const tick = { ...lone(angle, SPEC.REPRODUCER), agents: [{ ...subject, energy, ageTicks: GROWN_AGE }] };
+                return { kind, bearing: 0, mirror, ticks: [tick] };
+            }),
+        );
+    },
+    check: (outputs, { kind }) => (kind === 'ready' ? outputs.mate > 0 : outputs.mate <= 0),
+};
+
 export const ROLE_CASES = Object.freeze([
     SPRINT_ON_PREY,
     HOLD_THE_BITE,
@@ -178,6 +201,7 @@ export const ROLE_CASES = Object.freeze([
     TURN_TO_ALARM,
     FLEE_ON_ALARM,
     FLEE_ON_ALARM_REPRODUCER,
+    MATE_WHEN_READY_REPRODUCER,
     ...SPEC_NAMES.map((_, spec) => clearTheHerd(spec)),
     ...BODY_CASES,
 ]);
