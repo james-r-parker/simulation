@@ -2,7 +2,7 @@
 // refuges or floor, big enough that no chase of `MAX_TICKS` reaches a wall, holding scripted bodies that the audit
 // places and drives by hand. Every rule is the config's, so the audit reads the defaults it is given.
 
-import { ENERGY_SOURCE, addEnergy, updateSize } from '../sim/energy.js';
+import { ENERGY_SOURCE, LOSS_CAUSE, addEnergy, removeEnergy, updateSize } from '../sim/energy.js';
 import { BORN_CAUSE } from '../sim/events.js';
 import { createConfig } from '../sim/config.js';
 import { createWorld, spawnAgent, spawnFoodItem } from '../sim/spawn.js';
@@ -50,6 +50,7 @@ const EMPTY = Object.freeze({
  *   agents kin)
  * @property {number} [vx] its starting velocity x (default 0); wins over `atRest`, so a staged body can be closing or leaving
  * @property {number} [vy] its starting velocity y (default 0)
+ * @property {number} [ageTicks] its age in ticks (default 0, which is immature: it cannot mate until `maturityTicks`)
  */
 
 /**
@@ -132,7 +133,13 @@ function startVelocity(world, slot, { atRest, vx, vy }) {
  */
 function placeBody(world, slot, body, atRest) {
     const target = body.energy ?? (body.energyShare ?? 0.5) * world.lanes.maxEnergy[slot];
-    addEnergy(world, slot, target - world.energy[slot], ENERGY_SOURCE.INITIAL);
+    const gap = target - world.energy[slot];
+    if (gap >= 0) {
+        addEnergy(world, slot, gap, ENERGY_SOURCE.INITIAL);
+    } else {
+        // a body staged below the energy it is born with (an unready reproducer): the difference is a cost
+        removeEnergy(world, slot, -gap, LOSS_CAUSE.COST);
+    }
     world.x[slot] = body.x;
     world.y[slot] = body.y;
     world.angle[slot] = body.angle;
@@ -141,6 +148,7 @@ function placeBody(world, slot, body, atRest) {
         world.lanes.baseSize[slot] = body.baseSize;
         updateSize(world, slot);
     }
+    world.ageTicks[slot] = body.ageTicks ?? world.ageTicks[slot];
     world.parentA[slot] = body.parents?.[0] ?? 0;
     world.parentB[slot] = body.parents?.[1] ?? 0;
 }

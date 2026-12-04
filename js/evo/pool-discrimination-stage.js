@@ -55,6 +55,7 @@ const STAGE_CONFIG = Object.freeze({
  *   id makes two agents kin)
  * @property {number} [vx] the agent's starting velocity x (default 0); what a ray's speed and closing lanes read
  * @property {number} [vy] the agent's starting velocity y (default 0)
+ * @property {number} [ageTicks] the agent's age in ticks (default 0, immature)
  */
 
 /**

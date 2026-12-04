@@ -68,6 +68,7 @@ describe('parseArgs', () => {
         expect(forager).toContain('clear-the-herd');
         expect(parseArgs(['--champions', 'd', '--role', 'reproducer']).cases).toEqual([
             'flee-on-alarm:reproducer',
+            'mate-when-ready:reproducer',
             'clear-the-herd:reproducer',
             'flee-what-closes:reproducer',
         ]);

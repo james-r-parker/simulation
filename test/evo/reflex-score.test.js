@@ -160,6 +160,7 @@ describe('caseNamesFor', () => {
         ]);
         expect(caseNamesFor(2)).toEqual([
             'flee-on-alarm:reproducer',
+            'mate-when-ready:reproducer',
             'clear-the-herd:reproducer',
             'flee-what-closes:reproducer',
         ]);
