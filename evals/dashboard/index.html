@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blob Evolution eval dashboard</title>
+    <style>
+      :root {
+        --bg: #fafaf8;
+        --card: #ffffff;
+        --ink: #1c1c1a;
+        --muted: #6b6b66;
+        --line: #deded8;
+        --s0: #2f6fb3;
+        --s1: #c4622d;
+        --s2: #3a8f6b;
+        --s3: #8a5fb0;
+        --s4: #a8862a;
+        --s5: #b0476a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14140f;
+          --card: #1c1c17;
+          --ink: #e8e8e2;
+          --muted: #9a9a92;
+          --line: #34342d;
+          --s0: #6aa4e0;
+          --s1: #e58a56;
+          --s2: #62c29a;
+          --s3: #b995dc;
+          --s4: #d6b552;
+          --s5: #e07a9c;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 14px/1.45 system-ui, sans-serif;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 13px;
+        margin: 0 0 6px;
+        font-weight: 600;
+        word-break: break-all;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .panel,
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 12px;
+      }
+      .panel {
+        margin: 16px 0;
+      }
+      table {
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        padding: 2px 14px 2px 0;
+        text-align: left;
+        font-weight: normal;
+      }
+      th {
+        color: var(--muted);
+      }
+      .legend span {
+        margin-right: 14px;
+        white-space: nowrap;
+      }
+      .swatch {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 4px;
+      }
+      input {
+        width: 100%;
+        max-width: 360px;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      svg text {
+        fill: var(--muted);
+        font-size: 10px;
+      }
+      .axis {
+        stroke: var(--line);
+      }
+      .exp {
+        stroke: var(--muted);
+        stroke-dasharray: 3 3;
+      }
+      .merge {
+        stroke: var(--muted);
+        opacity: 0.55;
+      }
+      #error {
+        color: #b3261e;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Eval dashboard</h1>
+      <p class="muted" id="meta">Loading data.json</p>
+      <p id="error"></p>
+      <section class="panel" id="retro" hidden></section>
+      <section class="panel">
+        <div class="legend" id="legend"></div>
+        <p class="muted">
+          Line: the nightly mean of a metric; band: its 95% interval (a pooled metric has none). One colour per segment
+          (policy, seed count, config, ticks and seeds). Dashed verticals: experiments (E&lt;id&gt;); ticks on the
+          axis: merges to main.
+        </p>
+        <input id="filter" type="search" placeholder="Filter metrics, e.g. food or eval.fed" aria-label="Filter metrics" />
+      </section>
+      <section class="grid" id="grid"></section>
+    </main>
+    <script>
+      const NS = 'http://www.w3.org/2000/svg';
+      const W = 340;
+      const H = 150;
+      const PAD = { l: 44, r: 8, t: 8, b: 22 };
+      const el = (tag, attrs = {}, text) => {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      const html = (tag, attrs = {}, text) => {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      const day = (date) => Date.parse(`${date}T00:00:00Z`);
+      const fmt = (v) => (Math.abs(v) >= 1000 || (v !== 0 && Math.abs(v) < 0.01) ? v.toExponential(2) : String(+v.toPrecision(3)));
+      const color = (i) => `var(--s${i % 6})`;
+
+      function chart(name, series, data, domain) {
+        const values = series.flatMap((s) => s.points.flatMap((p) => [p.mean, p.low, p.high])).filter((v) => v !== null);
+        if (values.length === 0) return null;
+        let lo = Math.min(...values);
+        let hi = Math.max(...values);
+        if (lo === hi) {
+          lo -= 1;
+          hi += 1;
+        }
+        const x = (date) => PAD.l + ((day(date) - domain.min) / (domain.max - domain.min)) * (W - PAD.l - PAD.r);
+        const y = (v) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
+        const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${name} over time` });
+        svg.append(el('line', { class: 'axis', x1: PAD.l, x2: W - PAD.r, y1: H - PAD.b, y2: H - PAD.b }));
+        svg.append(el('text', { x: 4, y: PAD.t + 8 }, fmt(hi)), el('text', { x: 4, y: H - PAD.b }, fmt(lo)));
+        svg.append(el('text', { x: PAD.l, y: H - 8 }, data.dates[0]), el('text', { x: W - PAD.r, y: H - 8, 'text-anchor': 'end' }, data.dates.at(-1)));
+        for (const m of data.merges) {
+          if (day(m.date) < domain.min || day(m.date) > domain.max) continue;
+          const tick = el('line', { class: 'merge', x1: x(m.date), x2: x(m.date), y1: H - PAD.b - 4, y2: H - PAD.b });
+          tick.append(el('title', {}, `${m.date} ${m.sha} ${m.title}`));
+          svg.append(tick);
+        }
+        for (const e of data.experiments) {
+          if (day(e.date) < domain.min || day(e.date) > domain.max) continue;
+          const g = el('g');
+          g.append(el('line', { class: 'exp', x1: x(e.date), x2: x(e.date), y1: PAD.t, y2: H - PAD.b }));
+          g.append(el('text', { x: x(e.date) + 2, y: PAD.t + 8 }, e.id));
+          g.append(el('title', {}, `${e.id} ${e.date} ${e.effect}: ${e.hypothesis}`));
+          svg.append(g);
+        }
+        for (const s of series) {
+          const c = color(s.segment);
+          const pts = s.points.filter((p) => p.mean !== null);
+          const band = pts.filter((p) => p.low !== null && p.high !== null);
+          if (band.length > 1) {
+            const up = band.map((p) => `${x(p.date)},${y(p.high)}`);
+            const down = band.map((p) => `${x(p.date)},${y(p.low)}`).reverse();
+            svg.append(el('polygon', { points: [...up, ...down].join(' '), fill: c, opacity: 0.16 }));
+          }
+          svg.append(el('polyline', { points: pts.map((p) => `${x(p.date)},${y(p.mean)}`).join(' '), fill: 'none', stroke: c, 'stroke-width': 1.5 }));
+          for (const p of pts) {
+            const dot = el('circle', { cx: x(p.date), cy: y(p.mean), r: 2.5, fill: c });
+            dot.append(el('title', {}, `${p.date} ${p.sha}: mean ${fmt(p.mean)}` + (p.low === null ? '' : ` [${fmt(p.low)}, ${fmt(p.high)}]`)));
+            svg.append(dot);
+          }
+        }
+        return svg;
+      }
+
+      function showRetro(retro) {
+        const box = document.getElementById('retro');
+        if (!retro) return;
+        box.hidden = false;
+        const pct = (r) => (r === null ? 'n/a' : `${(r * 100).toFixed(0)}%`);
+        const p = retro.predictionHitRate;
+        const a = retro.skillAdherence;
+        const g = retro.gateFailureRates;
+        box.append(html('h2', {}, `Newest retro ${retro.id} (${retro.date})`));
+        const rows = [
+          ['Prediction hit rate', `${pct(p.rate)} (${p.hits} of ${p.entries} entries)`],
+          ['Prediction written before the result', `${pct(a.predictionBeforeResult.rate)} of ${a.predictionBeforeResult.considered}`],
+          ['Phase PRs with a measurement', `${pct(a.measurements.rate)} of ${a.measurements.considered}`],
+          ['Check runs read', `${g.runs} (${g.missing} without a gates artifact)`],
+        ];
+        const table = html('table');
+        for (const [k, v] of rows) {
+          const tr = html('tr');
+          tr.append(html('th', {}, k), html('td', {}, v));
+          table.append(tr);
+        }
+        box.append(table);
+        const worst = Object.entries(g.gates)
+          .filter(([, v]) => v.rate)
+          .sort(([, a1], [, b1]) => b1.rate - a1.rate)
+          .map(([name, v]) => `${name} ${pct(v.rate)} (${v.failed} of ${v.failed + v.passed})`);
+        box.append(html('p', { class: 'muted' }, `Gate failure rates: ${worst.length ? worst.join(', ') : 'no gate failed'}`));
+      }
+
+      function render(data) {
+        const dates = [
+          ...Object.values(data.metrics).flatMap((list) => list.flatMap((s) => s.points.map((p) => p.date))),
+        ].sort();
+        document.getElementById('meta').textContent =
+          `Generated ${data.generated}: ${Object.keys(data.metrics).length} metrics, ${data.segments.length} segments, ` +
+          `${data.experiments.length} experiments, ${data.merges.length} merges.`;
+        showRetro(data.retro);
+        const legend = document.getElementById('legend');
+        data.segments.forEach((s, i) => {
+          const item = html('span');
+          const sw = html('span', { class: 'swatch' });
+          sw.style.background = color(i);
+          item.append(sw, document.createTextNode(`${s.policy}, ${s.seeds} seeds, ${s.ticks} ticks, ${s.from} to ${s.to}`));
+          legend.append(item);
+        });
+        if (dates.length === 0) return;
+        const span = { min: day(dates[0]) - 864e5, max: day(dates.at(-1)) + 864e5 };
+        const context = { dates: [dates[0], dates.at(-1)], merges: data.merges, experiments: data.experiments };
+        const grid = document.getElementById('grid');
+        const cards = Object.entries(data.metrics).map(([name, series]) => {
+          const svg = chart(name, series, context, span);
+          if (!svg) return null;
+          const card = html('div', { class: 'card', 'data-name': name });
+          card.append(html('h2', {}, name), svg);
+          grid.append(card);
+          return card;
+        });
+        document.getElementById('filter').addEventListener('input', (event) => {
+          const q = event.target.value.trim().toLowerCase();
+          for (const card of cards) if (card) card.hidden = !card.dataset.name.includes(q);
+        });
+      }
+
+      fetch('data.json')
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`data.json: HTTP ${r.status}; run npm run dashboard`))))
+        .then(render)
+        .catch((e) => {
+          document.getElementById('error').textContent = String(e.message ?? e);
+        });
+    </script>
+  </body>
+</html>

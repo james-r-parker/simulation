@@ -177,3 +177,6 @@ wasm/target/
 
 # Ladder screen training runs and per-arm ladders (docs/designs/training-loop.md); the screen's yield.json, verdicts.json and table.md are kept
 evals/train-screens/results/*/*/
+
+# Dashboard data (docs/designs/improvement-loop.md, Phase 3): built by npm run dashboard
+evals/dashboard/data.json
