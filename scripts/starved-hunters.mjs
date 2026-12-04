@@ -9,7 +9,7 @@ import { resolvePolicyFlag } from './lib/run-config.mjs';
 import { formatRows, summarize, verdictA, verdictB } from './lib/starved-hunters.mjs';
 import { collectStarved } from './lib/starved-hunters-world.mjs';
 
-const USAGE =
+export const USAGE =
     'usage: starved-hunters --seeds <n,n,...> --ticks <n> [--config <file.json>] [--policy <name>|live] [--burn-in <ticks>]\n  --config reads config overrides from a JSON file, or the `config` of an eval report';
 
 /**
@@ -17,7 +17,7 @@ const USAGE =
  * @param {string} flag the flag
  * @returns {number[]} the seeds
  */
-function seedList(value, flag) {
+export function seedList(value, flag) {
     return String(value)
         .split(',')
         .map((text) => intValue(flag, text, 0, USAGE));
@@ -25,10 +25,12 @@ function seedList(value, flag) {
 
 /**
  * @param {string[]} argv command-line arguments after the script name
+ * @param {{valueFlags?: Record<string, any>, defaults?: Record<string, any>, usage?: string}} [extra] flags and defaults a sibling
+ *   script adds (`chase-opening.mjs`), and its usage text
  * @returns {{seeds: number[], ticks: number, config: string | null, policy: string | undefined, burnIn: number}} the options
  * @throws {Error} on a bad flag, or no seed or ticks
  */
-export function parseArgs(argv) {
+export function parseArgs(argv, { valueFlags = {}, defaults = {}, usage = USAGE } = {}) {
     const opts = /** @type {any} */ (
         parseFlags(argv, {
             valueFlags: {
@@ -38,13 +40,14 @@ export function parseArgs(argv) {
                 '--burn-in': (v, f) => ['burnIn', intValue(f, v, 0, USAGE)],
                 '--config': (v) => ['config', String(v)],
                 '--policy': (v) => ['policy', resolvePolicyFlag(v, USAGE)],
+                ...valueFlags,
             },
-            defaults: { seeds: [], ticks: -1, config: null, policy: undefined, burnIn: BURN_IN_TICKS },
-            usage: USAGE,
+            defaults: { seeds: [], ticks: -1, config: null, policy: undefined, burnIn: BURN_IN_TICKS, ...defaults },
+            usage,
         })
     );
     if (opts.seeds.length === 0 || opts.ticks < 1) {
-        throw new Error(`--seeds and --ticks are required\n${USAGE}`);
+        throw new Error(`--seeds and --ticks are required\n${usage}`);
     }
     return opts;
 }
@@ -53,7 +56,7 @@ export function parseArgs(argv) {
  * @param {string | null} file a config file, or an eval report holding a `config`
  * @returns {Record<string, any>} the overrides
  */
-function readConfig(file) {
+export function readConfig(file) {
     if (file === null) {
         return {};
     }

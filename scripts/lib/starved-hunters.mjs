@@ -24,6 +24,26 @@ export const THRESHOLDS = Object.freeze({
 });
 
 /**
+ * @param {number} slots the slot count of the world
+ * @param {number} window the ticks to keep per slot
+ * @returns {{window: number, count: Uint16Array, head: Uint16Array}} the counters every ring set keeps per slot
+ */
+export function ringBase(slots, window) {
+    return { window, count: new Uint16Array(slots), head: new Uint16Array(slots) };
+}
+
+/**
+ * Moves a slot's write position on one tick (and counts the tick).
+ * @param {{window: number, count: Uint16Array, head: Uint16Array}} rings the rings
+ * @param {number} slot the slot
+ * @returns {void}
+ */
+export function advanceRing(rings, slot) {
+    rings.head[slot] = (rings.head[slot] + 1) % rings.window;
+    rings.count[slot] = Math.min(rings.count[slot] + 1, rings.window);
+}
+
+/**
  * @typedef {object} Rings
  * @property {number} window the ticks kept per slot
  * @property {Uint16Array} count the ticks recorded since the slot's last reset, per slot (capped at `window`)
@@ -39,9 +59,7 @@ export const THRESHOLDS = Object.freeze({
  */
 export function createRings(slots, window = WINDOW) {
     return {
-        window,
-        count: new Uint16Array(slots),
-        head: new Uint16Array(slots),
+        ...ringBase(slots, window),
         prey: new Uint8Array(slots * window),
         carcass: new Float32Array(slots * window).fill(Infinity),
     };
@@ -49,7 +67,7 @@ export function createRings(slots, window = WINDOW) {
 
 /**
  * Forgets a slot's ticks (a birth in it, or it is not a live hunter).
- * @param {Rings} rings the rings
+ * @param {{count: Uint16Array, head: Uint16Array}} rings the rings
  * @param {number} slot the slot
  * @returns {void}
  */
@@ -70,8 +88,7 @@ export function recordTick(rings, slot, prey, carcassGap) {
     const at = slot * rings.window + rings.head[slot];
     rings.prey[at] = prey ? 1 : 0;
     rings.carcass[at] = carcassGap;
-    rings.head[slot] = (rings.head[slot] + 1) % rings.window;
-    rings.count[slot] = Math.min(rings.count[slot] + 1, rings.window);
+    advanceRing(rings, slot);
 }
 
 /**
