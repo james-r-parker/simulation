@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { INTENT_WINDOW } from '../../js/sim/merit-state.js';
-import { createLapse, lapseTicks, noteLapse } from '../../js/evo/role-budget-lapse.js';
+import {
+    createLapse,
+    createStall,
+    lapseTicks,
+    noteLapse,
+    noteStall,
+    stallTicks,
+} from '../../js/evo/role-budget-lapse.js';
 
 /**
  * Plays a hunter on a line against `ticks` ticks of a script.
@@ -55,5 +62,37 @@ describe('lapseTicks', () => {
             sight: 500,
         });
         expect(lapse.ended).toBe(ended);
+    });
+});
+
+describe('the stall rule', () => {
+    /** @param {(tick: number) => number} gap the centre gap each tick @param {number} ticks the ticks to play */
+    const stall = (gap, ticks) => {
+        const s = createStall(gap(-1));
+        for (let tick = 0; tick < ticks; tick++) {
+            noteStall(s, { gap: gap(tick), tick, maxVelocity: 8 });
+        }
+        return s;
+    };
+
+    it('ends INTENT_WINDOW ticks after the gap last closed by more than a quarter of maxVelocity', () => {
+        const s = stall((t) => (t < 20 ? 300 - 5 * (t + 1) : 200), 250);
+        expect(s.lastClosed).toBe(19);
+        expect(stallTicks(s, 250)).toBe(19 + INTENT_WINDOW + 1);
+    });
+
+    it('does not end while the gap keeps closing, and counts a slow closing (under a quarter of maxVelocity) as none', () => {
+        expect(
+            stallTicks(
+                stall((t) => 1000 - 3 * (t + 1), 100),
+                100,
+            ),
+        ).toBe(100);
+        expect(
+            stallTicks(
+                stall((t) => 1000 - 1 * (t + 1), 100),
+                100,
+            ),
+        ).toBe(INTENT_WINDOW);
     });
 });

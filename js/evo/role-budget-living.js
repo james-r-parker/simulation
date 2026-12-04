@@ -39,8 +39,9 @@ export function killIncome(hunter, prey) {
  * @param {import('./role-budget-params.js').RoleParams} hunter the hunter
  * @param {import('./role-budget-params.js').RoleParams} prey the prey
  * @param {import('./role-budget-model.js').RoleModel} model the model options
- * @returns {{killCost: number, failCost: number, killTicks: number, failTicks: number}} the energy spent (and the kicks taken) and the
- *   ticks of each
+ * @returns {{killCost: number, failCost: number, failIncome: number, killTicks: number, failTicks: number}} the energy spent (and the
+ *   kicks taken) and the ticks of each, and what the bites of a failed chase returned (`failIncome`; the world's
+ *   `eval.chase_failed_energy` is net of it, `failIncome - failCost`)
  */
 export function chaseCosts(hunter, prey, model) {
     const aware = gapAtAwareness(hunter, prey);
@@ -54,6 +55,7 @@ export function chaseCosts(hunter, prey, model) {
     return {
         killCost: spent(killing),
         failCost: spent(failed),
+        failIncome: failed.income,
         killTicks: killing.ticks,
         failTicks: failed.ticks,
     };
@@ -71,9 +73,21 @@ export function chaseCosts(hunter, prey, model) {
  * @returns {import('./role-budget-timeline.js').Timeline} the failed chase, cut where the hunter gives up
  */
 function givenUp(hunter, prey, { model, lapsed, killing, options }) {
-    const cut =
-        killing.killTick === null || model.giveUp === 'lapse' ? lapsed.ticks : Math.min(lapsed.ticks, killing.ticks);
+    const cut = cutAt(model.giveUp, { lapsed, killing });
     return cut < lapsed.ticks ? chaseTimeline(hunter, prey, { ...options, maxTicks: cut }) : lapsed;
+}
+
+/**
+ * @param {import('./role-budget-model.js').RoleModel['giveUp']} rule the give-up rule
+ * @param {{lapsed: import('./role-budget-timeline.js').Timeline, killing: import('./role-budget-timeline.js').Timeline}} run the broken
+ *   bound's chase to its lapse and the killing chase
+ * @returns {number} the ticks a failed chase runs under the rule (`lapsed.ticks` when it is not cut)
+ */
+function cutAt(rule, { lapsed, killing }) {
+    if (rule === 'stalled') {
+        return Math.min(lapsed.ticks, lapsed.stall);
+    }
+    return killing.killTick === null || rule === 'lapse' ? lapsed.ticks : Math.min(lapsed.ticks, killing.ticks);
 }
 
 /**
