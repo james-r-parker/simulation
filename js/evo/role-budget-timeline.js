@@ -101,6 +101,16 @@ function touchStep(h, p, tick, tally) {
 }
 
 /**
+ * @param {import('./role-budget-params.js').RoleParams} hunter the hunter
+ * @param {import('./role-budget-play.js').HunterPlay} play the hunter's play
+ * @returns {number} what a tick with nothing in the jaws costs it: `strikeMissCost` when it holds BITE throughout, 0 when it holds
+ *   BITE only with the prey in its jaws (`hold: 'jaws'`)
+ */
+function strikeMissOf(hunter, play) {
+    return play.hold === 'jaws' ? 0 : hunter.bite.miss;
+}
+
+/**
  * Plays one chase from tick 0 until the kill or the end of `maxTicks`.
  * @param {import('./role-budget-params.js').RoleParams} hunter the hunter's numbers (a `roleParams`)
  * @param {import('./role-budget-params.js').RoleParams} prey the prey's numbers
@@ -127,6 +137,7 @@ export function chaseTimeline(hunter, prey, options) {
     const tally = { bites: 0, income: 0, kick: 0, contact: /** @type {number | null} */ (null), gate: false };
     const closing = createLapse();
     const sight = viewReach(hunter, 0) + prey.size;
+    const missCost = strikeMissOf(hunter, hunterPlay);
     let heat = 0;
     for (let tick = 0; tick < o.maxTicks; tick++) {
         const ho = hunterOut(h, p, hunterPlay, tick);
@@ -143,9 +154,10 @@ export function chaseTimeline(hunter, prey, options) {
         if (touch === FATAL) {
             return result({ h, p, heat, tick, tally, fatal: true, closing });
         }
-        // a hunter holding BITE with no body in its jaws pays `strikeMissCost` (the feed phase of the sim)
+        // a hunter holding BITE with no body in its jaws pays `strikeMissCost` (the feed phase of the sim); one that holds BITE
+        // only with the prey in its jaws (`hold: 'jaws'`, the good performer) never does
         if (touch === NO_JAWS) {
-            charge(h, hunter.bite.miss);
+            charge(h, missCost);
         }
         charge(h, costOf(h, ho, hf));
         charge(p, costOf(p, po, pf));

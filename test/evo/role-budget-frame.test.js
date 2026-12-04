@@ -51,9 +51,15 @@ describe('frameOptions', () => {
             delays: { see: 3, turn: 4, run: 5 },
         });
         expect(o).toMatchObject({ gap: 345, bearing: 1, hunterStart: 'cruise' });
-        expect(o.hunter).toEqual({ wait: 3, runAt: 5, slowTicks: 4, seeGap: Infinity, effort: 1 });
+        expect(o.hunter).toEqual({ wait: 3, runAt: 5, slowTicks: 4, seeGap: Infinity, effort: 1, hold: 'jaws' });
         expect(frameOptions(defaults.hunter, defaults.prey, 345, { model, effort: 0.4 }).hunter.effort).toBe(0.4);
         expect(o.prey).toMatchObject({ sprint: 'rationed', jink: 120 });
+    });
+
+    it('holds BITE only in the jaws for the perfect and the reactive hunter, and always for the naive one', () => {
+        const hold = (/** @type {any} */ tier) =>
+            frameOptions(defaults.hunter, defaults.prey, 345, { model, tier }).hunter.hold;
+        expect([hold('perfect'), hold('reactive'), hold('naive')]).toEqual(['jaws', 'jaws', 'always']);
     });
 
     it('starts a reactive hunter at rest where it sees the prey, late by the reaction, the prey still until aware', () => {
@@ -176,8 +182,8 @@ describe('maxCatchableGap', () => {
             preyStart: { speed: 0, offset: 0 },
         });
         expect(rest).toBe(base);
-        expect(base).toBeCloseTo(239.65, 1);
-        expect(maxCatchableGap(courser.hunter, courser.prey, { model, effort: 1 })).toBeCloseTo(946.99, 1);
+        expect(base).toBeCloseTo(239.71, 1);
+        expect(maxCatchableGap(courser.hunter, courser.prey, { model, effort: 1 })).toBeCloseTo(947.72, 1);
     });
 
     it('reaches less far for a prey that is already flying than for one that is standing (T15a)', () => {

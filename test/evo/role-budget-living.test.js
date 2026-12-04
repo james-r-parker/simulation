@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createPreStep5Config } from '../helpers/pre-step5.js';
 import { PREY_SPECS, budgetChase } from '../../js/evo/role-budget-chase.js';
 import { contextOf } from '../../js/evo/role-budget-forage.js';
-import { budgetLiving, killIncome } from '../../js/evo/role-budget-living.js';
+import { budgetLiving, chaseCosts, killIncome } from '../../js/evo/role-budget-living.js';
 import { MODEL_DEFAULTS } from '../../js/evo/role-budget-model.js';
 import { roleParams } from '../../js/evo/role-budget-params.js';
 
@@ -35,7 +35,8 @@ describe('killIncome', () => {
 });
 
 describe('budgetLiving at the defaults', () => {
-    const b = living({});
+    // read with the lapse: the scripted pursuer, which never gives up before the sim's lapse or `MAX_TICKS`
+    const b = living({}, { giveUp: 'lapse' });
 
     it('charges a kill and a failed chase apart: a chase that kills pays at a catch share of 1, one that fails costs the 250 ticks', () => {
         expect(b.chase.income).toBeCloseTo((700 + 700 + 760 + 700) / 4, 6);
@@ -46,7 +47,7 @@ describe('budgetLiving at the defaults', () => {
     });
 
     it('is red on eat at the catch share of 0.3, where the failed chases outweigh the kills', () => {
-        const share = living({}, { catchShare: 0.3 });
+        const share = living({}, { catchShare: 0.3, giveUp: 'lapse' });
         expect(share.chase.net).toBeCloseTo(
             0.3 * share.chase.income - 0.3 * share.chase.killCost - 0.7 * share.chase.failCost,
             9,
@@ -56,8 +57,8 @@ describe('budgetLiving at the defaults', () => {
     });
 
     it('is the cost of a killing chase at a catch share of 1 and of a failed one at 0', () => {
-        expect(living({}, { catchShare: 1 }).chase.cost).toBeCloseTo(b.chase.killCost, 9);
-        expect(living({}, { catchShare: 0 }).chase.cost).toBeCloseTo(b.chase.failCost, 9);
+        expect(living({}, { catchShare: 1, giveUp: 'lapse' }).chase.cost).toBeCloseTo(b.chase.killCost, 9);
+        expect(living({}, { catchShare: 0, giveUp: 'lapse' }).chase.cost).toBeCloseTo(b.chase.failCost, 9);
     });
 
     it('prints the resting cost and the ticks a full store lasts with no kill', () => {
@@ -76,9 +77,39 @@ describe('budgetLiving at the defaults', () => {
 
 describe('chaseCosts with a weaker sprint', () => {
     it('charges a failed chase less than the hunter of the defaults does', () => {
-        const weak = living({ specialisations: { predator: { sprintBoost: 0.2 } } });
-        const base = living({});
+        const weak = living({ specialisations: { predator: { sprintBoost: 0.2 } } }, { giveUp: 'lapse' });
+        const base = living({}, { giveUp: 'lapse' });
         expect(weak.chase.failCost).toBeLessThan(base.chase.failCost);
+    });
+});
+
+describe('chaseCosts and the give-up of a good hunter (giveUp)', () => {
+    const costs = (/** @type {'kill-time' | 'lapse'} */ giveUp) => {
+        const config = createPreStep5Config({});
+        const hunter = roleParams(config, 'predator');
+        const prey = roleParams(config, 'forager');
+        return chaseCosts(hunter, prey, { ...MODEL_DEFAULTS, giveUp });
+    };
+
+    it('ends a failed chase at the ticks of the killing chase, where the lapse would run it to MAX_TICKS', () => {
+        const lapse = costs('lapse');
+        const dropped = costs('kill-time');
+        expect(lapse.failTicks).toBe(250);
+        expect(dropped.failTicks).toBe(dropped.killTicks);
+        expect(dropped.failCost).toBeLessThan(lapse.failCost);
+        expect(dropped.killCost).toBe(lapse.killCost);
+    });
+
+    it('is the default, and leaves a prey that no chase kills as it was', () => {
+        expect(MODEL_DEFAULTS.giveUp).toBe('kill-time');
+        const config = createPreStep5Config({ movementCost: 0.2 });
+        const args = [roleParams(config, 'predator'), roleParams(config, 'forager')];
+        const a = chaseCosts(args[0], args[1], { ...MODEL_DEFAULTS, giveUp: 'lapse' });
+        const b = chaseCosts(args[0], args[1], MODEL_DEFAULTS);
+        if (a.killTicks === a.failTicks && a.killCost === a.failCost) {
+            expect(b).toEqual(a);
+        }
+        expect(b.failTicks).toBeLessThanOrEqual(a.failTicks);
     });
 });
 

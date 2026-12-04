@@ -6,7 +6,7 @@ import { SLACK_CAP, cell, rowOf } from './role-budget-cell.js';
 import { frameOptions, gapAtAwareness } from './role-budget-frame.js';
 import { gaitCost, splitGate } from './role-budget-forage.js';
 import { encountersPerLife, poorestBirth } from './role-budget-thrive.js';
-import { playToLapse } from './role-budget-timeline.js';
+import { chaseTimeline, playToLapse } from './role-budget-timeline.js';
 
 /** The steps of the row, in order. */
 export const LIVING_STEPS = Object.freeze(['eat', 'breed']);
@@ -33,7 +33,9 @@ export function killIncome(hunter, prey) {
  * chase is the broken bound's when it kills, else the straight bound's (the prey that does not break), else no chase kills and it
  * is the failed one. A failed chase is the broken bound's, cut where the sim gives up (`lapseTicks` of `role-budget-lapse.js`:
  * the observer's lapse, `INTENT_WINDOW` ticks with the prey off the rays or the hunter not closing; the reactive tier never
- * quits by itself) and at `MAX_TICKS` when the rule does not fire, which is the case at the defaults.
+ * quits by itself) and at `MAX_TICKS` when the rule does not fire, which is the case at the defaults; and, with `giveUp` `kill-time`
+ * (the default), at the ticks of the killing chase when that is sooner (`givenUp`: a good hunter drops a chase that has run past the
+ * time a winning one takes).
  * @param {import('./role-budget-params.js').RoleParams} hunter the hunter
  * @param {import('./role-budget-params.js').RoleParams} prey the prey
  * @param {import('./role-budget-model.js').RoleModel} model the model options
@@ -42,18 +44,36 @@ export function killIncome(hunter, prey) {
  */
 export function chaseCosts(hunter, prey, model) {
     const aware = gapAtAwareness(hunter, prey);
-    const play = (/** @type {'broken' | 'straight'} */ bound) =>
-        playToLapse(hunter, prey, frameOptions(hunter, prey, aware, { tier: 'reactive', bound, model }));
-    const lapsed = play('broken');
-    const kill = lapsed.killTick === null ? play('straight') : lapsed;
+    const options = (/** @type {'broken' | 'straight'} */ bound) =>
+        frameOptions(hunter, prey, aware, { tier: 'reactive', bound, model });
+    const lapsed = playToLapse(hunter, prey, options('broken'));
+    const kill = lapsed.killTick === null ? playToLapse(hunter, prey, options('straight')) : lapsed;
     const killing = kill.killTick === null ? lapsed : kill;
+    const failed = givenUp(hunter, prey, { model, lapsed, killing, options: options('broken') });
     const spent = (/** @type {import('./role-budget-timeline.js').Timeline} */ run) => run.hunterSpent + run.kick;
     return {
         killCost: spent(killing),
-        failCost: spent(lapsed),
+        failCost: spent(failed),
         killTicks: killing.ticks,
-        failTicks: lapsed.ticks,
+        failTicks: failed.ticks,
     };
+}
+
+/**
+ * The failed chase of a hunter that gives up (`giveUp` of the model): with `kill-time`, a chase that has run as long as a winning
+ * chase on the same prey took to kill is dropped, so a failed chase ends at the earlier of the lapse and the killing chase's ticks.
+ * Left as it is when no chase kills the prey (`killing` is the failed chase itself) or the lapse comes first.
+ * @param {import('./role-budget-params.js').RoleParams} hunter the hunter
+ * @param {import('./role-budget-params.js').RoleParams} prey the prey
+ * @param {{model: import('./role-budget-model.js').RoleModel, lapsed: import('./role-budget-timeline.js').Timeline,
+ *   killing: import('./role-budget-timeline.js').Timeline, options: import('./role-budget-timeline.js').TimelineOptions}} run the
+ *   model, the broken bound's chase to its lapse, the killing chase and the broken bound's options
+ * @returns {import('./role-budget-timeline.js').Timeline} the failed chase, cut where the hunter gives up
+ */
+function givenUp(hunter, prey, { model, lapsed, killing, options }) {
+    const cut =
+        killing.killTick === null || model.giveUp === 'lapse' ? lapsed.ticks : Math.min(lapsed.ticks, killing.ticks);
+    return cut < lapsed.ticks ? chaseTimeline(hunter, prey, { ...options, maxTicks: cut }) : lapsed;
 }
 
 /**
