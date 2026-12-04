@@ -30,6 +30,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "replay": "node scripts/replay.mjs",
     "diag:starved-hunters": "node scripts/starved-hunters.mjs",
+    "diag:chase-opening": "node scripts/chase-opening.mjs",
     "eval": "node scripts/eval.mjs",
     "food:ratio": "node scripts/food-ratio.mjs",
     "audit:chase": "node scripts/audit-chase.mjs",
