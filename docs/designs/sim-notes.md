@@ -24,6 +24,7 @@ in the same commit.
 - 2026-12-01 - A still body read fainter: ambush rises, freezing does not pay yet - [2026-12](../notes/2026-12/2026-12-01-stillness-faint-read-adopted.md)
 - 2026-12-02 - A hosted runner evaluates about 2.1 times slower than the dev machine, with 4 workers best - [2026-12](../notes/2026-12/2026-12-02-hosted-runner-eval-throughput.md)
 - 2026-12-02 - Node 26 defines an empty localStorage global and makes the effect-raise allocation test flaky - [2026-12](../notes/2026-12/2026-12-02-node26-localstorage-and-alloc.md)
+- 2026-12-04 - A GitHub Actions job that times out ends `cancelled`, not `failure` - [2026-12](../notes/2026-12/2026-12-04-actions-timeout-is-cancelled.md)
 - 2026-11-01 - Flora rendering and seeded pollen - [2026-11](../notes/2026-11/2026-11-01-flora-rendering-and-seeded-pollen.md)
 - 2026-11-01 - Megafauna Phase 1 T15 adoption - [2026-11](../notes/2026-11/2026-11-01-megafauna-phase-1-t15-adoption.md)
 - 2026-11-01 - Megafauna Phase 2 sensory channel - [2026-11](../notes/2026-11/2026-11-01-megafauna-phase-2-sensory-channel.md)

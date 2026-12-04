@@ -62,7 +62,9 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.main == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The Tier 3 gate alone takes 46 to 50 minutes and Chromium's install has taken 21, so 60 timed out on 6 of 10
+    # nights from 2026-11-24.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
@@ -235,10 +237,10 @@ jobs:
           node scripts/trend.mjs --history eval-history/evals/history.jsonl --run-url "$RUN_URL"
 
   # One open `nightly-failure` issue at a time: a failed nightly opens it, and the next failures comment on it
-  # (docs/designs/quality-gates-and-test-tiers.md, T21).
+  # (docs/designs/quality-gates-and-test-tiers.md, T21). A timed-out job ends `cancelled`, which `failure()` misses.
   nightly-failure:
     needs: nightly
-    if: ${{ failure() }}
+    if: ${{ always() && (needs.nightly.result == 'failure' || needs.nightly.result == 'cancelled') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -239,11 +239,25 @@ describe('workflows', () => {
         const nightly = workflows.find(({ name }) => name === 'nightly.yml')?.text ?? '';
         const job = nightly.slice(nightly.indexOf('\n  nightly-failure:'));
         expect(job).toMatch(/needs:\s*nightly/);
-        expect(job).toContain('failure()');
         expect(job).toMatch(/issues:\s*write/);
         expect(job).toContain('nightly-failure');
         expect(job).toContain('scripts/lib/nightly-digest.mjs');
         expect(nightly).toContain('reports/nightly-summary.txt');
+    });
+
+    it('open the nightly-failure issue when the nightly job times out, not only when it fails', () => {
+        const nightly = workflows.find(({ name }) => name === 'nightly.yml')?.text ?? '';
+        const job = nightly.slice(nightly.indexOf('\n  nightly-failure:'));
+        const condition = job.match(/\n {4}if: (.*)/)?.[1] ?? '';
+        expect(condition).toContain('always()');
+        expect(condition).toContain("needs.nightly.result == 'failure'");
+        expect(condition).toContain("needs.nightly.result == 'cancelled'");
+    });
+
+    it('give the nightly gate job room above its 46 to 50 minute run', () => {
+        const nightly = workflows.find(({ name }) => name === 'nightly.yml')?.text ?? '';
+        const job = nightly.slice(nightly.indexOf('\n  nightly:'), nightly.indexOf('\n  nightly-failure:'));
+        expect(Number(job.match(/timeout-minutes: (\d+)/)?.[1])).toBeGreaterThanOrEqual(90);
     });
 
     it('upload the browser smoke flakes as an artifact whatever the smoke result', () => {
