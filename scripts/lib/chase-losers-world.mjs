@@ -1,0 +1,142 @@
+// Feeds `chase-losers.mjs` from a running world (same headless, deterministic run as `starved-hunters-world.mjs`). Each live hunter
+// slot keeps the chases it resolves that opened at or after burn-in and before `juvenileTicks` of age. A life settles into a group
+// when it starves (at or after burn-in: `starved`) or first reaches `juvenileTicks` of age alive (`lived`, and it stays lived whatever
+// follows); a life that ends any other way before either is discarded. A chase that resolves after its hunter is lived (it was still
+// open at `juvenileTicks`) is folded straight into `lived` as it resolves. Age is `world.ageTicks[slot]`, read at the tick's end, so a
+// chase's age at its opening is `ageTicks - (tick - openedTick)`.
+
+import { chanceFlag } from './chase-opening-world.mjs';
+import { createOpeningRings, FLAG, recordOpeningTick, resetOpeningSlot } from './chase-opening.mjs';
+import { BURN_IN_TICKS } from '../../js/sim/burn-in.js';
+import { DEATH_CAUSE } from '../../js/sim/events.js';
+import { addChase, createExposure, createGroup, foldChases, foldExposure } from './chase-losers.mjs';
+import { afterStart, observeScan, forEachLifeEvent, hookChases, runHeadless } from './starved-hunters-world.mjs';
+
+const IDLE = 0;
+
+/**
+ * @param {Readonly<Record<string, any>>} config the world's config
+ * @param {number} burnIn the first tick read
+ * @returns {Record<string, any>} a collector: the two groups, the exposures, the lives counted and the per-slot state
+ */
+export function createLosersCollector(config, burnIn) {
+    return {
+        burnIn,
+        juvenileTicks: config.juvenileTicks,
+        starved: createGroup(),
+        lived: createGroup(),
+        worldExposure: createExposure(),
+        starvedExposure: createExposure(),
+        lives: { starved: 0, lived: 0 },
+        rings: createOpeningRings(config.maxAgents),
+        before: new Uint8Array(config.maxAgents),
+        isLived: new Uint8Array(config.maxAgents),
+        chases: Array.from({ length: config.maxAgents }, () => []),
+        handleEvents,
+        readHunter,
+        clearSlot,
+    };
+}
+
+/**
+ * Notes a resolved chase of a hunter (the chase record of `scene-approach.js`): kept for the life, or folded at once when the
+ * hunter already lived. Chases opened before burn-in or from `juvenileTicks` of age are not read.
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @param {{slot: number, outcome: number, openedTick: number}} chase the record
+ * @returns {void}
+ */
+export function noteLoserChase(c, world, { slot, outcome, openedTick }) {
+    const age = world.ageTicks[slot] - (world.tick - openedTick);
+    if (openedTick < c.burnIn || age >= c.juvenileTicks) {
+        return;
+    }
+    const record = { age, outcome, ticks: world.tick - openedTick };
+    if (c.isLived[slot] === 1) {
+        addChase(c.lived, record);
+    } else {
+        c.chases[slot].push(record);
+    }
+}
+
+/**
+ * @param {Record<string, any>} c the collector
+ * @param {number} slot a slot whose life ended or began
+ * @returns {void}
+ */
+function clearSlot(c, slot) {
+    resetOpeningSlot(c.rings, slot);
+    c.chases[slot].length = 0;
+    c.isLived[slot] = 0;
+    c.before[slot] = IDLE;
+}
+
+/**
+ * Settles starved lives (from the rings up to the tick before) and clears dead and born slots.
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @returns {void}
+ */
+function handleEvents(c, world) {
+    forEachLifeEvent(
+        world,
+        (slot, hunter, cause) => {
+            if (hunter && cause === DEATH_CAUSE.STARVED && c.isLived[slot] === 0 && world.tick >= c.burnIn) {
+                foldChases(c.starved, c.chases[slot]);
+                foldExposure(c.rings, slot, c.starvedExposure);
+                c.lives.starved += 1;
+            }
+            clearSlot(c, slot);
+        },
+        (slot) => clearSlot(c, slot),
+    );
+}
+
+/**
+ * Reads one live hunter's tick: its exposure, and its settling into `lived` the first tick it is old enough.
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world
+ * @param {{phase: Uint8Array, openedTick: Float64Array}} approach the approach scene
+ * @param {number} slot a live hunter's slot
+ * @returns {void}
+ */
+function readHunter(c, world, approach, slot) {
+    const flag = chanceFlag(world, approach, slot, c.before[slot]);
+    c.worldExposure.hunterTicks += 1;
+    c.worldExposure.sightTicks += flag === FLAG.NONE ? 0 : 1;
+    recordOpeningTick(c.rings, slot, 0, flag);
+    if (c.isLived[slot] === 0 && world.ageTicks[slot] >= c.juvenileTicks) {
+        c.isLived[slot] = 1;
+        foldChases(c.lived, c.chases[slot]);
+        c.chases[slot].length = 0;
+        c.lives.lived += 1;
+    }
+}
+
+/**
+ * Reads the tick just stepped.
+ * @param {Record<string, any>} c the collector
+ * @param {Record<string, any>} world the world, after the step and the observer's feed
+ * @param {{phase: Uint8Array, openedTick: Float64Array}} approach the observer's approach scene
+ * @returns {void}
+ */
+export const observeLosersTick = observeScan;
+
+/**
+ * Runs one seed headless and returns the groups, the exposures and the lives counted.
+ * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
+ * @returns {{starved: import('./chase-losers.mjs').Group, lived: import('./chase-losers.mjs').Group,
+ *   worldExposure: import('./chase-losers.mjs').Exposure, starvedExposure: import('./chase-losers.mjs').Exposure,
+ *   lives: {starved: number, lived: number}}} the reading
+ */
+export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
+    /** @type {Record<string, any>} */
+    let c = {};
+    runHeadless(run, (config, observer) => {
+        c = createLosersCollector(config, burnIn);
+        hookChases(observer, c, noteLoserChase);
+        return afterStart(c.before, observer, (world, approach) => observeLosersTick(c, world, approach));
+    });
+    const { starved, lived, worldExposure, starvedExposure, lives } = c;
+    return { starved, lived, worldExposure, starvedExposure, lives };
+}
