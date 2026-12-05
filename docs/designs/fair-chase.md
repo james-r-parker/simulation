@@ -265,6 +265,26 @@ hunters live near or under break-even and the starved are the ones a little furt
 that the energy ledger decides who lives: the starved earn less per kill or burn more per tick (body genes) than the
 survivors; T7j reads it. Full table: `evals/decisions/E310-chase-losers/results.md`.
 
+**T7j prediction and detector.** Written before the diagnostic is built or run. E310's kills come at about the same
+rate per tick of life in both groups (1.16 in a starved life of about 1000 ticks, 3.06 by age 3000), so the catch is not
+what separates them. In nature a hunter living near break-even dies of a run of bad luck unless it holds a reserve, and
+the young hold the least. The detector is the sim's own hunter ledger (`world.ledgerKillEnergy`, `ledgerBiteGain`,
+`ledgerCarcass`, `ledgerStanding`, `ledgerMove`, `ledgerSprint`, `ledgerBiteCost`), read at ages 500, 1000, 2000 and 3000
+and at death. Per tick of life in each age bin, income (kill, bite and carcass) and spend (standing, movement, sprint and
+bite cost) are compared between E310's groups, the starved against the survivors' rate in the same bins weighted by the
+starved hunters' own ticks. The energy a hunter is born with and its birth source are read too. On the four E308 seeds
+pooled:
+
+- **A4-income** holds if the starved hunters' income per tick is under two thirds of the survivors'. Predicted refused:
+  kills per tick are near equal.
+- **A4-burn** holds if their spend per tick is over 1.25 times the survivors'. Predicted refused, with low confidence.
+- **A4-start** holds if their mean birth energy is under two thirds of the survivors'. Predicted to hold: a hunter
+  near break-even lives on its reserve, and the starved are born with less.
+
+If A4-start holds, who starves is set at birth, and the next read is what sets a young hunter's start (its parent's
+child share and the birth source). If all three are refused, starving is the luck of a walk under break-even, and the
+question goes back to the hunter's net per chase against the calculator.
+
 ## Phases
 
 ### Phase 1 - The store behind a switch, and the envelope (built)
