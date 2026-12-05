@@ -23,8 +23,12 @@ describe('runChaseLosers', () => {
             lines.push(l),
         );
         expect(out.verdicts).toHaveLength(2);
+        expect(out.ledgerVerdicts).toHaveLength(3);
+        expect(lines.filter((l) => /^A4-(income|burn|start)( |:)/.test(l))).toHaveLength(3);
         expect(lines.some((l) => l.startsWith('pooled over 1 seeds'))).toBe(true);
-        expect(JSON.parse(readFileSync(file, 'utf8')).starved.chases).toHaveLength(4);
+        const json = JSON.parse(readFileSync(file, 'utf8'));
+        expect(json.starved.chases).toHaveLength(4);
+        expect([json.ledger.starved.ticks, json.ledger.lived.terms].map((a) => a.length)).toEqual([4, 28]);
     });
     it('needs no --json, and main returns 1 on a bad command line', async () => {
         expect(runChaseLosers(['--seeds', '1', '--ticks', '5'], () => {}).verdicts).toHaveLength(2);
