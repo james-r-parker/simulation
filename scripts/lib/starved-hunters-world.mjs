@@ -140,13 +140,14 @@ function closeLife(c, world, o) {
  * Has the observer's approach scene tell the collector of each chase it resolves, besides the detectors it already tells.
  * @param {Record<string, any>} observer the observer
  * @param {Record<string, any>} c the collector
+ * @param {typeof noteChase} [note] what to do with each chase (the sibling diagnostics keep their own record)
  * @returns {void}
  */
-export function hookChases(observer, c) {
+export function hookChases(observer, c, note = noteChase) {
     const approach = observer.scenes.approach;
     const linked = approach.onChase;
     approach.onChase = (/** @type {Record<string, any>} */ world, /** @type {any} */ chase) => {
-        noteChase(c, world, chase);
+        note(c, world, chase);
         linked?.(world, chase);
     };
 }
@@ -192,4 +193,71 @@ export function collectStarved({ burnIn = BURN_IN_TICKS, ...run }) {
         return (world) => observeTick(c, world);
     });
     return c.rows;
+}
+
+/**
+ * Calls back for each death and birth of the tick just stepped.
+ * @param {Record<string, any>} world the world
+ * @param {(slot: number, hunter: boolean, cause: number) => void} onDied a death: the slot, whether it was a hunter and its cause
+ * @param {(slot: number) => void} onBorn a birth: the slot
+ * @returns {void}
+ */
+export function forEachLifeEvent(world, onDied, onBorn) {
+    const events = world.events;
+    const d = events.data;
+    for (let i = 0; i < readEvents(events); i++) {
+        const o = i * EVENT_STRIDE;
+        if (d[o] === EVENT_TYPE.AGENT_DIED) {
+            onDied(
+                d[o + EVENT.AGENT_DIED.SLOT],
+                world.huntBySpec[d[o + EVENT.AGENT_DIED.SPEC]] === 1,
+                d[o + EVENT.AGENT_DIED.CAUSE],
+            );
+        } else if (d[o] === EVENT_TYPE.AGENT_BORN) {
+            onBorn(d[o + EVENT.AGENT_BORN.SLOT]);
+        }
+    }
+}
+
+/**
+ * The per-tick reader of a sibling diagnostic: skips the call after the start (the world as created) and passes each later tick on.
+ * @param {Uint8Array} before the scene phase per slot, set here to the phase at the start
+ * @param {Record<string, any>} observer the observer
+ * @param {(world: Record<string, any>, approach: any) => void} observe the tick reader
+ * @returns {(world: Record<string, any>) => void} the reader `runHeadless` calls
+ */
+export function afterStart(before, observer, observe) {
+    const approach = observer.scenes.approach;
+    before.set(approach.phase);
+    let first = true;
+    return (world) => {
+        if (first) {
+            first = false;
+            return;
+        }
+        observe(world, approach);
+    };
+}
+
+/**
+ * Reads the tick just stepped for a sibling diagnostic's collector `c` (with `burnIn`, `before` and the three steps below): handles
+ * the tick's deaths and births, then visits every slot: `readHunter` for a live hunter once `burnIn` is reached, `clearSlot` for a
+ * slot that is not one; every slot's `before` then takes the approach scene's phase.
+ * @param {Record<string, any>} c the collector, holding `handleEvents(c, world)`, `readHunter(c, world, approach, slot)` and `clearSlot(c, slot)`
+ * @param {Record<string, any>} world the world, after the step and the observer's feed
+ * @param {{phase: Uint8Array}} approach the observer's approach scene
+ * @returns {void}
+ */
+export function observeScan(c, world, approach) {
+    c.handleEvents(c, world);
+    const reading = world.tick >= c.burnIn;
+    for (let slot = 0; slot < world.alive.length; slot++) {
+        const live = world.alive[slot] === 1 && world.huntBySpec[world.spec[slot]] === 1;
+        if (live && reading) {
+            c.readHunter(c, world, approach, slot);
+        } else if (!live) {
+            c.clearSlot(c, slot);
+        }
+        c.before[slot] = approach.phase[slot];
+    }
 }
