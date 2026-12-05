@@ -334,6 +334,26 @@ bite rule refuses. That is behaviour, and the good-hunter calculator already mod
 with prey in its jaws). The next theory, A6, is that starved hunters spend their energy on strike misses and recoils;
 T7l splits the bite cost to read it. Full table: `evals/decisions/E312-bite-kicks/results.md`.
 
+**T7l prediction and detector.** Written before the diagnostic is built or run. `ledgerBiteCost` holds three costs:
+landed kicks (E312's reading), recoils (`recoilEnergy`, 20 a lunge at kin or a body too big, kept per slot in
+`world.recoilEnergyLife`) and strike misses (`strikeMissCost`, 1 a tick BITE is held with nothing in the jaws). In
+nature a predator strikes only at prey in reach: a missed strike costs energy and alerts the prey, so strikes are
+saved for the moment of contact. Per tick of life by age, for E310's groups, the diagnostic splits the row into the
+three and reads the share of ticks a hunter holds BITE with nothing in its jaws. Each starved-against-survivor reading
+weights the survivors' rate per age bin by the starved hunters' own ticks. On the four E308 seeds pooled:
+
+- **A6-miss** holds if the starved hunters' recoil and strike-miss spend per tick is over 1.5 times the survivors'.
+  Predicted to hold, with low confidence: the starved row was 1.46 times the survivors' in E311 with kicks inside it.
+- **A6-hold** holds if the starved hunters' share of ticks holding BITE with empty jaws is over 1.5 times the
+  survivors'. Predicted to hold.
+- **A6-explains** holds if the starved hunters' extra recoil and strike-miss spend per tick, over the survivors' rate,
+  is at least half of the gap in net energy per tick between the groups. Predicted refused: E311 found the starved
+  hunters' income per tick lower too (bite gain and carcasses), so misses are part of the gap, not most of it.
+
+If A6-miss and A6-hold hold, starved hunters hold BITE where good hunters hold it only with prey in the jaws: a brain
+behaviour, which a reflex case can test and selection already punishes; the cost is not lowered. If A6-explains is
+refused, the rest of the gap is income, and the reading goes back to what starved hunters eat.
+
 ## Phases
 
 ### Phase 1 - The store behind a switch, and the envelope (built)
