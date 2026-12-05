@@ -2,7 +2,8 @@
 // Runs each seed headless and compares the chases of hunters that starve with those of hunters that reach `juvenileTicks` alive, by the
 // hunter's age at the opening, then prints the verdicts on A3-catch and A3-exposure at the bars written in the doc, per seed and pooled. The same pass reads the
 // energy ledger (fair-chase.md T7j): A4-income, A4-burn and A4-start, for lives born at or after burn-in, and the bite kicks (T7k):
-// A5-small, A5-target and A5-parent, with the reconstruction check of the bites' factors.
+// A5-small, A5-target and A5-parent, with the reconstruction check of the bites' factors; and the bite-cost split (T7l): A6-miss, A6-hold and
+// A6-explains, with the check that the split adds up to the ledger's bite cost.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { exitCodeOf } from './lib/cli-args.mjs';
@@ -18,6 +19,8 @@ import { addLedgerReading, createLedgerReading, LEDGER_EDGES } from './lib/energ
 import { formatLedgerGroup, ledgerVerdicts } from './lib/energy-ledger-verdict.mjs';
 import { addKickReading, createKickReading, kickVerdicts } from './lib/bite-kicks.mjs';
 import { formatCheck, formatKickReading } from './lib/bite-kicks-format.mjs';
+import { addBiteReading, createBiteReading } from './lib/bite-cost.mjs';
+import { biteCostVerdicts, biteGroupJson, formatBiteGroup, formatSplitCheck } from './lib/bite-cost-verdict.mjs';
 import { collectLosers } from './lib/chase-losers-world.mjs';
 import { parseJsonArgs, readConfig } from './starved-hunters.mjs';
 
@@ -90,6 +93,25 @@ function kickReport(kicks, burnIn) {
 }
 
 /**
+ * @param {import('./lib/bite-cost.mjs').BiteReading} bite the pooled bite-cost split
+ * @param {import('./lib/energy-ledger.mjs').LedgerReading} ledger the pooled ledger reading
+ * @returns {{lines: string[], verdicts: string[]}} the pooled split check, tables and verdict lines, and the verdicts
+ */
+function biteCostReport(bite, ledger) {
+    const a6 = biteCostVerdicts(bite, ledger);
+    return {
+        lines: [
+            'bite cost split (landed kicks, recoils and strike misses; lives as in the energy ledger):',
+            formatSplitCheck(bite, ledger),
+            ...formatBiteGroup('starved', { bite: bite.starved, ledger: ledger.starved }),
+            ...formatBiteGroup('lived', { bite: bite.lived, ledger: ledger.lived }),
+            ...a6.map((v) => v.line),
+        ],
+        verdicts: a6.map((v) => v.verdict),
+    };
+}
+
+/**
  * @param {import('./lib/chase-losers.mjs').Reading} pool the pooled chase reading
  * @param {{seeds: number[], burnIn: number}} args the run's seeds and burn-in
  * @returns {string[]} the pooled chase tables, exposures and lives counted
@@ -122,16 +144,20 @@ function printSeed(seed, one, print) {
     for (const v of kickVerdicts(one.kicks.starved, one.kicks.lived)) {
         print(`  ${v.line}`);
     }
+    print(`  ${formatSplitCheck(one.biteCost, one.ledger)}`);
+    for (const v of biteCostVerdicts(one.biteCost, one.ledger)) {
+        print(`  ${v.line}`);
+    }
     return catches.verdict;
 }
 
 /**
  * @param {string} file where to write
  * @param {import('./lib/chase-losers.mjs').Reading} pool the pooled chase reading
- * @param {{ledger: import('./lib/energy-ledger.mjs').LedgerReading, kicks: import('./lib/bite-kicks.mjs').KickReading}} pooled the pooled ledger and bite-kick readings
+ * @param {{ledger: import('./lib/energy-ledger.mjs').LedgerReading, kicks: import('./lib/bite-kicks.mjs').KickReading, biteCost: import('./lib/bite-cost.mjs').BiteReading}} pooled the pooled ledger, bite-kick and bite-cost readings
  * @returns {void}
  */
-function writeJson(file, pool, { ledger, kicks }) {
+function writeJson(file, pool, { ledger, kicks, biteCost }) {
     const out = {
         lives: pool.lives,
         starved: dump(pool.starved),
@@ -140,6 +166,7 @@ function writeJson(file, pool, { ledger, kicks }) {
         worldExposure: pool.worldExposure,
         ledger: ledgerJson(ledger),
         kicks: kicksJson(kicks),
+        biteCost: { starved: biteGroupJson(biteCost.starved), lived: biteGroupJson(biteCost.lived) },
     };
     writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
 }
@@ -148,8 +175,8 @@ function writeJson(file, pool, { ledger, kicks }) {
  * Runs the reading and prints it.
  * @param {string[]} argv command-line arguments after the script name
  * @param {(line: string) => void} print where the output goes
- * @returns {{starved: import('./lib/chase-losers.mjs').Group, lived: import('./lib/chase-losers.mjs').Group, verdicts: string[], ledgerVerdicts: string[], kickVerdicts: string[], kicks: import('./lib/bite-kicks.mjs').KickReading}}
- *   the pooled groups and the pooled verdicts (`holds`, `refused` or `no data` for A3-catch, A3-exposure), `ledgerVerdicts` (A4-income, A4-burn, A4-start) and `kickVerdicts` (A5-small, A5-target, A5-parent), with the pooled `kicks`
+ * @returns {{starved: import('./lib/chase-losers.mjs').Group, lived: import('./lib/chase-losers.mjs').Group, verdicts: string[], ledgerVerdicts: string[], kickVerdicts: string[], biteCostVerdicts: string[], kicks: import('./lib/bite-kicks.mjs').KickReading}}
+ *   the pooled groups and the pooled verdicts (`holds`, `refused` or `no data` for A3-catch, A3-exposure), `ledgerVerdicts` (A4-income, A4-burn, A4-start) and `kickVerdicts` (A5-small, A5-target, A5-parent) and `biteCostVerdicts` (A6-miss, A6-hold, A6-explains), with the pooled `kicks`
  */
 export function runChaseLosers(argv, print) {
     const args = parseArgs(argv);
@@ -157,6 +184,7 @@ export function runChaseLosers(argv, print) {
     const pool = createReading();
     const ledger = createLedgerReading();
     const kicks = createKickReading();
+    const biteCost = createBiteReading();
     let holding = 0;
     for (const seed of args.seeds) {
         const one = collectLosers({
@@ -170,16 +198,25 @@ export function runChaseLosers(argv, print) {
         addReading(pool, one);
         addLedgerReading(ledger, one.ledger);
         addKickReading(kicks, one.kicks);
+        addBiteReading(biteCost, one.biteCost);
     }
     const catches = verdictCatch(pool.starved, pool.lived, { holding, seeds: args.seeds.length });
     const exposure = verdictExposure(pool.starvedExposure, pool.worldExposure);
     const report = ledgerReport(ledger, args.burnIn);
     const a5 = kickReport(kicks, args.burnIn);
-    for (const line of [...pooledLines(pool, args), catches.line, exposure.line, ...report.lines, ...a5.lines]) {
+    const a6 = biteCostReport(biteCost, ledger);
+    for (const line of [
+        ...pooledLines(pool, args),
+        catches.line,
+        exposure.line,
+        ...report.lines,
+        ...a5.lines,
+        ...a6.lines,
+    ]) {
         print(line);
     }
     if (args.json !== null) {
-        writeJson(args.json, pool, { ledger, kicks });
+        writeJson(args.json, pool, { ledger, kicks, biteCost });
     }
     return {
         starved: pool.starved,
@@ -187,6 +224,7 @@ export function runChaseLosers(argv, print) {
         verdicts: [catches.verdict, exposure.verdict],
         ledgerVerdicts: report.verdicts,
         kickVerdicts: a5.verdicts,
+        biteCostVerdicts: a6.verdicts,
         kicks,
     };
 }
