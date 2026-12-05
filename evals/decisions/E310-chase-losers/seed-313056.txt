@@ -1,0 +1,18 @@
+seed 313056: 161 starved lives, 15 lived
+  A3-catch refused: starved caught 149 against 196.5 the lived catch share expects, ratio 0.76 (bar: under 0.67)
+  A3-exposure refused: starved idle-sighting share 0.11 against world 0.13 (bar: under 0.5 of it)
+starved: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500        378  0.24 / 0.40 / 0.37  57.07
+  500-1000     195  0.19 / 0.44 / 0.37  70.84
+  1000-2000    138  0.14 / 0.47 / 0.38  68.03
+  2000-juv      18  0.06 / 0.50 / 0.44  48.83
+lived: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500         66  0.30 / 0.44 / 0.26  46.80
+  500-1000      56  0.27 / 0.38 / 0.36  57.68
+  1000-2000     90  0.18 / 0.39 / 0.43  59.46
+  2000-juv      59  0.29 / 0.34 / 0.37  66.12
+starved last 500 ticks: idle sightings 0.11 of 61941 hunter ticks
+world: idle sightings 0.13 of 262442 hunter ticks
+pooled over 1 seeds from tick 10000: 161 starved lives, 15 lived
+A3-catch refused: starved caught 149 against 196.5 the lived catch share expects, ratio 0.76 (bar: under 0.67); holds on 0 of 1 seeds (bar: at least three quarters of the seeds, rounded up, so 1)
+A3-exposure refused: starved idle-sighting share 0.11 against world 0.13 (bar: under 0.5 of it)

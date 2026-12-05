@@ -1,0 +1,78 @@
+{
+  "lives": {
+    "starved": 161,
+    "lived": 15
+  },
+  "starved": {
+    "chases": [
+      378,
+      195,
+      138,
+      18
+    ],
+    "caught": [
+      90,
+      38,
+      20,
+      1
+    ],
+    "escaped": [
+      150,
+      85,
+      65,
+      9
+    ],
+    "gaveUp": [
+      138,
+      72,
+      53,
+      8
+    ],
+    "ticks": [
+      21574,
+      13813,
+      9388,
+      879
+    ]
+  },
+  "lived": {
+    "chases": [
+      66,
+      56,
+      90,
+      59
+    ],
+    "caught": [
+      20,
+      15,
+      16,
+      17
+    ],
+    "escaped": [
+      29,
+      21,
+      35,
+      20
+    ],
+    "gaveUp": [
+      17,
+      20,
+      39,
+      22
+    ],
+    "ticks": [
+      3089,
+      3230,
+      5351,
+      3901
+    ]
+  },
+  "starvedExposure": {
+    "hunterTicks": 61941,
+    "sightTicks": 6858
+  },
+  "worldExposure": {
+    "hunterTicks": 262442,
+    "sightTicks": 33823
+  }
+}
