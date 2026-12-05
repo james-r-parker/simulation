@@ -297,6 +297,27 @@ on their bites because they are small (the birth share) or because they bite big
 which. Either is selection on genes (the parent's child share, or the brain's choice of prey), so nothing is cheapened.
 Full table: `evals/decisions/E311-energy-ledger/results.md`.
 
+**T7k prediction and detector.** Written before the diagnostic is built or run. A bite's kick is `biteCost` times the
+victim's size over the biter's, times the victim's fullness (0.5 plus its energy share), times the victim's
+`kickMultiplier`. A hunter's size is its base size plus its energy over `energyToSize`, so a poor hunter is small. In
+nature a small predator takes small prey: prey size grows with predator size, so the young pick prey they can handle.
+Per landed bite, the diagnostic reads the biter's size, the victim's size, fullness and kick multiplier, the energy
+gained and the kick, for E310's groups binned by age. The gap in mean log kick between the groups, each age bin weighted
+by the starved hunters' bites, splits exactly into the gap in each factor's log. For each birth it also reads the
+mother's energy and her `childShare` gene. On the four E308 seeds pooled:
+
+- **A5-small** holds if the biter's size term (minus the log of the biter's size) carries at least half of the log-kick
+  gap. Predicted to hold: starved hunters are born with 0.57 of a survivor's energy.
+- **A5-target** holds if the victim terms together (log victim size, log fullness and log kick multiplier) carry at
+  least half of the gap. Predicted refused, with low confidence.
+- **A5-parent** holds if the starved hunters' mothers' `childShare` is under 0.8 of the survivors' mothers'. Predicted
+  refused: a poor start comes more from a poor mother than from a mean gene.
+
+If A5-small holds, the young starve because they are small, and nature's answer is target choice: the brain can see
+prey size on its rays, so the question becomes whether small hunters fail to pick small prey (a reflex case), never a
+cheaper kick. If A5-target holds, the starved bite the wrong prey at any size, which is the brain's choice. If A5-parent
+holds, a mean `childShare` is costing its line, which is selection on the parent.
+
 ## Phases
 
 ### Phase 1 - The store behind a switch, and the envelope (built)
