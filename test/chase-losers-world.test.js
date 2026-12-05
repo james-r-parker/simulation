@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHASE_OUTCOME } from '../js/evo/chase-outcome.js';
 import { CH_PREY, RAY_CHANNELS } from '../js/sim/brain-layout.js';
 import { DEATH_CAUSE, EVENT, EVENT_STRIDE, EVENT_TYPE } from '../js/sim/events.js';
+import { addKickFields } from './helpers/kick-world.js';
 import { createLosersCollector, noteLoserChase, observeLosersTick } from '../scripts/lib/chase-losers-world.mjs';
 
 const RAW = RAY_CHANNELS + 1;
@@ -9,7 +10,7 @@ const JUV = 100;
 
 /** @returns {Record<string, any>} a world of one hunter (slot 0, spec 1) at age 10 */
 function makeWorld() {
-    return {
+    return addKickFields({
         tick: 50,
         config: { rayCount: 1 },
         layout: { rawInputCount: RAW },
@@ -28,7 +29,7 @@ function makeWorld() {
         ledgerBiteCost: Float64Array.of(0),
         inputs: new Float32Array(RAW),
         events: { count: 0, data: new Float64Array(EVENT_STRIDE * 4) },
-    };
+    });
 }
 
 const makeApproach = () => ({ phase: new Uint8Array(1), openedTick: new Float64Array(1).fill(-1) });

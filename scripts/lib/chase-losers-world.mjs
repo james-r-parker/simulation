@@ -17,6 +17,15 @@ import {
     readLedgerHunter,
     settleLedger,
 } from './energy-ledger-world.mjs';
+import {
+    clearKickSlot,
+    collectBites,
+    createKickFeed,
+    noteKickBirth,
+    readKickHunter,
+    settleKicks,
+    snapshotKickFeed,
+} from './bite-kicks-world.mjs';
 import { afterStart, observeScan, forEachLifeEvent, hookChases, runHeadless } from './starved-hunters-world.mjs';
 
 const IDLE = 0;
@@ -36,6 +45,7 @@ export function createLosersCollector(config, burnIn) {
         starvedExposure: createExposure(),
         lives: { starved: 0, lived: 0 },
         ledger: createLedgerFeed(config, burnIn),
+        kicks: createKickFeed(config, burnIn),
         rings: createOpeningRings(config.maxAgents),
         before: new Uint8Array(config.maxAgents),
         isLived: new Uint8Array(config.maxAgents),
@@ -78,6 +88,7 @@ function clearSlot(c, slot) {
     c.isLived[slot] = 0;
     c.before[slot] = IDLE;
     clearLedgerSlot(c.ledger, slot);
+    clearKickSlot(c.kicks, slot);
 }
 
 /**
@@ -95,12 +106,14 @@ function handleEvents(c, world) {
                 foldExposure(c.rings, slot, c.starvedExposure);
                 c.lives.starved += 1;
                 settleLedger(c.ledger, slot, 'starved');
+                settleKicks(c.kicks, slot, 'starved');
             }
             clearSlot(c, slot);
         },
         (slot) => {
             clearSlot(c, slot);
             noteLedgerBirth(c.ledger, world, slot);
+            noteKickBirth(c.kicks, world, slot);
         },
     );
 }
@@ -119,30 +132,36 @@ function readHunter(c, world, approach, slot) {
     c.worldExposure.sightTicks += flag === FLAG.NONE ? 0 : 1;
     recordOpeningTick(c.rings, slot, 0, flag);
     readLedgerHunter(c.ledger, world, slot);
+    readKickHunter(c.kicks, world, slot);
     if (c.isLived[slot] === 0 && world.ageTicks[slot] >= c.juvenileTicks) {
         c.isLived[slot] = 1;
         foldChases(c.lived, c.chases[slot]);
         c.chases[slot].length = 0;
         c.lives.lived += 1;
         settleLedger(c.ledger, slot, 'lived');
+        settleKicks(c.kicks, slot, 'lived');
     }
 }
 
 /**
- * Reads the tick just stepped.
+ * Reads the tick just stepped: finds its bites, then settles lives and reads every hunter.
  * @param {Record<string, any>} c the collector
  * @param {Record<string, any>} world the world, after the step and the observer's feed
  * @param {{phase: Uint8Array, openedTick: Float64Array}} approach the observer's approach scene
  * @returns {void}
  */
-export const observeLosersTick = observeScan;
+export function observeLosersTick(c, world, approach) {
+    collectBites(c.kicks, world);
+    observeScan(c, world, approach);
+}
 
 /**
- * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`).
+ * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`) and the bite-kick reading (`kicks`).
  * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
  * @returns {{starved: import('./chase-losers.mjs').Group, lived: import('./chase-losers.mjs').Group,
  *   worldExposure: import('./chase-losers.mjs').Exposure, starvedExposure: import('./chase-losers.mjs').Exposure,
- *   lives: {starved: number, lived: number}, ledger: import('./energy-ledger.mjs').LedgerReading}} the reading
+ *   lives: {starved: number, lived: number}, ledger: import('./energy-ledger.mjs').LedgerReading,
+ *   kicks: import('./bite-kicks.mjs').KickReading}} the reading
  */
 export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
     /** @type {Record<string, any>} */
@@ -150,7 +169,10 @@ export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
     runHeadless(run, (config, observer) => {
         c = createLosersCollector(config, burnIn);
         hookChases(observer, c, noteLoserChase);
-        return afterStart(c.before, observer, (world, approach) => observeLosersTick(c, world, approach));
+        const reader = afterStart(c.before, observer, (world, approach) => observeLosersTick(c, world, approach));
+        return Object.assign(reader, {
+            afterPhysics: (/** @type {Record<string, any>} */ w) => snapshotKickFeed(c.kicks, w),
+        });
     });
     const { starved, lived, worldExposure, starvedExposure, lives } = c;
     return {
@@ -160,5 +182,6 @@ export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
         starvedExposure,
         lives,
         ledger: { starved: c.ledger.starved, lived: c.ledger.lived },
+        kicks: { starved: c.kicks.starved, lived: c.kicks.lived, check: c.kicks.check },
     };
 }

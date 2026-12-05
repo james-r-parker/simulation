@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEATH_CAUSE, EVENT, EVENT_STRIDE, EVENT_TYPE } from '../js/sim/events.js';
 import { BIRTH_SOURCE } from '../js/sim/hunter-ledger.js';
 import { RAY_CHANNELS } from '../js/sim/brain-layout.js';
+import { addKickFields } from './helpers/kick-world.js';
 import { createLosersCollector, observeLosersTick } from '../scripts/lib/chase-losers-world.mjs';
 
 const JUV = 3000;
@@ -32,7 +33,7 @@ function makeWorld() {
     ]) {
         world[name] = Float64Array.of(0);
     }
-    return world;
+    return addKickFields(world);
 }
 
 const approach = () => ({ phase: new Uint8Array(1), openedTick: new Float64Array(1).fill(-1) });
