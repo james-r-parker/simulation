@@ -1,0 +1,33 @@
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { main, parseArgs, runChaseLosers } from '../scripts/chase-losers.mjs';
+
+describe('chase-losers parseArgs', () => {
+    it('reads the shared flags and --json', () => {
+        const o = parseArgs('--seeds 1,2 --ticks 100 --burn-in 5 --json out.json'.split(' '));
+        expect([o.seeds, o.ticks, o.burnIn, o.json]).toEqual([[1, 2], 100, 5, 'out.json']);
+        expect(parseArgs(['--seed', '3', '--ticks', '9']).json).toBeNull();
+    });
+    it('needs seeds and ticks, and says its own usage', () => {
+        expect(() => parseArgs(['--seeds', '1'])).toThrow(/usage: chase-losers/);
+    });
+});
+
+describe('runChaseLosers', () => {
+    it('runs a short world, prints the verdicts and writes the pooled tables', () => {
+        const file = join(mkdtempSync(join(tmpdir(), 'chase-losers-')), 'out.json');
+        const lines = /** @type {string[]} */ ([]);
+        const out = runChaseLosers(['--seeds', '1', '--ticks', '30', '--burn-in', '0', '--json', file], (l) =>
+            lines.push(l),
+        );
+        expect(out.verdicts).toHaveLength(2);
+        expect(lines.some((l) => l.startsWith('pooled over 1 seeds'))).toBe(true);
+        expect(JSON.parse(readFileSync(file, 'utf8')).starved.chases).toHaveLength(4);
+    });
+    it('needs no --json, and main returns 1 on a bad command line', async () => {
+        expect(runChaseLosers(['--seeds', '1', '--ticks', '5'], () => {}).verdicts).toHaveLength(2);
+        expect(await main(['--ticks', '5'])).toBe(1);
+    });
+});

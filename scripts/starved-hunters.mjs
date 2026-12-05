@@ -105,3 +105,20 @@ export const main = (argv) => exitCodeOf(async () => runStarvedHunters(argv, con
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exitCode = await main(process.argv.slice(2));
 }
+
+/**
+ * Parses the command line of a sibling diagnostic that also takes `--json <file>`.
+ * @param {string[]} argv command-line arguments after the script name
+ * @param {string} usage the sibling's usage text
+ * @returns {ReturnType<typeof parseArgs> & {json: string | null}} the options
+ * @throws {Error} on a bad flag, or no seed or ticks
+ */
+export function parseJsonArgs(argv, usage) {
+    return /** @type {any} */ (
+        parseArgs(argv, {
+            valueFlags: { '--json': (/** @type {any} */ v) => ['json', String(v)] },
+            defaults: { json: null },
+            usage,
+        })
+    );
+}

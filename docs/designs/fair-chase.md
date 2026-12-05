@@ -236,6 +236,25 @@ E308 found 0.87 of those chases lost: it spends its sightings on chases it loses
 hunters lose more of their chases than hunters of the same age that live; T7i reads it. Full table:
 `evals/decisions/E309-chase-opening/results.md`.
 
+**T7i prediction and detector.** Written before the diagnostic is built or run. In nature a young predator catches less
+than an adult and the gap closes with practice, which is why the young eagles above lean on scavenging. A3 asks whether
+the starved hunters are worse than that: worse than hunters of the same age that go on to live. Two groups: hunters that
+starve, and hunters that reach `juvenileTicks` (3000) alive. Every chase either group opens before age 3000 is binned by
+the hunter's age at the opening (under 500, 1000, 2000 and 3000 ticks). Readings, on the four E308 seeds pooled:
+
+- **A3-catch** holds if the starved hunters' catches are under two thirds of the catches the survivors' per-bin catch
+  share expects over the starved hunters' own chases, and it holds on at least three of the four seeds. Predicted to
+  hold: E308's starved hunters caught 0.13 of their chases against the world's 0.23.
+- **A3-exposure** holds if the starved hunters' last 500 ticks hold idle prey-in-view ticks at under half the share of
+  every hunter tick after burn-in. Predicted refused: prey was in view 0.35 of the starved hunters' last 500 ticks.
+
+The diagnostic also prints each group's chase length and its split of escapes and give-ups by age bin, with no bar.
+
+If A3-catch holds, the starved hunters are worse catchers at the same age, which is selection working; the next question
+is what keeps breeding them (their parents' catch record). If it is refused, a starving hunter catches as well as a
+survivor of its age, and starvation is about the luck of its early chases, so the first meal's timing is read against
+its energy runway.
+
 ## Phases
 
 ### Phase 1 - The store behind a switch, and the envelope (built)
