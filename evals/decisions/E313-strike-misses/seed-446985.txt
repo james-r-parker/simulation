@@ -1,0 +1,78 @@
+seed 446985: 276 starved lives, 62 lived
+  A3-catch refused: starved caught 328 against 416.4 the lived catch share expects, ratio 0.79 (bar: under 0.67)
+  A3-exposure refused: starved idle-sighting share 0.09 against world 0.09 (bar: under 0.5 of it)
+  A4-income refused: starved 391208.6 against 361298.7 the lived rate per tick expects over their ticks, ratio 1.08 (bar: under 0.67)
+  A4-burn holds: starved 392015.6 against 235163.3 the lived rate per tick expects over their ticks, ratio 1.67 (bar: over 1.25)
+  A4-start holds: starved mean birth energy 878.37 against lived 1452.12, ratio 0.60 (bar: under 0.67)
+  bite-kick reconstruction check: 3798 of 4108 single bites recompute the ledger kick within 1% (92.5%); excluded and counted: 310 mismatched, 0 with a non-positive factor or kick, 51 several bites by one hunter in a tick, 11 gains with no bite found
+  A5-small refused: the biter size term carry 25% of the log-kick gap 0.2658 (bar: at least 50%)
+  A5-target holds: the victim terms (size, fullness, kick multiplier) carry 75% of the log-kick gap 0.2658 (bar: at least 50%)
+  A5-parent refused: starved mothers' mean childShare 0.487 against lived 0.489, ratio 1.00 (bar: under 0.8)
+  bite-cost split check: ok: booked 376665.505, split kick 44490.869 + recoil 115000.000 + miss 217174.636 = 376665.505, 0 negative remainders
+  A6-miss holds: starved recoil and strike-miss spend 260330.5 against 148057.5 the lived rate expects over their ticks, ratio 1.76 (bar: over 1.5)
+  A6-hold holds: starved empty-jaw BITE ticks 161865.0 against 107083.8 the lived rate expects over their ticks, ratio 1.51 (bar: over 1.5)
+  A6-explains holds: extra recoil and strike-miss spend 112273.0 against a net-energy gap of 126942.4, share 0.88 (bar: at least 0.5)
+starved: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500        706  0.25 / 0.31 / 0.43  51.46
+  500-1000     352  0.22 / 0.32 / 0.46  60.07
+  1000-2000    264  0.25 / 0.24 / 0.51  64.28
+  2000-juv      53  0.11 / 0.32 / 0.57  67.36
+lived: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500        170  0.30 / 0.27 / 0.43  51.08
+  500-1000      94  0.33 / 0.20 / 0.47  60.29
+  1000-2000    103  0.26 / 0.33 / 0.41  73.42
+  2000-juv      96  0.36 / 0.22 / 0.42  64.34
+starved last 500 ticks: idle sightings 0.09 of 117449 hunter ticks
+world: idle sightings 0.09 of 685748 hunter ticks
+pooled over 1 seeds from tick 10000: 276 starved lives, 62 lived
+A3-catch refused: starved caught 328 against 416.4 the lived catch share expects, ratio 0.79 (bar: under 0.67); holds on 0 of 1 seeds (bar: at least three quarters of the seeds, rounded up, so 1)
+A3-exposure refused: starved idle-sighting share 0.09 against world 0.09 (bar: under 0.5 of it)
+energy ledger, lives born at or after tick 10000 (age edges 500, 1000, 2000, 3000; herd meals not in income, no per-slot herd ledger):
+starved ledger (275 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500       116867  29.97 / 120.69 / 26.98  |  1.41 / 39.00 / 0.64 / 114.55
+  500-1000     79354  19.18 / 88.53 / 22.24  |  1.63 / 28.11 / 0.31 / 93.55
+  1000-2000    87825  13.05 / 57.30 / 12.76  |  1.88 / 21.15 / 0.04 / 80.18
+  2000-3000    22273  5.85 / 24.59 / 3.23  |  1.86 / 18.79 / 0.03 / 75.37
+  birth energy mean 878.37; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 21, MATE_HUNTER 0, SPLIT_HUNTER 254
+lived ledger (62 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500        31000  32.14 / 106.94 / 29.74  |  1.28 / 30.68 / 0.73 / 79.08
+  500-1000     31000  18.06 / 80.56 / 25.09  |  1.44 / 15.74 / 0.23 / 47.89
+  1000-2000    62000  6.07 / 48.16 / 6.36  |  1.63 / 11.28 / 0.02 / 35.65
+  2000-3000    62000  6.35 / 37.15 / 13.11  |  2.18 / 10.84 / 0.01 / 32.08
+  birth energy mean 1452.12; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 2, MATE_HUNTER 1, SPLIT_HUNTER 59
+A4-income refused: starved 391208.6 against 361298.7 the lived rate per tick expects over their ticks, ratio 1.08 (bar: under 0.67)
+A4-burn holds: starved 392015.6 against 235163.3 the lived rate per tick expects over their ticks, ratio 1.67 (bar: over 1.25)
+A4-start holds: starved mean birth energy 878.37 against lived 1452.12, ratio 0.60 (bar: under 0.67)
+bite kicks, lives born at or after tick 10000 (factors read just before the feed phase):
+bite-kick reconstruction check: 3798 of 4108 single bites recompute the ledger kick within 1% (92.5%); excluded and counted: 310 mismatched, 0 with a non-positive factor or kick, 51 several bites by one hunter in a tick, 11 gains with no bite found
+starved: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500       1477  10.931 / 108.649  33.362 / 29.649  1.080 / 1.320
+  500-1000     744  11.190 / 106.253  34.668 / 29.611  1.076 / 1.406
+  1000-2000    528  11.898 / 107.846  30.979 / 29.526  1.067 / 1.356
+  2000-juv      66  17.060 / 92.862  27.591 / 30.390  1.174 / 1.576
+lived: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500        280  7.357 / 135.414  35.361 / 29.033  1.012 / 1.057
+  500-1000     263  10.163 / 103.617  35.831 / 29.441  1.053 / 1.376
+  1000-2000    247  7.911 / 117.507  36.106 / 29.592  1.067 / 1.089
+  2000-juv     193  8.400 / 126.027  31.589 / 29.507  1.062 / 1.026
+log-kick gap (starved minus lived, weighted by 2815 starved bites in usable bins) 0.2658 = biteCost 0.0000 + biter size 0.0653 + victim size 0.0127 + fullness 0.0433 + kick multiplier 0.1445 (terms added 0.2658)
+starved births: 275, mother energy before the gift 1808.725, mother childShare 0.487
+lived births: 62, mother energy before the gift 2992.350, mother childShare 0.489
+A5-small refused: the biter size term carry 25% of the log-kick gap 0.2658 (bar: at least 50%)
+A5-target holds: the victim terms (size, fullness, kick multiplier) carry 75% of the log-kick gap 0.2658 (bar: at least 50%)
+A5-parent refused: starved mothers' mean childShare 0.487 against lived 0.489, ratio 1.00 (bar: under 0.8)
+bite cost split (landed kicks, recoils and strike misses; lives as in the energy ledger):
+bite-cost split check: ok: booked 376665.505, split kick 44490.869 + recoil 115000.000 + miss 217174.636 = 376665.505, 0 negative remainders
+starved bite cost (275 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500       117142  15.22 / 42.53 / 56.52  |  0.565  |  2.13  |  22.03
+  500-1000     79354  11.55 / 28.81 / 53.20  |  0.532  |  1.44  |  6.35
+  1000-2000    87825  7.72 / 25.16 / 47.29  |  0.473  |  1.26  |  -20.15
+  2000-3000    22273  5.38 / 15.89 / 54.09  |  0.540  |  0.79  |  -62.37
+lived bite cost (62 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500        31062  8.27 / 25.18 / 45.48  |  0.454  |  1.26  |  57.06
+  500-1000     31000  9.25 / 6.52 / 32.12  |  0.321  |  0.33  |  58.41
+  1000-2000    62000  3.60 / 5.81 / 26.24  |  0.262  |  0.29  |  12.01
+  2000-3000    62000  2.97 / 5.23 / 23.89  |  0.239  |  0.26  |  11.49
+A6-miss holds: starved recoil and strike-miss spend 260330.5 against 148057.5 the lived rate expects over their ticks, ratio 1.76 (bar: over 1.5)
+A6-hold holds: starved empty-jaw BITE ticks 161865.0 against 107083.8 the lived rate expects over their ticks, ratio 1.51 (bar: over 1.5)
+A6-explains holds: extra recoil and strike-miss spend 112273.0 against a net-energy gap of 126942.4, share 0.88 (bar: at least 0.5)
