@@ -10,6 +10,13 @@ import { createOpeningRings, FLAG, recordOpeningTick, resetOpeningSlot } from '.
 import { BURN_IN_TICKS } from '../../js/sim/burn-in.js';
 import { DEATH_CAUSE } from '../../js/sim/events.js';
 import { addChase, createExposure, createGroup, foldChases, foldExposure } from './chase-losers.mjs';
+import {
+    clearLedgerSlot,
+    createLedgerFeed,
+    noteLedgerBirth,
+    readLedgerHunter,
+    settleLedger,
+} from './energy-ledger-world.mjs';
 import { afterStart, observeScan, forEachLifeEvent, hookChases, runHeadless } from './starved-hunters-world.mjs';
 
 const IDLE = 0;
@@ -28,6 +35,7 @@ export function createLosersCollector(config, burnIn) {
         worldExposure: createExposure(),
         starvedExposure: createExposure(),
         lives: { starved: 0, lived: 0 },
+        ledger: createLedgerFeed(config, burnIn),
         rings: createOpeningRings(config.maxAgents),
         before: new Uint8Array(config.maxAgents),
         isLived: new Uint8Array(config.maxAgents),
@@ -69,6 +77,7 @@ function clearSlot(c, slot) {
     c.chases[slot].length = 0;
     c.isLived[slot] = 0;
     c.before[slot] = IDLE;
+    clearLedgerSlot(c.ledger, slot);
 }
 
 /**
@@ -85,10 +94,14 @@ function handleEvents(c, world) {
                 foldChases(c.starved, c.chases[slot]);
                 foldExposure(c.rings, slot, c.starvedExposure);
                 c.lives.starved += 1;
+                settleLedger(c.ledger, slot, 'starved');
             }
             clearSlot(c, slot);
         },
-        (slot) => clearSlot(c, slot),
+        (slot) => {
+            clearSlot(c, slot);
+            noteLedgerBirth(c.ledger, world, slot);
+        },
     );
 }
 
@@ -105,11 +118,13 @@ function readHunter(c, world, approach, slot) {
     c.worldExposure.hunterTicks += 1;
     c.worldExposure.sightTicks += flag === FLAG.NONE ? 0 : 1;
     recordOpeningTick(c.rings, slot, 0, flag);
+    readLedgerHunter(c.ledger, world, slot);
     if (c.isLived[slot] === 0 && world.ageTicks[slot] >= c.juvenileTicks) {
         c.isLived[slot] = 1;
         foldChases(c.lived, c.chases[slot]);
         c.chases[slot].length = 0;
         c.lives.lived += 1;
+        settleLedger(c.ledger, slot, 'lived');
     }
 }
 
@@ -123,11 +138,11 @@ function readHunter(c, world, approach, slot) {
 export const observeLosersTick = observeScan;
 
 /**
- * Runs one seed headless and returns the groups, the exposures and the lives counted.
+ * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`).
  * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
  * @returns {{starved: import('./chase-losers.mjs').Group, lived: import('./chase-losers.mjs').Group,
  *   worldExposure: import('./chase-losers.mjs').Exposure, starvedExposure: import('./chase-losers.mjs').Exposure,
- *   lives: {starved: number, lived: number}}} the reading
+ *   lives: {starved: number, lived: number}, ledger: import('./energy-ledger.mjs').LedgerReading}} the reading
  */
 export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
     /** @type {Record<string, any>} */
@@ -138,5 +153,12 @@ export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
         return afterStart(c.before, observer, (world, approach) => observeLosersTick(c, world, approach));
     });
     const { starved, lived, worldExposure, starvedExposure, lives } = c;
-    return { starved, lived, worldExposure, starvedExposure, lives };
+    return {
+        starved,
+        lived,
+        worldExposure,
+        starvedExposure,
+        lives,
+        ledger: { starved: c.ledger.starved, lived: c.ledger.lived },
+    };
 }
