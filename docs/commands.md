@@ -268,6 +268,10 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 `npm run diag:chase-opening -- --seeds 1,2,3,4 --ticks 200000 [--config <file.json>] [--policy <name>|live] [--burn-in <ticks>] [--json <file>]` (the T7h reading of fair-chase.md: runs each seed headless, as `diag:starved-hunters` does; a chance tick is a live hunter after `--burn-in` that is not in a chase and has prey on a ray, and the rate is chases opened per 100 chance ticks; it prints the chance counts and rates in a 4 by 4 table of energy (over `initialEnergy`: under 0.25, 0.5, 1, and above) by sprint-store quarters, with the marginals, for every hunter (world) and for the starved hunters' last 500 ticks, then the verdicts on A2-energy, A2-store and A2-brain at the bars written in the doc, per seed and pooled; `--json` writes the pooled tables; a long run, so detach it with `scripts/run-detached.sh`)
 
+### Read how the chases of starved hunters compare with those of hunters that live
+
+`npm run diag:chase-losers -- --seeds 1,2,3,4 --ticks 200000 [--config <file.json>] [--policy <name>|live] [--burn-in <ticks>] [--json <file>]` (the T7i reading of fair-chase.md: runs each seed headless, as `diag:chase-opening` does; a hunter life is starved when it dies of starvation at or after `--burn-in` and lived when it reaches `juvenileTicks` alive, and the chases it opened before that age are binned by its age at the opening (under 500, 1000, 2000 and `juvenileTicks`); it prints per group the chases, the catch, escape and give-up shares and the mean chase length per bin, plus the idle-sighting share of the starved hunters' last 500 ticks and of every hunter tick, then the verdicts on A3-catch and A3-exposure at the bars written in the doc, per seed and pooled (pooled A3-catch also needs at least three quarters of the seeds, rounded up, to hold); `--json` writes the pooled tables and counts; a long run, so detach it with `scripts/run-detached.sh`)
+
 ## Train
 
 ### Train genomes in whole worlds

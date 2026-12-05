@@ -1,0 +1,20 @@
+{
+  "id": "E310",
+  "plan": "fair-chase.md",
+  "task": "T7i",
+  "date": "2026-12-05",
+  "branch": "batch/2026-12-05-chase-losers",
+  "hypothesis": "A3 of E309: starved hunters lose more of their chases than hunters of the same age that live, or meet prey less often (fair-chase.md, T7i prediction).",
+  "prediction": "Written in fair-chase.md before the build: A3-catch holds if starved catches are under 2/3 of what the lived per-age-bin catch share expects, on at least 3 of 4 seeds (predicted to hold); A3-exposure holds if the starved idle-sighting share of their last 500 ticks is under half the world share (predicted refused).",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E310-chase-losers/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "554 starved and 82 lived hunters on 4 seeds. A3-catch refused: starved caught 640 against 784.6 expected (0.82; 0.76 to 0.99 by seed, one seed without survivors). A3-exposure refused: idle-sighting share 0.123 starved against 0.120 world. Lifetime catch share 0.234 starved (1.16 kills a life) against 0.287 lived (3.06 kills by age 3000), both under the calculator break-even 0.317. Prediction failed on catch, held on exposure. Next T7j reads theory A4: the energy ledger (income per kill, burn per tick, body genes) decides who lives.",
+  "kind": "diagnosis",
+  "outcome": "falsified",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E310-chase-losers/results.md"]
+}

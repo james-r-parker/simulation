@@ -5,8 +5,8 @@
 
 import { preyInView } from '../../js/evo/scene-search.js';
 import { BURN_IN_TICKS } from '../../js/sim/burn-in.js';
-import { EVENT, EVENT_STRIDE, EVENT_TYPE, DEATH_CAUSE, readEvents } from '../../js/sim/events.js';
-import { runHeadless } from './starved-hunters-world.mjs';
+import { DEATH_CAUSE } from '../../js/sim/events.js';
+import { afterStart, observeScan, forEachLifeEvent, runHeadless } from './starved-hunters-world.mjs';
 import {
     addChance,
     cellOf,
@@ -32,6 +32,9 @@ export function createOpeningCollector(config, burnIn) {
         starved: createTable(),
         rings: createOpeningRings(config.maxAgents),
         before: new Uint8Array(config.maxAgents),
+        handleEvents,
+        readHunter,
+        clearSlot: (/** @type {any} */ c, /** @type {number} */ slot) => resetOpeningSlot(c.rings, slot),
     };
 }
 
@@ -52,23 +55,39 @@ function cellOfSlot(world, slot) {
  * @returns {void}
  */
 function handleEvents(c, world) {
-    const events = world.events;
-    const d = events.data;
-    for (let i = 0; i < readEvents(events); i++) {
-        const o = i * EVENT_STRIDE;
-        if (d[o] === EVENT_TYPE.AGENT_DIED) {
-            const slot = d[o + EVENT.AGENT_DIED.SLOT];
-            const hunter = world.huntBySpec[d[o + EVENT.AGENT_DIED.SPEC]] === 1;
-            if (hunter && d[o + EVENT.AGENT_DIED.CAUSE] === DEATH_CAUSE.STARVED && world.tick >= c.burnIn) {
+    forEachLifeEvent(
+        world,
+        (slot, hunter, cause) => {
+            if (hunter && cause === DEATH_CAUSE.STARVED && world.tick >= c.burnIn) {
                 foldRing(c.rings, slot, c.starved);
             }
             resetOpeningSlot(c.rings, slot);
-        } else if (d[o] === EVENT_TYPE.AGENT_BORN) {
-            const slot = d[o + EVENT.AGENT_BORN.SLOT];
+        },
+        (slot) => {
             resetOpeningSlot(c.rings, slot);
             c.before[slot] = IDLE;
-        }
+        },
+    );
+}
+
+/**
+ * The chance a live hunter had this tick: it was not in a chase when the tick began and has prey on a ray (or opened a chase).
+ * Shared with `chase-losers-world.mjs`, whose exposure is the same idle-sighting tick.
+ * @param {Record<string, any>} world the world
+ * @param {{phase: Uint8Array, openedTick: Float64Array}} approach the approach scene, after the feed
+ * @param {number} slot a live hunter's slot
+ * @param {number} before the slot's scene phase when the tick began
+ * @returns {number} a `FLAG`
+ */
+export function chanceFlag(world, approach, slot, before) {
+    if (before !== IDLE) {
+        return FLAG.NONE;
     }
+    const opened = approach.phase[slot] !== IDLE && approach.openedTick[slot] === world.tick;
+    if (opened) {
+        return FLAG.OPENED;
+    }
+    return preyInView(world, slot) ? FLAG.CHANCE : FLAG.NONE;
 }
 
 /**
@@ -80,16 +99,11 @@ function handleEvents(c, world) {
  * @returns {void}
  */
 function readHunter(c, world, approach, slot) {
-    /** @type {number} */
-    let flag = FLAG.NONE;
+    const flag = chanceFlag(world, approach, slot, c.before[slot]);
     let cell = 0;
-    if (c.before[slot] === IDLE) {
-        const opened = approach.phase[slot] !== IDLE && approach.openedTick[slot] === world.tick;
-        if (opened || preyInView(world, slot)) {
-            cell = cellOfSlot(world, slot);
-            flag = opened ? FLAG.OPENED : FLAG.CHANCE;
-            addChance(c.world, cell, opened);
-        }
+    if (flag !== FLAG.NONE) {
+        cell = cellOfSlot(world, slot);
+        addChance(c.world, cell, flag === FLAG.OPENED);
     }
     recordOpeningTick(c.rings, slot, cell, flag);
 }
@@ -101,19 +115,7 @@ function readHunter(c, world, approach, slot) {
  * @param {{phase: Uint8Array, openedTick: Float64Array}} approach the observer's approach scene
  * @returns {void}
  */
-export function observeOpeningTick(c, world, approach) {
-    handleEvents(c, world);
-    const read = world.tick >= c.burnIn;
-    for (let slot = 0; slot < world.alive.length; slot++) {
-        const live = world.alive[slot] === 1 && world.huntBySpec[world.spec[slot]] === 1;
-        if (live && read) {
-            readHunter(c, world, approach, slot);
-        } else if (!live) {
-            resetOpeningSlot(c.rings, slot);
-        }
-        c.before[slot] = approach.phase[slot];
-    }
-}
+export const observeOpeningTick = observeScan;
 
 /**
  * Runs one seed headless and returns the two tables.
@@ -125,16 +127,7 @@ export function collectOpenings({ burnIn = BURN_IN_TICKS, ...run }) {
     let c = {};
     runHeadless(run, (config, observer) => {
         c = createOpeningCollector(config, burnIn);
-        const approach = observer.scenes.approach;
-        c.before.set(approach.phase);
-        let first = true;
-        return (world) => {
-            if (first) {
-                first = false;
-                return;
-            }
-            observeOpeningTick(c, world, approach);
-        };
+        return afterStart(c.before, observer, (world, approach) => observeOpeningTick(c, world, approach));
     });
     return { world: c.world, starved: c.starved };
 }

@@ -14,24 +14,18 @@ import {
     verdictStore,
 } from './lib/chase-opening.mjs';
 import { collectOpenings } from './lib/chase-opening-world.mjs';
-import { parseArgs as parseStarved, readConfig } from './starved-hunters.mjs';
+import { parseJsonArgs, readConfig } from './starved-hunters.mjs';
 
 const USAGE =
     'usage: chase-opening --seeds <n,n,...> --ticks <n> [--config <file.json>] [--policy <name>|live] [--burn-in <ticks>] [--json <file>]';
 
 /**
  * @param {string[]} argv command-line arguments after the script name
- * @returns {ReturnType<typeof parseStarved> & {json: string | null}} the options
+ * @returns {ReturnType<typeof parseJsonArgs>} the options
  * @throws {Error} on a bad flag, or no seed or ticks
  */
 export function parseArgs(argv) {
-    return /** @type {any} */ (
-        parseStarved(argv, {
-            valueFlags: { '--json': (/** @type {any} */ v) => ['json', String(v)] },
-            defaults: { json: null },
-            usage: USAGE,
-        })
-    );
+    return parseJsonArgs(argv, USAGE);
 }
 
 /**
