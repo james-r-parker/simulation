@@ -1,0 +1,78 @@
+seed 337535: 13 starved lives, 0 lived
+  A3-catch: no data (starved 31 chases, lived 0)
+  A3-exposure refused: starved idle-sighting share 0.19 against world 0.13 (bar: under 0.5 of it)
+  A4-income: no data (no lived ticks to set a rate, or a zero rate)
+  A4-burn: no data (no lived ticks to set a rate, or a zero rate)
+  A4-start: no data (no births read in a group, or a zero lived mean)
+  bite-kick reconstruction check: 69 of 70 single bites recompute the ledger kick within 1% (98.6%); excluded and counted: 1 mismatched, 0 with a non-positive factor or kick, 0 several bites by one hunter in a tick, 0 gains with no bite found
+  A5-small: no data (no age bin has both starved and lived bites)
+  A5-target: no data (no age bin has both starved and lived bites)
+  A5-parent: no data (13 starved births, 0 lived)
+  bite-cost split check: ok: booked 8513.411, split kick 1389.411 + recoil 3280.000 + miss 3844.000 = 8513.411, 0 negative remainders
+  A6-miss: no data (no lived ticks to set a rate, or a zero rate)
+  A6-hold: no data (no lived ticks to set a rate, or a zero rate)
+  A6-explains: no data (no lived ticks to set a rate)
+starved: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500         19  0.11 / 0.47 / 0.42  68.00
+  500-1000      11  0.09 / 0.55 / 0.36  65.36
+  1000-2000      0  - / - / -  -
+  2000-juv       1  0.00 / 0.00 / 1.00  48.00
+lived: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500          0  - / - / -  -
+  500-1000       0  - / - / -  -
+  1000-2000      0  - / - / -  -
+  2000-juv       0  - / - / -  -
+starved last 500 ticks: idle sightings 0.19 of 3178 hunter ticks
+world: idle sightings 0.13 of 5906 hunter ticks
+pooled over 1 seeds from tick 10000: 13 starved lives, 0 lived
+A3-catch: no data (starved 31 chases, lived 0)
+A3-exposure refused: starved idle-sighting share 0.19 against world 0.13 (bar: under 0.5 of it)
+energy ledger, lives born at or after tick 10000 (age edges 500, 1000, 2000, 3000; herd meals not in income, no per-slot herd ledger):
+starved ledger (13 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500         3168  6.34 / 69.20 / 12.99  |  1.19 / 19.57 / 0.91 / 189.12
+  500-1000      1500  0.00 / 95.66 / 0.00  |  1.13 / 12.45 / 0.19 / 121.62
+  1000-2000     1068  0.00 / 0.00 / 0.00  |  1.10 / 8.96 / 0.01 / 54.87
+  2000-3000      157  0.00 / 0.00 / 0.00  |  1.08 / 10.05 / 0.00 / 71.34
+  birth energy mean 514.87; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 12, MATE_HUNTER 0, SPLIT_HUNTER 1
+lived ledger (0 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500            0  - / - / -  |  - / - / - / -
+  500-1000         0  - / - / -  |  - / - / - / -
+  1000-2000        0  - / - / -  |  - / - / - / -
+  2000-3000        0  - / - / -  |  - / - / - / -
+  birth energy mean -; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 0, MATE_HUNTER 0, SPLIT_HUNTER 0
+A4-income: no data (no lived ticks to set a rate, or a zero rate)
+A4-burn: no data (no lived ticks to set a rate, or a zero rate)
+A4-start: no data (no births read in a group, or a zero lived mean)
+bite kicks, lives born at or after tick 10000 (factors read just before the feed phase):
+bite-kick reconstruction check: 69 of 70 single bites recompute the ledger kick within 1% (98.6%); excluded and counted: 1 mismatched, 0 with a non-positive factor or kick, 0 several bites by one hunter in a tick, 0 gains with no bite found
+starved: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500         40  21.119 / 54.806  26.692 / 30.261  1.159 / 2.000
+  500-1000      29  18.388 / 49.478  26.939 / 29.243  1.045 / 2.000
+  1000-2000      0  - / -  - / -  - / -
+  2000-juv       0  - / -  - / -  - / -
+lived: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500          0  - / -  - / -  - / -
+  500-1000       0  - / -  - / -  - / -
+  1000-2000      0  - / -  - / -  - / -
+  2000-juv       0  - / -  - / -  - / -
+log-kick gap (starved minus lived): no age bin has both starved and lived bites
+starved births: 13, mother energy before the gift 1028.347, mother childShare 0.501
+lived births: 0, mother energy before the gift -, mother childShare -
+A5-small: no data (no age bin has both starved and lived bites)
+A5-target: no data (no age bin has both starved and lived bites)
+A5-parent: no data (13 starved births, 0 lived)
+bite cost split (landed kicks, recoils and strike misses; lives as in the energy ledger):
+bite-cost split check: ok: booked 8513.411, split kick 1389.411 + recoil 3280.000 + miss 3844.000 = 8513.411, 0 negative remainders
+starved bite cost (13 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500         3181  26.92 / 81.74 / 79.69  |  0.797  |  4.09  |  -122.25
+  500-1000      1500  35.55 / 21.33 / 64.73  |  0.647  |  1.07  |  -39.73
+  1000-2000     1068  0.00 / 33.71 / 21.16  |  0.212  |  1.69  |  -64.94
+  2000-3000      157  0.00 / 0.00 / 71.34  |  0.713  |  0.00  |  -82.46
+lived bite cost (0 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500            0  - / - / -  |  -  |  -  |  -
+  500-1000         0  - / - / -  |  -  |  -  |  -
+  1000-2000        0  - / - / -  |  -  |  -  |  -
+  2000-3000        0  - / - / -  |  -  |  -  |  -
+A6-miss: no data (no lived ticks to set a rate, or a zero rate)
+A6-hold: no data (no lived ticks to set a rate, or a zero rate)
+A6-explains: no data (no lived ticks to set a rate)

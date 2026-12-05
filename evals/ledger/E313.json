@@ -1,0 +1,20 @@
+{
+  "id": "E313",
+  "plan": "fair-chase.md",
+  "task": "T7l",
+  "date": "2026-12-05",
+  "branch": "batch/2026-12-05-strike-misses",
+  "hypothesis": "A6 of E312: starved hunters spend their energy on strike misses and recoils, holding BITE with nothing in the jaws (fair-chase.md, T7l prediction).",
+  "prediction": "Written in fair-chase.md before the build: A6-miss holds if starved recoil+miss spend per tick is over 1.5x the same-age survivors (predicted to hold, low confidence); A6-hold holds if their empty-jaw BITE ticks are over 1.5x (predicted to hold); A6-explains holds if the extra recoil+miss spend is at least half the net-energy gap (predicted refused).",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E313-strike-misses/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "Split adds to the booked bite cost exactly on every seed. Pooled: A6-miss 1.60 holds (1 of 3 seeds), A6-hold 1.47 refused (1 of 3), A6-explains 0.47 refused (1 of 3); all pooled figures lean on seed 446985. Landed kicks about a tenth of the row; recoils and strike misses the rest. Survivors also hold BITE at nothing on 0.34-0.51 of ticks and pay 46-83 per 100 ticks in recoils and misses, more than movement. Next T7m reads theory A7: holding BITE at nothing is not selected out (heritability, whether it buys bites, a reach reflex case).",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E313-strike-misses/results.md"]
+}
