@@ -1,0 +1,20 @@
+{
+  "id": "E312",
+  "plan": "fair-chase.md",
+  "task": "T7k",
+  "date": "2026-12-05",
+  "branch": "batch/2026-12-05-bite-kicks",
+  "hypothesis": "A5 of E311: starved hunters lose on their landed bites because they are small (A5-small), because they bite big, full prey (A5-target), or their mothers carry a low childShare (A5-parent) (fair-chase.md, T7k prediction).",
+  "prediction": "Written in fair-chase.md before the build: the log-kick gap between starved and same-age lived hunters split into terms. A5-small holds if the biter size term carries at least half (predicted to hold); A5-target holds if the victim terms carry at least half (predicted refused, low confidence); A5-parent holds if starved mothers childShare is under 0.8 of the lived (predicted refused).",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E312-bite-kicks/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "7212 landed bites rebuilt within 1% of the ledger kick (0.926). Landed kick about 11 against a gain of 112 (starved), 9 against 124 (lived). Log-kick gap 0.201 splits 0.54 biter size (A5-small holds pooled, 1 of 3 seeds) and 0.46 victim terms, mostly kickMultiplier (A5-target refused pooled, holds on 2 of 3). A5-parent refused: childShare 0.492 against 0.491; starved mothers held 1734 energy at birth against 3105. Detector fault in E311: ledgerBiteCost also books recoils and strike misses, so its bite cost above bite gain is mostly those, not landed kicks; corrected in fair-chase.md and E311 results. Next T7l reads theory A6: starved hunters spend on strike misses and recoils.",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E312-bite-kicks/results.md"]
+}

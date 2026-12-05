@@ -12,7 +12,7 @@ import { DEATH_CAUSE, EVENT, EVENT_STRIDE, EVENT_TYPE, readEvents } from '../../
 import { createSimLog } from '../../js/sim/log.js';
 import { createRng, fork } from '../../js/sim/rng.js';
 import { createWorld } from '../../js/sim/spawn.js';
-import { step } from '../../js/sim/step.js';
+import { step, STEP_PHASES } from '../../js/sim/step.js';
 import { visionOf } from '../../js/sim/traits.js';
 import { feedPolicy } from './feed-policy.mjs';
 import { createRings, hunterRow, recordTick, resetSlot } from './starved-hunters.mjs';
@@ -153,10 +153,29 @@ export function hookChases(observer, c, note = noteChase) {
 }
 
 /**
+ * @param {Readonly<Record<string, (world: any, policy: any) => void>>} phases the observer's phase overrides
+ * @param {((world: Record<string, any>) => void) | undefined} after what to call on the world after the physics phase (just before the feed phase)
+ * @returns {Readonly<Record<string, (world: any, policy: any) => void>>} the overrides, with the physics phase calling `after`
+ */
+function withAfterPhysics(phases, after) {
+    if (after === undefined) {
+        return phases;
+    }
+    const base = phases.physics ?? STEP_PHASES.find((phase) => phase.name === 'physics')?.run;
+    return Object.freeze({
+        ...phases,
+        physics(/** @type {any} */ world, /** @type {any} */ policy) {
+            base?.(world, policy);
+            after(world);
+        },
+    });
+}
+
+/**
  * Runs one seed headless, deterministic from the seed and the config, calling `onTick` on the world after the start and after each
- * step and the observer's feed.
+ * step and the observer's feed (and its `afterPhysics`, when it has one, after each physics phase).
  * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string}} options the run
- * @param {(config: Readonly<Record<string, any>>, observer: Record<string, any>) => (world: Record<string, any>) => void} start
+ * @param {(config: Readonly<Record<string, any>>, observer: Record<string, any>) => ((world: Record<string, any>) => void) & {afterPhysics?: (world: Record<string, any>) => void}} start
  *   called once with the config and the observer; returns the per-tick reader
  * @returns {void}
  */
@@ -169,7 +188,7 @@ export function runHeadless({ seed, ticks, configOverrides = {}, policy = LIVE_P
     const run = { policy: full, observer };
     const world = createWorld(config, full.brain);
     const onTick = start(config, observer);
-    const phases = observerPhases(observer);
+    const phases = withAfterPhysics(observerPhases(observer), onTick.afterPhysics);
     feedPolicy(run, world);
     onTick(world);
     for (let t = 0; t < ticks; t++) {
