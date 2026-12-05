@@ -1,0 +1,37 @@
+seed 337535: 13 starved lives, 0 lived
+  A3-catch: no data (starved 31 chases, lived 0)
+  A3-exposure refused: starved idle-sighting share 0.19 against world 0.13 (bar: under 0.5 of it)
+  A4-income: no data (no lived ticks to set a rate, or a zero rate)
+  A4-burn: no data (no lived ticks to set a rate, or a zero rate)
+  A4-start: no data (no births read in a group, or a zero lived mean)
+starved: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500         19  0.11 / 0.47 / 0.42  68.00
+  500-1000      11  0.09 / 0.55 / 0.36  65.36
+  1000-2000      0  - / - / -  -
+  2000-juv       1  0.00 / 0.00 / 1.00  48.00
+lived: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500          0  - / - / -  -
+  500-1000       0  - / - / -  -
+  1000-2000      0  - / - / -  -
+  2000-juv       0  - / - / -  -
+starved last 500 ticks: idle sightings 0.19 of 3178 hunter ticks
+world: idle sightings 0.13 of 5906 hunter ticks
+pooled over 1 seeds from tick 10000: 13 starved lives, 0 lived
+A3-catch: no data (starved 31 chases, lived 0)
+A3-exposure refused: starved idle-sighting share 0.19 against world 0.13 (bar: under 0.5 of it)
+energy ledger, lives born at or after tick 10000 (age edges 500, 1000, 2000, 3000; herd meals not in income, no per-slot herd ledger):
+starved ledger (13 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500         3168  6.34 / 69.20 / 12.99  |  1.19 / 19.57 / 0.91 / 189.12
+  500-1000      1500  0.00 / 95.66 / 0.00  |  1.13 / 12.45 / 0.19 / 121.62
+  1000-2000     1068  0.00 / 0.00 / 0.00  |  1.10 / 8.96 / 0.01 / 54.87
+  2000-3000      157  0.00 / 0.00 / 0.00  |  1.08 / 10.05 / 0.00 / 71.34
+  birth energy mean 514.87; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 12, MATE_HUNTER 0, SPLIT_HUNTER 1
+lived ledger (0 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500            0  - / - / -  |  - / - / - / -
+  500-1000         0  - / - / -  |  - / - / - / -
+  1000-2000        0  - / - / -  |  - / - / - / -
+  2000-3000        0  - / - / -  |  - / - / - / -
+  birth energy mean -; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 0, MATE_HUNTER 0, SPLIT_HUNTER 0
+A4-income: no data (no lived ticks to set a rate, or a zero rate)
+A4-burn: no data (no lived ticks to set a rate, or a zero rate)
+A4-start: no data (no births read in a group, or a zero lived mean)

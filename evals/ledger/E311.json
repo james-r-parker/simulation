@@ -1,0 +1,20 @@
+{
+  "id": "E311",
+  "plan": "fair-chase.md",
+  "task": "T7j",
+  "date": "2026-12-05",
+  "branch": "batch/2026-12-05-energy-ledger",
+  "hypothesis": "A4 of E310: the energy ledger, not the catch, decides which hunters live: starved hunters earn less per tick, spend more per tick, or are born with less (fair-chase.md, T7j prediction).",
+  "prediction": "Written in fair-chase.md before the build: A4-income holds if starved income per tick is under 2/3 of the same-age survivors (predicted refused); A4-burn holds if spend per tick is over 1.25 times theirs (predicted refused, low confidence); A4-start holds if mean birth energy is under 2/3 of theirs (predicted to hold).",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E311-energy-ledger/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "553 starved and 82 lived hunters born after tick 10000 on 4 seeds. A4-start holds (birth energy 848 against 1497, 0.57; all 3 seeds with survivors), as predicted. A4-burn holds pooled (1.48) on 1 of 3 seeds; A4-income refused pooled (0.79), holds on 2 of 3 seeds. Bite kick is the largest spend: starved bite gain less kick -17.5 per 100 ticks at age 0-500 to -60.8 at 2000-3000; lived +56.8 to +7.0. kickOf scales with victim size over biter size and victim fullness, so a poor-born small hunter pays more per bite. Next T7k reads theory A5: small biter or big, full prey.",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E311-energy-ledger/results.md"]
+}
