@@ -38,3 +38,7 @@ The bite cost is the largest spend in both groups, far above the standing cost. 
 than its bites take from prey at every age (-17.5 per 100 ticks at 0-500, -60.8 at 2000-3000); a survivor's bites pay
 (+56.8 to +7.0). A bite's kick (`kickOf` in `js/sim/feeding.js`) scales with the victim's size over the biter's and with
 the victim's fullness, so a hunter born small pays more for every bite on the same prey.
+
+**Correction (E312).** The bite-cost column is `ledgerBiteCost`, which books recoils and strike misses as well as the
+kicks of landed bites. E312 found a landed bite's kick about a tenth of its gain, so the bite cost above bite gain here
+is mostly recoils and strike misses, not kicks; the last paragraph's reading of it as kicks is wrong.
