@@ -221,14 +221,15 @@ function armsWarnings(
  * @param {Record<string, any>} afterReport the after report
  * @param {Options} options the comparison rows and the lookups
  * @returns {{ schema: 1, arms: Record<Arm, any>, pairing: Record<string, any>, warnings: string[], records: Record<string, any>[] }}
- *   the companion export; seeds are paired by identity, in id order
+ *   the companion export; seeds are paired by identity, both arms read in the before report's order
  */
 export function buildEvidence(beforeReport, afterReport, options) {
     const reports = [withCurrentNames(beforeReport), withCurrentNames(afterReport)];
     const arms = { before: provenance(reports[0]), after: provenance(reports[1]) };
     const sorted = (/** @type {number[]} */ ids) => [...ids].sort((x, y) => x - y);
     const [b, a] = [new Set(reports[0].seeds), new Set(reports[1].seeds)];
-    const paired = sorted([...b].filter((id) => a.has(id)));
+    // In the before report's order, so an estimate sums exactly as the report's own mean does.
+    const paired = [...b].filter((id) => a.has(id));
     const pairing = {
         paired: paired.length,
         onlyBefore: sorted([...b].filter((id) => !a.has(id))),

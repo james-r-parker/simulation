@@ -250,7 +250,9 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 ### Compare two eval reports
 
-`npm run eval:compare -- <before.json> <after.json>` (`--targets <m,...>`, `--fail-on-worse`, `--allow-config-diff <key,...>`, `--allow-seed-diff`, `--min-effect <fraction>` (default 0.05; not for shares), `--share-min-effect <fraction>` (default 0.02, absolute, for a metric of unit `share`), `--role <spec|herd>` (prints only the metrics tagged with that role in the registry `roles` field), `--keep-rule` (prints `keepRule`: the seed guards' exact paired tests with their smallest detected loss, the verified guard metrics and the adoption counts; with `--fail-on-worse` a `WORSE` exits 1), `--json`; a verdict needs the interval to exclude 0 and a change of at least that share of the before mean, and on a metric with at least half its paired differences 0 also an exact sign test under 0.05; a metric that is not `verified` in the registry prints `unverified` and gets no verdict; refuses under 16 seeds; BCa intervals on per-seed differences; differing `policyOptions` are compared and noted, not refused; exits 2 on a refusal)
+`npm run eval:compare -- <before.json> <after.json>` (`--targets <m,...>`, `--fail-on-worse`, `--allow-config-diff <key,...>`, `--allow-seed-diff`, `--min-effect <fraction>` (default 0.05; not for shares), `--share-min-effect <fraction>` (default 0.02, absolute, for a metric of unit `share`), `--role <spec|herd>` (prints only the metrics tagged with that role in the registry `roles` field), `--evidence-json <file>` (writes the evidence companion, below), `--keep-rule` (prints `keepRule`: the seed guards' exact paired tests with their smallest detected loss, the verified guard metrics and the adoption counts; with `--fail-on-worse` a `WORSE` exits 1), `--json`; a verdict needs the interval to exclude 0 and a change of at least that share of the before mean, and on a metric with at least half its paired differences 0 also an exact sign test under 0.05; a metric that is not `verified` in the registry prints `unverified` and gets no verdict; refuses under 16 seeds; BCa intervals on per-seed differences; differing `policyOptions` are compared and noted, not refused; exits 2 on a refusal)
+
+The text output ends with `Evidence (schema 1)` (docs/designs/scene-evidence.md), also written by `--evidence-json`; the table, the `--json` document and the keep rule do not change with it. It gives each arm's rules hash, horizon, floor trigger, seeds and sha, pairs seeds by identity, and per scene and world headline: the evidence type (`event`, `contrast`, `proxy`), each arm's estimate, seed signs, seeds read and pooled sums, the required checks (`unavailable` with the owning plan when no report field holds one) and warnings (sparse or missing arm, definition drift, stale power reference, seeds without hunters, `proxy alone` or `unverified detector`: neither can carry a claim that a scene improved). A malformed binding in `js/evo/metric-registry/scene-evidence.js` writes `evidence.invalid {report, scene, metric, reason}` to stderr and exits 2.
 
 ### Play a candidate in the champion league
 
@@ -373,6 +375,10 @@ The same pass gives two readings kept seed by seed (`--json`: `seeds: [{seed, ja
 ### Regenerate the design index
 
 `node scripts/designs-index.mjs --write` (`npm run designs:index` is the same script; `--check` fails when the index is stale)
+
+### Regenerate the scene scorecard
+
+`node scripts/scene-scorecard.mjs --write` (writes `docs/scene-scorecard.md` from the registry and the newest `evals/power/defaults-floor-on-*.json`; `--check` fails when it is stale, and the `conventions` gate runs it; a malformed binding writes `evidence.invalid` to stderr and exits 1). Its labels: **Detector activity** is `nonzero`, `all zero`, `sparse` (at least half the seeds null), `no readable values` or `no verified detector`, and says what there is to read, not whether the scene happens. **Evidence** is the headline's type. **Observed** is the sign and the seed counts of a signed contrast, else the value.
 
 ### Regenerate the metrics table
 
