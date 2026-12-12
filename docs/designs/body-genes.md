@@ -1,6 +1,6 @@
 # Body genes
 
-**Status:** In progress - Phases 1, 2, 5 and 7 built and reviewed. Phase 3 built and reviewed (T19, 2026-11-27; T16 timed 2026-11-28, `bench.step_ms@500` +6.5% with the held bench, inside the bar): T15 (E275) read `fat-only` `WORSE` on hunter catches, so T18b keeps the spans at 0, and T18 adopted `step5-e.json` as the defaults (breaking, season 12 rulesHash `4110c4d043dd1658`).
+**Status:** In progress - Phases 1, 2, 5, 7 and 8 built and reviewed. Phase 3 built and reviewed (T19, 2026-11-27; T16 timed 2026-11-28, `bench.step_ms@500` +6.5% with the held bench, inside the bar): T15 (E275) read `fat-only` `WORSE` on hunter catches, so T18b keeps the spans at 0, and T18 adopted `step5-e.json` as the defaults (breaking, season 12 rulesHash `4110c4d043dd1658`).
 **Validated:** 5146f198 (2026-12-12)
 **Scheduled by:** [fair-chase.md](fair-chase.md) step 1 - audit active class differences and dormant spans before widening menus.
 **Depends on:** [fair-chase.md](fair-chase.md) adopted Phase 1 defaults only for Phase 8
@@ -432,7 +432,7 @@ reads the caster's size and velocity again each ray. The sense kernel already ho
 | ----- | ---------- | ---------------------------------------------------------- |
 | G     | T52 to T55 | Haiku for T52, Opus for T53 (Rust), Sonnet for T54 and T55 |
 
-### Phase 8 - Active menu audit
+### Phase 8 - Active menu audit (built)
 
 **Targets:** none - offline class fixtures and diagnostic exports only
 
@@ -481,6 +481,12 @@ Keep the E275 fat-only block closed. A future menu proposal names one role, one 
 one predicted scene and its cost. Run the role calculator before a screen. Reject a candidate that wins
 every tested encounter with no measured cost. Log `trait.masked` with spec, trait and lane in the audit JSON.
 No defaults, archive, RNG or hot path change in the audit. Document flags in [commands.md](../commands.md).
+
+The audit (`npm run traits -- --audit --json <path>`) found two masks to fix before either trait gets a span:
+
+- `wideOrFar`: `rayReachTable` (`js/sim/ray-reach.js`) reads the class field `rearVisionShare` and not the body's lane,
+  so the all-round half of the trade does nothing.
+- `gut` on the predator: the plant half does nothing, since the class's plant food value is 0.
 
 ## Decisions
 
@@ -694,14 +700,14 @@ The body sense in the sense kernel pays for itself. The same run shows the phase
 
 **As built in T55.** Review of T42 to T46, T51 and T53 against `js/sim/body-lanes.js`, `write_body` in `wasm/src/sense.rs`, `senseLoss` in `js/sim/energy.js`, `js/sim/traits.js` and the `js/evo` normalisers: nothing blocking. The kernel's three lanes equal the naive reference (`test/sim/helpers/body-sense-reference.js`) bit for bit over 8 fuzz seeds, no JS `bodySenseOf` remains beside it, the cost keys are no-ops at 0 (tested), and the per-tick paths allocate nothing. Left open: `visionBySpec`, `turnBySpec` and `maxEnergyBySpec` in `js/sim/world.js` are read by tests only now and can go with their fixtures; T54 is not done.
 
-### Phase 8 - Active menu audit
+### Phase 8 - Active menu audit (built)
 
-| #    | Task                                                                                                                                                                                                                                                               | Nature      | Depends on |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ---------- |
-| T22a | Add the menu audit and test raw, zero-span and nonzero cost with no varying lane in test/traits-audit.test.js.                                                                                                                                                     | [judgement] | T22        |
-| T22b | Add the paired role fixtures in test/evo/role-tradeoffs.slow.test.js. Pin the zero-gene control, clamp endpoints and censoring against direct lane reads.                                                                                                          | [judgement] | T22a       |
-| T22c | Export per-spec checkpoint rows from a separate diagnostic reader in js/evo/trait-cohorts.js. Test singleton, mixed-spec families and equal raw variation at unequal spans in test/evo/trait-cohorts.test.js. Leave the future lineage join to the lineage reader. | [judgement] | T22b       |
-| T22d | Fresh review alongside scripts/check.sh. Compare all five menus with npm run traits and confirm the normal eval and rulesHash are unchanged.                                                                                                                       | [judgement] | T22c       |
+| #    | Task                                                                                                                                                                                                                                                                       | Nature      | Depends on |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
+| T22a | (built) Add the menu audit and test raw, zero-span and nonzero cost with no varying lane in test/traits-audit.test.js.                                                                                                                                                     | [judgement] | T22        |
+| T22b | (built) Add the paired role fixtures in test/evo/role-tradeoffs.slow.test.js. Pin the zero-gene control, clamp endpoints and censoring against direct lane reads.                                                                                                          | [judgement] | T22a       |
+| T22c | (built) Export per-spec checkpoint rows from a separate diagnostic reader in js/evo/trait-cohorts.js. Test singleton, mixed-spec families and equal raw variation at unequal spans in test/evo/trait-cohorts.test.js. Leave the future lineage join to the lineage reader. | [judgement] | T22b       |
+| T22d | (built: reviewed 2026-12-12; every pinned number reproduced, `docs/trait-table.md` and `rulesHash` unchanged) Fresh review alongside scripts/check.sh. Compare all five menus with npm run traits and confirm the normal eval and rulesHash are unchanged.                 | [judgement] | T22c       |
 
 ## Verification
 
