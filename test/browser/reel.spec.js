@@ -1,6 +1,7 @@
 // Browser specs for the scene reel (docs/designs/ambient-display.md, Phases 6 and 8). The first runs the script's own
-// flow, on the smoke's session, over a 2000-tick world of seed 1 at x8: it writes `reel.json` and a file for each clip it
-// lists, and the page's recorder ran; which scenes show in 2000 ticks is not asserted. The second guarantees a scene: the
+// flow, on the smoke's session, over a 6000-tick world of seed 1 at x8 (12 s of recording: a clip needs 6 s
+// before its moment): it writes `reel.json` and a file for each clip it lists, at least one; which scenes show is not
+// asserted. The second guarantees a scene: the
 // reel and its recorder run on a canvas that draws the time as black and white blocks, a scene is counted 22 s in, and the
 // clip cut for it is decoded and read back frame by frame. SMOKE_URL is set by scripts/browser-smoke.sh.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -16,7 +17,8 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** When the scene happens, in ms of recording: late enough that its 10 s window starts after the first chunk. */
 const MOMENT_MS = 22_000;
 
-test('the reel runs a 2000-tick world and writes reel.json and its clips', async ({ page }) => {
+test('the reel runs a 6000-tick world and writes reel.json and its clips', async ({ page }) => {
+    test.setTimeout(120_000);
     const baseUrl = process.env.SMOKE_URL;
     if (!baseUrl) {
         throw new Error('SMOKE_URL is not set: run scripts/browser-smoke.sh');
@@ -25,14 +27,16 @@ test('the reel runs a 2000-tick world and writes reel.json and its clips', async
     try {
         const file = await runReel(page, {
             baseUrl,
-            args: { seed: 1, ticks: 2000, out, config: null, policy: 'map-elites-v6', headed: false },
+            args: { seed: 1, ticks: 6000, out, config: null, policy: 'map-elites-v6', headed: false },
         });
         expect(file).toBe(join(out, 'reel.json'));
         const manifest = JSON.parse(readFileSync(file, 'utf8'));
-        expect(manifest).toMatchObject({ seed: 1, ticks: 2000, recording: true, config: {}, championsHash: null });
+        expect(manifest).toMatchObject({ seed: 1, ticks: 6000, recording: true, config: {}, championsHash: null });
         expect(manifest.rulesHash).toMatch(/^[0-9a-f]{16}$/);
-        expect(manifest.endTick).toBeGreaterThanOrEqual(2000);
+        expect(manifest.endTick).toBeGreaterThanOrEqual(6000);
+        expect(manifest.clips.length).toBeGreaterThan(0);
         for (const clip of manifest.clips) {
+            expect(clip.atMs).toBeGreaterThanOrEqual(6000);
             expect(Object.keys(clip).sort()).toEqual(['atMs', 'file', 'scene', 'score', 'tick']);
             expect(existsSync(join(out, clip.file)), `${clip.file} was written`).toBe(true);
         }
