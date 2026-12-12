@@ -9,6 +9,6 @@ describe('root ESLint scope', () => {
         expect(await eslint.isPathIgnored('.claude/worktrees/branch/js/sim/step.js')).toBe(true);
         expect(await eslint.isPathIgnored('js/sim/step.js')).toBe(false);
         const config = await eslint.calculateConfigForFile('js/sim/step.js');
-        expect(config?.rules.complexity).toEqual([2, 10]);
+        expect(config?.rules?.complexity).toEqual([2, 10]);
     });
 });
