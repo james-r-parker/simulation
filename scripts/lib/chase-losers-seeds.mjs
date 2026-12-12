@@ -35,7 +35,7 @@ export function seedsReport(rows) {
 /**
  * @param {string[]} files JSON files of earlier runs
  * @returns {SeedRow[]} their seeds' rows, in file order
- * @throws {Error} on a file with no rows, a seed given twice, or runs of another length, burn-in or age limit than the first
+ * @throws {Error} on a file with no rows, a contrast from before survivors could be reused, a seed given twice, or runs of another length, burn-in or age limit than the first
  */
 export function readRows(files) {
     const rows = files.flatMap((file) => {
@@ -48,6 +48,9 @@ export function readRows(files) {
     const runOf = (/** @type {SeedRow} */ { jaw }) =>
         `${jaw.endTick} ticks, burn-in ${jaw.burnIn}, age limit ${jaw.juvenileTicks}`;
     rows.forEach((row, i) => {
+        if (row.contrast.survivors === undefined) {
+            throw new Error(`--pool: seed ${row.seed} was paired without survivor reuse; run it again`);
+        }
         if (rows.findIndex((other) => other.seed === row.seed) !== i) {
             throw new Error(`--pool: seed ${row.seed} is given twice`);
         }

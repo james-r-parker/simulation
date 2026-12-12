@@ -2,7 +2,7 @@
 //
 // Prediction: pairing on birth energy takes at least a quarter off the median per-seed closing gap that the same starved hunters show when paired
 // without it. It is read on `CONTRAST_BARS.seeds` readable seeds, three quarters of them agreeing in direction; fewer, or a split, is
-// no verdict. If it holds, the start is the lead and maternal condition is read next. If it is refused, the next reading is the part of the
+// no verdict. A seed is one reading however often its survivors are reused; `READABLE` says which seeds count. If it holds, the start is the lead and maternal condition is read next. If it is refused, the next reading is the part of the
 // matched gap that leads in three quarters of the readable seeds, when one does. Neither outcome changes a default.
 
 import { BAND_TICKS, FATES, FLOWS, SPEND } from '../../js/evo/hunter-budget.js';
@@ -54,7 +54,7 @@ export function startVerdict(seeds) {
     const readable = seeds.filter((seed) => seed.readable);
     const need = CONTRAST_BARS.seeds;
     if (readable.length < need) {
-        const line = `${name}: no verdict: ${readable.length} of ${seeds.length} seeds readable (bar: ${need}; a seed needs ${READABLE.pairs} pairs and ${READABLE.retained} of its starved hunters matched)`;
+        const line = `${name}: no verdict: ${readable.length} of ${seeds.length} seeds readable (bar: ${need}; a seed needs ${READABLE.pairs} pairs, ${READABLE.retained} of its starved hunters matched and ${READABLE.survivors} distinct survivors)`;
         return { verdict: 'no verdict', line };
     }
     const gaps = readable.map(({ matched, anyStart }) => [
@@ -104,11 +104,11 @@ function formatSplit(name, split) {
  * @returns {string[]} its counts, starts and both passes
  */
 export function formatContrast(contrast) {
-    const { fates, pairs, retained, ceiling, readable, startGap, unpaired, matched, anyStart } = contrast;
+    const { fates, pairs, retained, survivors, readable, startGap, unpaired, matched, anyStart } = contrast;
     return [
         `hunter budget lives: ${FATES.map((fate) => `${fates[fate]} ${fate}`).join(', ')} (other and censored are left out); every band reconciled`,
         `birth energy: survivors have ${fixed(startGap.gap)} more than starved hunters of their source before matching (${startGap.lives} lives); ${unpaired.lives} starved left unpaired, mean birth energy ${fixed(unpaired.initial)}`,
-        `pairs ${pairs.matched.length}, ${fixed(retained, 2)} of the starved hunters (at most ${fixed(ceiling, 2)} with this many survivors): ${readable ? 'readable' : 'not readable'}`,
+        `pairs ${pairs.matched.length}, ${fixed(retained, 2)} of the starved hunters, on ${survivors.matched.distinct} distinct survivors, one used at most ${survivors.matched.most} times (any birth energy: ${survivors.anyStart.distinct}, ${survivors.anyStart.most}): ${readable ? 'readable' : 'not readable'}`,
         formatSplit('matched on birth energy', matched),
         formatSplit('same starved, any birth energy', anyStart),
     ];

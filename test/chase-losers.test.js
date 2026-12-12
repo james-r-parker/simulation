@@ -134,22 +134,31 @@ const idsOf = (c) => ({
 });
 
 describe('the matched contrast', () => {
-    it('breaks ties by birth tick, then genome id, whatever order the lives come in', () => {
+    it('reuses the least-used survivor, ties by birth tick then genome id, whatever order the lives come in', () => {
         const lives = [
             survivor(13, { born: 9 }),
             survivor(12, { born: 5 }),
             survivor(11, { born: 5 }),
-            budgetLife({ id: 3, born: 20 }),
-            budgetLife({ id: 2, born: 20 }),
+            ...[7, 6, 5, 3, 2].map((id) => budgetLife({ id, born: 20 })),
             budgetLife({ id: 4, born: 1 }),
         ];
         const want = [
             [4, 11],
             [2, 12],
             [3, 13],
+            [5, 11],
+            [6, 12],
+            [7, 13],
         ];
-        expect(idsOf(contrastOf(lives)).matched).toEqual(want);
-        expect(contrastOf([...lives].reverse()).pairs).toEqual(contrastOf(lives).pairs);
+        const c = contrastOf(lives);
+        expect(idsOf(c)).toEqual({ matched: want, anyStart: want });
+        expect(c.survivors).toEqual({ matched: { distinct: 3, most: 2 }, anyStart: { distinct: 3, most: 2 } });
+        expect(contrastOf([...lives].reverse()).pairs).toEqual(c.pairs);
+    });
+
+    it('counts uses within a pass, so a survivor taken in the first is not passed over in the second', () => {
+        const c = contrastOf([budgetLife({ id: 1 }), survivor(2, { born: 1 }), survivor(3, { born: 2 })]);
+        expect(idsOf(c)).toEqual({ matched: [[1, 2]], anyStart: [[1, 2]] });
     });
 
     it('puts equal birth energies in one decile', () => {
@@ -183,22 +192,39 @@ describe('the matched contrast', () => {
         expect(c.startGap).toEqual({ lives: 1, gap: 250 });
     });
 
-    it('keeps the starved hunters no survivor is left for in its counts, and calls the seed unreadable', () => {
-        const starved = Array.from({ length: 30 }, (_, id) => budgetLife({ id, initial: id === 29 ? 1001 : 1000 }));
-        const c = contrastOf([...starved, ...Array.from({ length: 12 }, (_, i) => survivor(100 + i))]);
-        expect(c.pairs.matched).toHaveLength(12);
-        expect(formatContrast(c)[2]).toMatch(/^pairs 12, 0\.40 .*at most 0\.40.*: not readable$/);
-        expect([c.retained, c.ceiling, c.readable, c.unpaired.lives]).toEqual([0.4, 0.4, false, 18]);
-        const half = contrastOf([...starved.slice(0, 24), ...Array.from({ length: 12 }, (_, i) => survivor(100 + i))]);
-        expect([half.retained, half.readable]).toEqual([0.5, true]);
-        expect(formatContrast(half)[2]).toMatch(/: readable$/);
-        expect(contrastOf(starved.slice(0, 10).concat(survivor(99))).readable).toBe(false);
+    it('needs 5 distinct survivors, however many pairs they make', () => {
+        const seedOf = (/** @type {number} */ survivors) =>
+            contrastOf([
+                ...Array.from({ length: 30 }, (_, id) => budgetLife({ id })),
+                ...Array.from({ length: survivors }, (_, i) => survivor(100 + i)),
+            ]);
+        const [four, five] = [seedOf(4), seedOf(5)];
+        expect([four.retained, four.survivors.matched, four.readable]).toEqual([1, { distinct: 4, most: 8 }, false]);
+        expect([five.retained, five.survivors.matched, five.readable]).toEqual([1, { distinct: 5, most: 6 }, true]);
+        expect(formatContrast(four)[2]).toMatch(
+            /^pairs 30, 1\.00 .* 4 distinct survivors, .*most 8 times.*: not readable$/,
+        );
+        expect(formatContrast(five)[2]).toMatch(/ 5 distinct survivors, .*most 6 times.*: readable$/);
+    });
+
+    it('needs half the starved hunters and 10 pairs, and counts those with no survivor in their source', () => {
+        const seedOf = (/** @type {number} */ paired, /** @type {number} */ alone) =>
+            contrastOf([
+                ...Array.from({ length: paired }, (_, id) => budgetLife({ id })),
+                ...Array.from({ length: alone }, (_, i) => budgetLife({ id: 50 + i, source: 'mate' })),
+                ...Array.from({ length: 5 }, (_, i) => survivor(100 + i)),
+            ]);
+        const [half, under] = [seedOf(10, 10), seedOf(10, 11)];
+        expect([half.retained, half.unpaired.lives, half.readable]).toEqual([0.5, 10, true]);
+        expect([under.unpaired.lives, under.readable]).toEqual([11, false]);
+        expect(seedOf(9, 0).readable).toBe(false);
     });
 
     it('reads a seed with no survivor, and one with no life, without a number it does not have', () => {
         for (const lives of [[budgetLife({})], []]) {
             const c = contrastOf(lives);
             expect([c.matched, c.anyStart, c.startGap.gap, c.readable]).toEqual([null, null, null, false]);
+            expect(c.survivors.matched).toEqual({ distinct: 0, most: 0 });
             expect(formatContrast(c).join('\n')).not.toMatch(/NaN|undefined|Infinity/);
         }
     });
