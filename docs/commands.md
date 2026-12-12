@@ -370,6 +370,8 @@ Edit `wasm/src`, run `scripts/build-wasm.sh`, then `flock /tmp/claude-1000/cpu.l
 
 `npm run traits` (`--config <file.json>` for a JSON object of config overrides, `--set <a.b.c=value>` for one override with the value read as JSON, repeatable; prints, for each spec, every trait it varies and each lane the trait or its paired cost moves, at the gene's minimum, at 0 and at its maximum, as `applyTraits` writes them; read it before any run that tweaks a span or a cost). `npm run traits -- --write` writes `docs/trait-table.md` from the default config; `--check` fails when it is stale, and the `conventions` gate runs it. `--write` and `--check` refuse `--config` and `--set`
 
+`npm run traits -- --audit --json <path>` (with `--config` and `--set` as above; not with `--write` or `--check`) writes the menu audit ([body-genes.md](designs/body-genes.md), "Phase 8"): `schema` 1, `rulesHash`, the `config`, one row per spec and trait (status `disabled`, `raw`, `fixed by class`, `varying` or `varying, no lane delta`; the span; each effect and cost lane at gene 0 and at both ends of `traitGeneClamp`, with the delta; the costs no exponent adds) and a `trait.masked` event for each lane whose change a gate, cap or reader hides
+
 ### Adding a trait
 
 1. Add the registry entry in `js/sim/body-traits.js` (the next free index, its effects, its costs).

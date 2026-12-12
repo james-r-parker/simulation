@@ -9,14 +9,17 @@
 //   node scripts/traits.mjs --set <a.b.c=value> ...      # one override, the value as JSON (else a string)
 //   node scripts/traits.mjs --write                      # (re)write docs/trait-table.md from the defaults
 //   node scripts/traits.mjs --check                      # exit 1 if the committed doc is stale
-import { readFileSync } from 'node:fs';
+//   node scripts/traits.mjs --audit --json <path>        # write the menu audit (scripts/lib/trait-audit.mjs)
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createConfig } from '../js/sim/config.js';
 import { runGeneratedDoc } from './lib/generated-doc.mjs';
+import { auditTraits } from './lib/trait-audit.mjs';
 import { renderTraitTable } from './lib/trait-table.mjs';
 
 const DOC_PATH = fileURLToPath(new URL('../docs/trait-table.md', import.meta.url));
-const USAGE = 'usage: node scripts/traits.mjs [--config <file.json>] [--set <a.b.c=value>]... [--write | --check]';
+const USAGE =
+    'usage: node scripts/traits.mjs [--config <file.json>] [--set <a.b.c=value>]... [--write | --check | --audit --json <path>]';
 
 /**
  * @param {Record<string, any>} target the object to set into
@@ -46,34 +49,58 @@ export function applySetting(target, setting) {
 }
 
 /**
+ * @param {string} flag a flag that takes a value
+ * @param {string | undefined} value the argument after it
+ * @returns {string} the value
+ * @throws {Error} when there is none
+ */
+function need(flag, value) {
+    if (value === undefined) {
+        throw new Error(`${flag} needs a value\n${USAGE}`);
+    }
+    return value;
+}
+
+/**
  * @param {string[]} args the arguments after the script name
- * @returns {{overrides: Record<string, any>, doc: string[]}} the config overrides, and the `--write` or `--check` flags
+ * @returns {{overrides: Record<string, any>, doc: string[], audit?: true, json?: string}} the config overrides, the
+ *   `--write` or `--check` flags, and `--audit` with its `--json` path
  * @throws {Error} on an unknown argument or a flag without its value
  */
 export function parseArgs(args) {
-    /** @type {Record<string, any>} */
-    const overrides = {};
-    /** @type {string[]} */
-    const doc = [];
+    /** @type {{overrides: Record<string, any>, doc: string[], audit?: true, json?: string}} */
+    const out = { overrides: {}, doc: [] };
     for (let i = 0; i < args.length; i++) {
         const flag = args[i];
         if (flag === '--write' || flag === '--check') {
-            doc.push(flag);
-        } else if (flag === '--config' || flag === '--set') {
-            const value = args[++i];
-            if (value === undefined) {
-                throw new Error(`${flag} needs a value\n${USAGE}`);
-            }
-            if (flag === '--set') {
-                applySetting(overrides, value);
-            } else {
-                Object.assign(overrides, JSON.parse(readFileSync(value, 'utf8')));
-            }
+            out.doc.push(flag);
+        } else if (flag === '--audit') {
+            out.audit = true;
+        } else if (flag === '--json') {
+            out.json = need(flag, args[++i]);
+        } else if (flag === '--set') {
+            applySetting(out.overrides, need(flag, args[++i]));
+        } else if (flag === '--config') {
+            Object.assign(out.overrides, JSON.parse(readFileSync(need(flag, args[++i]), 'utf8')));
         } else {
             throw new Error(`unknown argument: ${flag}\n${USAGE}`);
         }
     }
-    return { overrides, doc };
+    return out;
+}
+
+/**
+ * @param {{overrides: Record<string, any>, doc: string[], audit?: true, json?: string}} parsed the arguments
+ * @returns {string | null} why the flags cannot go together, or null
+ */
+function conflict({ overrides, doc, audit, json }) {
+    if (doc.length > 0 && Object.keys(overrides).length > 0) {
+        return '--write and --check read the default config, not --config or --set';
+    }
+    if (Boolean(audit) !== (json !== undefined) || (audit && doc.length > 0)) {
+        return '--audit and --json <path> go together, without --write or --check';
+    }
+    return null;
 }
 
 /**
@@ -83,14 +110,21 @@ export function parseArgs(args) {
  */
 export function main(args, { path = DOC_PATH } = {}) {
     try {
-        const { overrides, doc } = parseArgs(args);
-        if (doc.length > 0 && Object.keys(overrides).length > 0) {
-            process.stderr.write(`--write and --check read the default config, not --config or --set\n${USAGE}\n`);
+        const parsed = parseArgs(args);
+        const problem = conflict(parsed);
+        if (problem !== null) {
+            process.stderr.write(`${problem}\n${USAGE}\n`);
             return 2;
         }
-        return runGeneratedDoc(doc, {
+        const config = createConfig(parsed.overrides);
+        if (parsed.json !== undefined) {
+            writeFileSync(parsed.json, `${JSON.stringify(auditTraits(config), null, 2)}\n`);
+            process.stdout.write(`Wrote ${parsed.json}\n`);
+            return 0;
+        }
+        return runGeneratedDoc(parsed.doc, {
             path,
-            markdown: renderTraitTable(createConfig(overrides)),
+            markdown: renderTraitTable(config),
             file: 'docs/trait-table.md',
             command: 'node scripts/traits.mjs',
         });
