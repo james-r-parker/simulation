@@ -84,6 +84,15 @@ describe('rulesHash', () => {
     it('differs when a physics key changes', () => {
         expect(rulesHash(createConfig({ maxVelocity: 9 }))).not.toBe(rulesHash(createConfig()));
     });
+
+    it('moved with the rally credit rule, whose version is in the rules and takes only 2 (status-effects T19a)', () => {
+        const { rallyCreditVersion, ...before } = createConfig();
+        expect(rallyCreditVersion).toBe(2);
+        expect(rulesHash(createConfig())).not.toBe(rulesHash(before));
+        for (const other of [1, 3, 0]) {
+            expect(() => createConfig({ rallyCreditVersion: other })).toThrow(/rallyCreditVersion/);
+        }
+    });
 });
 
 describe('fitEventCapacity', () => {

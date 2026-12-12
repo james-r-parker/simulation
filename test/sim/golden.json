@@ -4,7 +4,7 @@
       "name": "default",
       "overrides": {},
       "ticks": 5000,
-      "worldHash": "3cf9497fa73ab68b"
+      "worldHash": "3e8db5fbb799d90b"
     },
     {
       "name": "busy",
@@ -23,7 +23,7 @@
         "coldMarginWidth": 0
       },
       "ticks": 5000,
-      "worldHash": "db20bfbe906856b1"
+      "worldHash": "1e5206755eed1df1"
     },
     {
       "name": "disease",
@@ -43,7 +43,7 @@
         "diseaseSeedRate": 0.01
       },
       "ticks": 5000,
-      "worldHash": "f01b9e49807e9253"
+      "worldHash": "d9f27cc79254ef93"
     },
     {
       "name": "sprint-store",
@@ -51,7 +51,7 @@
         "sprintStoreEnabled": true
       },
       "ticks": 2000,
-      "worldHash": "006576a788ba712d"
+      "worldHash": "df0c3e0a7443d0ad"
     }
   ],
   "shortCases": [
@@ -59,7 +59,7 @@
       "name": "default",
       "overrides": {},
       "ticks": 300,
-      "worldHash": "bb5bba0f13545556"
+      "worldHash": "96cd2a0cc292f356"
     },
     {
       "name": "busy",
@@ -78,7 +78,7 @@
         "coldMarginWidth": 0
       },
       "ticks": 300,
-      "worldHash": "fa6179a044a8c5b2"
+      "worldHash": "4193b56ccd78a9f2"
     },
     {
       "name": "disease",
@@ -98,7 +98,7 @@
         "diseaseSeedRate": 0.01
       },
       "ticks": 300,
-      "worldHash": "7c8d0e132ee848ed"
+      "worldHash": "becabd1508ec1eed"
     },
     {
       "name": "sprint-store",
@@ -106,7 +106,7 @@
         "sprintStoreEnabled": true
       },
       "ticks": 300,
-      "worldHash": "bb5bba0f13545556"
+      "worldHash": "96cd2a0cc292f356"
     }
   ]
 }

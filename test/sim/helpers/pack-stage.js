@@ -4,7 +4,7 @@
 import { OUTPUT_COUNT, OUTPUT_INDEX } from '../../../js/sim/brain-layout.js';
 import { signalAll } from '../../../js/sim/calls.js';
 import { ENERGY_SOURCE, addEnergy } from '../../../js/sim/energy.js';
-import { HEARD_FROM_STRIDE } from '../../../js/sim/agent-arrays.js';
+import { EFFECT, raiseOn } from '../../../js/sim/effects.js';
 import { FORAGER, PREDATOR, feedPairs, stage } from './bite-stage.js';
 import { addAgent, rebuild, senseWorld } from './sense-world.js';
 
@@ -75,9 +75,8 @@ export function chase(over = {}) {
         { x: 110, spec: FORAGER, energy: 8 },
     ]);
     const [caller, killer, prey] = slots;
-    w['effect.rallied.stacks'][killer] = 1;
+    raiseOn(w, killer, EFFECT.RALLIED, caller);
     w['effect.hoarse.stacks'][caller] = 2;
-    w.heardFrom.set([caller, w.genomeId[caller], 0], killer * HEARD_FROM_STRIDE + 3);
     return { w, caller, killer, prey };
 }
 

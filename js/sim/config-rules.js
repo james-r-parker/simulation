@@ -156,6 +156,7 @@ export const FEATURE_RULES = {
     rallyThrust: num(0),
     rallyBurn: num(0),
     rallyTicks: int(1),
+    rallyCreditVersion: int(2, 2),
     answeredBite: num(0),
     answeredTicks: int(1),
     hoarseFactor: num(1),

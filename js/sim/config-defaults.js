@@ -257,6 +257,7 @@ export const DEFAULTS = deepFreeze({
     rallyThrust: 0.1, // status-effects T10: the thrust and sprint boost a `rallied` stack adds, times the body's nerve; 0 is off
     rallyBurn: 4, // status-effects T10: the passive cost and heat gain a `rallied` stack adds, times the body's nerve; 0 is off
     rallyTicks: 120, // status-effects T10: ticks a `rallied` stack lasts, and how recent the caller's bite must be for an `answered` kill
+    rallyCreditVersion: 2, // status-effects T19a: the rule that names the caller a rally is credited to; 2 is the last caller whose call gave a stack, and the only one there is (1 named the last caller heard)
     answeredBite: 0, // status-effects T10: the bite energy an `answered` stack adds (biteEnergy x (1 + answeredBite x stacks)); 0 is off
     answeredTicks: 120, // status-effects T10: ticks an `answered` stack lasts
     hoarseFactor: 1, // status-effects T10: a call costs this much more for each `hoarse` stack (cost x factor^stacks); 1 is off, 2 doubles

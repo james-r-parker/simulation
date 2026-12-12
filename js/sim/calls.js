@@ -194,7 +194,7 @@ function fireCalls(world) {
 
 /**
  * Records the call in `callScratch` against one hearer when it is within the caller's radius times the hearer's
- * `hearing` lane, keeping the loudest call: its loudness is `1 - d / (radius x hearing)` times the call's strength.
+ * `hearing` lane, telling `world.onHeard` of it when a diagnostic set one, and keeping the loudest call: its loudness is `1 - d / (radius x hearing)` times the call's strength.
  * @param {World} world the world
  * @param {number} hearer the other agent
  * @returns {void}
@@ -212,7 +212,10 @@ function hearOne(world, hearer) {
         return;
     }
     const loudness = Math.fround((1 - d / radius) * strength);
-    noteHeard(world, hearer, loudness);
+    const result = noteHeard(world, hearer, loudness);
+    if (world.onHeard !== null) {
+        world.onHeard(hearer, loudness, result);
+    }
     const row = hearer * HEARD_STRIDE + offset;
     if (loudness > world.heard[row]) {
         world.heard[row] = loudness;

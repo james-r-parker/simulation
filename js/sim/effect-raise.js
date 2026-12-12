@@ -2,6 +2,7 @@
 // `applyEffect` (effect-appliers.js) and the fade pass (effects.js, for an effect that hands over to another when it ends)
 // share. Each keeps `world.effectLive[row]`, the slots holding a stack of the row, so the fade pass skips an empty row. It takes the effect readers as an argument, so it imports nothing of the registry. Allocates nothing, no RNG.
 
+import { CREDIT_STRIDE } from './agent-arrays.js';
 import { EVENT, EVENT_TYPE, pushEvent } from './events.js';
 
 /** @typedef {import('./effects.js').EffectSystem} EffectSystem */
@@ -39,10 +40,39 @@ function pushApplied(world, slot, gained) {
 }
 
 /**
+ * Notes the body whose raise was accepted as the one the slot's live stacks are credited to.
+ * @param {any} world the world
+ * @param {string | undefined} credit the effect's credit array, undefined for an effect that credits nobody
+ * @param {number} slot the agent slot
+ * @param {number} source the slot that raised the effect
+ * @returns {void}
+ */
+function setCredit(world, credit, slot, source) {
+    if (credit !== undefined) {
+        world[credit][slot * CREDIT_STRIDE] = source;
+        world[credit][slot * CREDIT_STRIDE + 1] = world.genomeId[source];
+    }
+}
+
+/**
+ * Forgets who a slot's stacks are credited to, once its last stack is gone.
+ * @param {any} world the world
+ * @param {string | undefined} credit the effect's credit array, undefined for an effect that credits nobody
+ * @param {number} slot the agent slot
+ * @returns {void}
+ */
+export function clearCredit(world, credit, slot) {
+    if (credit !== undefined) {
+        world[credit].fill(0, slot * CREDIT_STRIDE, (slot + 1) * CREDIT_STRIDE);
+    }
+}
+
+/**
  * Raises a `stacks` effect by one stack on a slot, up to its `maxStacks`; a stack past the cap is dropped
  * (`EFFECT_CAPPED`). A `ticks` effect restarts its timer (its length times the `by` lane of the body, when it names one);
  * an `every` effect starts its clock only when it had no stack; a `held` effect's applier keeps its own clock. Pushes
- * `EFFECT_APPLIED` for a stack gained.
+ * `EFFECT_APPLIED` for a stack gained, and credits its source when the effect keeps one (`credit`); a dropped stack
+ * changes neither the timer nor the credit.
  * @param {EffectSystem} system the effect readers the world was allocated with
  * @param {any} world the world
  * @param {number} slot the agent slot
@@ -69,6 +99,7 @@ export function raiseEffect(system, world, slot, cause) {
         world.effectLive[row] += 1;
     }
     stacks[slot] += 1;
+    setCredit(world, def.credit, slot, source);
     GAINED.effect = effect;
     GAINED.stacks = stacks[slot];
     GAINED.source = source;
@@ -118,6 +149,7 @@ export function dropStack(system, world, slot, effect) {
     if (stacks[slot] === 0) {
         world.effectTicks[row][slot] = 0;
         world.effectLive[row] -= 1;
+        clearCredit(world, system.list[effect].credit, slot);
     }
     return true;
 }
