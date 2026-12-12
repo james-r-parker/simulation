@@ -128,10 +128,11 @@ Plans. Nothing built; do not read these as descriptions of the code.
 - [Seasonal movement](seasonal-movement.md) - Phase 1 T1 and T2 built (#343) and the T5 baseline run (`E142`, 32 floor-on seeds, in Baseline). T3 (`scripts/season-map.mjs`) and T6 (the sim-notes diagnosis a... _(validated f5c7880, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md))_
 - [Visible condition and feeding grounds](visible-condition.md) - Read energy and food density at a glance _(validated 5994f86, 2026-12-12)_ _(depends on [life-stories.md](life-stories.md), [crisp-renderer.md](crisp-renderer.md))_
 
-## Reference (5)
+## Reference (6)
 
 Not designs of the simulation - audits, research, learnings and guides.
 
+- [Dev cycle](dev-cycle.md) - friction met while building the 2026-12-12 batch, with its cost and a proposed fix. The coordinator turns the accepted rows into tasks before the batch PR opens
 - [Headless sim core - implementation contracts](headless-sim-core-contracts.md) - exact rules for building [headless-sim-core.md](headless-sim-core.md); that doc carries the status, phases and tasks
 - [Legacy audit](legacy-audit.md) - defects and inefficiencies in the legacy app (`js/*.js`), by file and symbol, each with the doc that removes it
 - [Metrics](metrics.md) - the 457 eval metrics of a live report, generated from `js/evo/metric-registry/`: 181 verified, 273 unverified, 3 deprecated
