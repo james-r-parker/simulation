@@ -28,6 +28,9 @@ describe('runChaseLosers', () => {
         expect(out.biteCostVerdicts).toHaveLength(3);
         expect(out.jawVerdicts).toHaveLength(4);
         expect(lines.filter((l) => /^A7-(inherits|recoils|pays|reach)( |:)/.test(l))).toHaveLength(4);
+        expect(out.contrastVerdict).toBe('no verdict');
+        expect(lines.filter((l) => /^B1-start( |:)/.test(l))).toHaveLength(1);
+        expect(lines.filter((l) => /^ {2}hunter budget lives: .* every band reconciled$/.test(l))).toHaveLength(1);
         expect(lines.filter((l) => /^A6-(miss|hold|explains)( |:)/.test(l))).toHaveLength(3);
         expect(lines.filter((l) => /^\s*bite-cost split check:/.test(l))).toHaveLength(2);
         expect(lines.filter((l) => /^A5-(small|target|parent)( |:)/.test(l))).toHaveLength(3);

@@ -33,7 +33,15 @@ import {
     settleBiteCost,
     snapshotBiteCostFeed,
 } from './bite-cost-world.mjs';
+import {
+    budgetBrain,
+    budgetPhases,
+    createBudgetFeed,
+    finishBudgets,
+    readBudgetTick,
+} from './chase-losers-budget-world.mjs';
 import { championStrikes, createJawFeed, readJawHunter } from './chase-losers-empty-jaw-world.mjs';
+import { contrastOf } from './chase-losers-match.mjs';
 import { runHooked } from './chase-losers-run.mjs';
 import { afterStart, observeScan, forEachLifeEvent, hookChases } from './starved-hunters-world.mjs';
 
@@ -193,23 +201,32 @@ function snapshotAll(c, w) {
 }
 
 /**
- * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`) the bite-kick reading (`kicks`), the bite-cost split (`biteCost`) and the empty-jaw reading (`jaw`).
+ * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`) the bite-kick reading (`kicks`), the bite-cost split (`biteCost`), the empty-jaw reading (`jaw`) and the matched budget contrast (`contrast`).
  * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
  * @returns {{starved: import('./chase-losers.mjs').Group, lived: import('./chase-losers.mjs').Group,
  *   worldExposure: import('./chase-losers.mjs').Exposure, starvedExposure: import('./chase-losers.mjs').Exposure,
  *   lives: {starved: number, lived: number}, ledger: import('./energy-ledger.mjs').LedgerReading,
  *   kicks: import('./bite-kicks.mjs').KickReading, biteCost: import('./bite-cost.mjs').BiteReading,
- *   jaw: import('./chase-losers-empty-jaw.mjs').JawSeed}} the reading
+ *   jaw: import('./chase-losers-empty-jaw.mjs').JawSeed, contrast: import('./chase-losers-match.mjs').SeedContrast}} the reading
+ * @throws {Error} when a hunter's energy budget does not reconcile, naming the seed, tick and genome
  */
 export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
     /** @type {Record<string, any>} */
     let c = {};
+    /** @type {Record<string, any>} */
+    let budget = {};
     const { world, policy } = runHooked(run, (config, observer) => {
         c = createLosersCollector(config, burnIn);
         hookChases(observer, c, noteLoserChase);
+        budget = createBudgetFeed(config, burnIn);
         return {
-            onTick: afterStart(c.before, observer, (w, approach) => observeLosersTick(c, w, approach)),
+            onTick: afterStart(c.before, observer, (w, approach) => {
+                observeLosersTick(c, w, approach);
+                readBudgetTick(budget, w);
+            }),
             afterPhysics: (w) => snapshotAll(c, w),
+            wrapPhases: (phases) => budgetPhases(budget, phases),
+            wrapBrain: (brain) => budgetBrain(budget, brain),
         };
     });
     const { starved, lived, worldExposure, starvedExposure, lives } = c;
@@ -229,5 +246,6 @@ export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
             burnIn,
             strikes: championStrikes({ policy, configOverrides: run.configOverrides }),
         },
+        contrast: contrastOf(finishBudgets(budget)),
     };
 }
