@@ -1,5 +1,36 @@
 # Changelog
 
+## [13.0.0](https://github.com/james-r-parker/simulation/compare/v12.0.0...v13.0.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sim:** the rules hash changes, so archives and saved worlds of the old rules are refused.
+
+### Features
+
+* add the evidence companion to eval:compare (scene-evidence T4) ([ab14907](https://github.com/james-r-parker/simulation/commit/ab14907fd9863954a4a82d9a3a9aaf8c5896a14f))
+* bind each scene headline to its evidence type and limits (scene-evidence T2) ([3f4b021](https://github.com/james-r-parker/simulation/commit/3f4b0216ba2ff3dd172c629f85c23827e1d5f524))
+* contrast starved hunters with matched survivors (T7o) ([b17976a](https://github.com/james-r-parker/simulation/commit/b17976a3d039d4bd5fcf18d4a61ba735a250e6b0))
+* **evo:** family trait cohorts and guard posture diagnostic (body-genes T22c) ([480f789](https://github.com/james-r-parker/simulation/commit/480f7897507cddddfef1ce5653083c0424d25e73))
+* **evo:** reduce heard calls and rally stacks to their own counts (status-effects T19b) ([2586553](https://github.com/james-r-parker/simulation/commit/2586553d6ca5a2c9f4622b8c7bb77dbcc1676962))
+* read whether empty-jaw biting is inherited and pays (T7m) ([4e1b3f6](https://github.com/james-r-parker/simulation/commit/4e1b3f637eae43d52d10964122aa90e0a885d403))
+* reconcile a hunter's energy budget by age band (T7n) ([7650abd](https://github.com/james-r-parker/simulation/commit/7650abd25b30dfb81ae469904406535c7926ee88))
+* show detector activity and observed sign instead of present/absent (scene-evidence T1) ([201b3ab](https://github.com/james-r-parker/simulation/commit/201b3ab1ebcdcd6b24a6c23f039c183379786c8e))
+* show exposure and sensitivity for every detector (scene-evidence T3) ([cd92c05](https://github.com/james-r-parker/simulation/commit/cd92c05c952a4773e0080f51d00aaf4a9db6aed5))
+* **sim:** credit an answered kill to the last caller whose rally was accepted (status-effects T19a) ([c50276b](https://github.com/james-r-parker/simulation/commit/c50276b68f74b65ddc6856da65c36c294b16c3ab))
+* **sim:** report how far a hunt call gets from a live run (status-effects T19c) ([e914e99](https://github.com/james-r-parker/simulation/commit/e914e993e678726e79efcd5cb4e65e9dacf7302d))
+* **traits:** add the menu audit, traits --audit --json (body-genes T22a) ([78df175](https://github.com/james-r-parker/simulation/commit/78df1750678d5b7f48ee223b89b6102db5fd7a29))
+
+
+### Bug Fixes
+
+* **app:** cut reel clips that decode, with the moment's place in them ([8f88d82](https://github.com/james-r-parker/simulation/commit/8f88d82a7fb52ce5675dd87a2081bb132591edc3))
+* **app:** save in reel.json what a rerun of its world needs ([77c2b18](https://github.com/james-r-parker/simulation/commit/77c2b18446aa7087371cde0b6eda9d18fd0254e5))
+* **app:** start a new reel recording for each world ([9bf1c10](https://github.com/james-r-parker/simulation/commit/9bf1c109385d7f38c29e825f56b2d7b08c4f0613))
+* drop the flat rally share as a Phase 6 target and state the headline cap ([1cb90cb](https://github.com/james-r-parker/simulation/commit/1cb90cb6551a18313bdc1f3698627f86105b829d))
+* let the matched contrast reuse a survivor (T7o) ([a1b5af7](https://github.com/james-r-parker/simulation/commit/a1b5af7c23f677b16f8092a989f65eb533b4a19e))
+
 ## [12.0.0](https://github.com/james-r-parker/simulation/compare/v11.0.0...v12.0.0) (2026-12-12)
 
 
