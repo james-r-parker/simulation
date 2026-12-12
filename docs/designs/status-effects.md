@@ -338,7 +338,7 @@ temperature lanes, which are `GROUP.HEAT` since T30.
 
 ### Phase 6 - Applied stacks, hearing and credit
 
-**Targets:** bench.step_ms@500, eval.rally_bite_share
+**Targets:** bench.step_ms@500
 
 Phase 6 runs before Phase 4. T19a to T19e precede the later effects. The contract for `answered` credits the most recent **accepted**
 rally source while the rally is live. A capped call is audible and still counts for hearing. It gains no stack,
