@@ -1,18 +1,23 @@
 // Eval compare: BCa intervals and verdicts between two reports (`npm run eval:compare`).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { compareReports, MIN_EFFECT } from '../js/evo/compare.js';
 import { formatKeepRule, keepRule } from '../js/evo/keep-rule.js';
 import { SHARE_MIN_EFFECT } from '../js/evo/compare-rules.js';
 import { canonicalOptions } from '../js/evo/policy-options.js';
 import { validateReport } from '../js/evo/report.js';
+import { SCENE_BINDINGS, SCENE_GAPS, WORLD_BINDINGS } from '../js/evo/metric-registry/scene-evidence.js';
+import { invalidLine, validateBindings } from '../js/evo/metric-registry/scene-evidence-check.js';
+import { rulesHash } from '../js/sim/config.js';
 import { METRICS } from '../js/evo/metric-registry/index.js';
 import { metricsForRole, ROLES } from '../js/evo/metric-registry/roles.js';
 import { parseFlags } from './lib/cli-args.mjs';
+import { formatEvidence } from './lib/compare-evidence-format.mjs';
+import { buildEvidence } from './lib/compare-evidence.mjs';
 import { splitHeadlines } from './lib/compare-headlines.mjs';
 
 const USAGE =
-    'usage: eval:compare <before.json> <after.json> [--targets <m,...>] [--fail-on-worse] [--allow-config-diff <key,...>] [--allow-seed-diff] [--min-effect <fraction>] [--share-min-effect <fraction>] [--keep-rule] [--role <spec|herd>] [--all] [--json]';
+    'usage: eval:compare <before.json> <after.json> [--targets <m,...>] [--fail-on-worse] [--allow-config-diff <key,...>] [--allow-seed-diff] [--min-effect <fraction>] [--share-min-effect <fraction>] [--keep-rule] [--role <spec|herd>] [--all] [--json] [--evidence-json <file>]';
 
 /**
  * @param {string | undefined} value a comma-separated list
@@ -52,6 +57,39 @@ function roleName(value, flag) {
 }
 
 /**
+ * @param {string | undefined} value a file path
+ * @param {string} flag the flag name
+ * @returns {string} the path
+ */
+function filePath(value, flag) {
+    if (!value) {
+        throw new Error(`${flag} needs a file path\n${USAGE}`);
+    }
+    return value;
+}
+
+/**
+ * @param {string} path a metric's power report, from the repo root
+ * @returns {import('./lib/compare-evidence.mjs').Provenance | null} how it was run
+ */
+function powerReference(path) {
+    const file = fileURLToPath(new URL(`../${path}`, import.meta.url));
+    if (!powerReferences.has(path)) {
+        const report = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+        const read = report && {
+            rulesHash: rulesHash(report.config),
+            ticks: report.ticks,
+            floorTrigger: report.config.floorTrigger ?? null,
+        };
+        powerReferences.set(path, read);
+    }
+    return powerReferences.get(path) ?? null;
+}
+
+/** @type {Map<string, import('./lib/compare-evidence.mjs').Provenance | null>} */
+const powerReferences = new Map();
+
+/**
  * @param {{ rows: any[] }} result the comparison
  * @param {string | null} role a role, or `null` for every row
  * @returns {any[]} the rows of the metrics tagged with the role (a parameterised row `<name>.<suffix>` and a checkpoint row `<name>@<tick>` count)
@@ -69,14 +107,15 @@ export function roleRows({ rows }, role) {
 
 /**
  * @param {string[]} argv command-line arguments after the script name
- * @returns {{ files: string[], targets: string[], failOnWorse: boolean, allowConfigDiff: string[], allowSeedDiff: boolean, minEffect: number, shareMinEffect: number, keepRule: boolean, json: boolean, role: string | null, all: boolean }}
+ * @returns {{ files: string[], targets: string[], failOnWorse: boolean, allowConfigDiff: string[], allowSeedDiff: boolean, minEffect: number, shareMinEffect: number, keepRule: boolean, json: boolean, role: string | null, all: boolean, evidenceJson?: string }}
  *   parsed options
  */
 export function parseArgs(argv) {
     const flagged = argv.filter(
         (arg, i) =>
             arg.startsWith('--') ||
-            (i > 0 && /^--(targets|allow-config-diff|min-effect|share-min-effect|role)$/.test(argv[i - 1])),
+            (i > 0 &&
+                /^--(targets|allow-config-diff|min-effect|share-min-effect|role|evidence-json)$/.test(argv[i - 1])),
     );
     const files = argv.filter((arg) => !flagged.includes(arg));
     const opts = parseFlags(flagged, {
@@ -86,6 +125,7 @@ export function parseArgs(argv) {
             '--min-effect': (value, flag) => ['minEffect', fraction(value, flag)],
             '--share-min-effect': (value, flag) => ['shareMinEffect', fraction(value, flag)],
             '--role': (value, flag) => ['role', roleName(value, flag)],
+            '--evidence-json': (value, flag) => ['evidenceJson', filePath(value, flag)],
         },
         booleanFlags: {
             '--fail-on-worse': 'failOnWorse',
@@ -238,11 +278,49 @@ function render({ args, result, options, keep }) {
 }
 
 /**
+ * The evidence companion, printed after the text output and written to `--evidence-json`; it reads the comparison and
+ * changes nothing in it or in the `--json` document.
  * @param {ReturnType<typeof parseArgs>} args the parsed options
- * @param {{ print: (line: string) => void, error: (line: string) => void }} io the output sinks
+ * @param {{ reports: Record<string, any>[], rows: any[] }} compared the reports and every comparison row
+ * @param {(line: string) => void} print the output sink
+ * @returns {void}
+ */
+function companion(args, { reports: [before, after], rows }, print) {
+    if (args.json && args.evidenceJson === undefined) {
+        return;
+    }
+    const evidence = buildEvidence(before, after, { rows, reference: powerReference });
+    if (args.evidenceJson !== undefined) {
+        writeFileSync(args.evidenceJson, `${JSON.stringify(evidence, null, 2)}\n`);
+    }
+    if (!args.json) {
+        print(['', ...formatEvidence(evidence)].join('\n'));
+    }
+}
+
+/**
+ * @param {ReturnType<typeof parseArgs>} args the parsed options
+ * @param {{ error: (line: string) => void, bindings: import('../js/evo/metric-registry/scene-evidence-check.js').Tables }} io
+ *   the error sink and the binding tables
+ * @returns {boolean} whether the binding tables break their contract, each problem written as `evidence.invalid`
+ */
+function invalidBindings(args, { error, bindings }) {
+    const problems = validateBindings(bindings, METRICS);
+    problems.forEach((problem) => error(invalidLine(problem, args.files.join(' '))));
+    return problems.length > 0;
+}
+
+/**
+ * @param {ReturnType<typeof parseArgs>} args the parsed options
+ * @param {{ print: (line: string) => void, error: (line: string) => void,
+ *   bindings: import('../js/evo/metric-registry/scene-evidence-check.js').Tables }} io the output sinks and the binding
+ *   tables
  * @returns {number} the exit code
  */
-function run(args, { print, error }) {
+function run(args, { print, error, bindings }) {
+    if (invalidBindings(args, { error, bindings })) {
+        return 2;
+    }
     const reports = args.files.map(loadReport);
     const [before, after] = reports;
     const options = optionsOf(reports);
@@ -261,6 +339,7 @@ function run(args, { print, error }) {
     }
     const keep = args.keepRule ? keepRule(before, after) : null;
     print(render({ args, result, options, keep }));
+    companion(args, { reports, rows: full.rows }, print);
     const scope = args.targets.length > 0 ? result.rows.filter((r) => args.targets.includes(r.metric)) : result.rows;
     const worse = scope.some((r) => r.verdict === 'worse') || keep?.worse === true;
     return args.failOnWorse && worse ? 1 : 0;
@@ -268,12 +347,16 @@ function run(args, { print, error }) {
 
 /**
  * @param {string[]} argv command-line arguments after the script name
- * @param {{ print?: (line: string) => void, error?: (line: string) => void }} [io] output sinks
+ * @param {{ print?: (line: string) => void, error?: (line: string) => void,
+ *   bindings?: import('../js/evo/metric-registry/scene-evidence-check.js').Tables }} [io] output sinks and the binding
+ *   tables
  * @returns {number} the process exit code: 0 ok, 1 a worse verdict under `--fail-on-worse`, 2 refused or bad input
  */
-export function main(argv, { print = console.log, error = console.error } = {}) {
+export function main(argv, io = {}) {
+    const { print = console.log, error = console.error } = io;
+    const { bindings = { scenes: SCENE_BINDINGS, gaps: SCENE_GAPS, world: WORLD_BINDINGS } } = io;
     try {
-        return run(parseArgs(argv), { print, error });
+        return run(parseArgs(argv), { print, error, bindings });
     } catch (err) {
         const e = /** @type {Error & { field?: string }} */ (err);
         if (e.field) {
