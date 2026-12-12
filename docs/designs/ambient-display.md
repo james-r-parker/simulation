@@ -1,8 +1,8 @@
 # Ambient display
 
 **Status:** In progress - Phases 1, 3, 5 and 6 are built; Phase 7 (a calm camera) is built except T40 (`perf:browser` at 240 Hz with `?tv=1`, the OLED walk); open: T6, T10b, T11 and T22 need the real GPU with the user watching, and T40 owes a 240 Hz `tv=1` run. Phase 8 verifies playable scene clips and records their world settings.
-**Validated:** e3549629 (2026-11-22)
-**Priority:** 5 - App lead (does not gate training). Phases 1, 3, 5, 6 and most of 7 (director, follow, far-screen look, insights drawer, scene reel, calm camera) are built; remaining work is the real-GPU OLED walks and 240 Hz `?tv=1` run (T6, T10b, T11, T22, T40), then playable, reproducible scene reels (T41 to T44)
+**Validated:** 5994f869 (2026-12-12)
+**Priority:** 2 - App work proceeds independently of training. Finish reproducible clips (T41 to T44), audit ordinary viewing, follow families and test visual cues. Outstanding GPU checks remain open.
 **Depends on:** [crisp-renderer.md](crisp-renderer.md), [continuous-follow.md](continuous-follow.md), [worker-and-renderer.md](worker-and-renderer.md), [pack-worker.md](pack-worker.md)
 
 > Companion to [crisp-renderer.md](crisp-renderer.md), which owns the layers, the models, the clips and the frame budgets, and to [continuous-follow.md](continuous-follow.md), which owns follow as built. This doc owns the unattended experience: what the camera does with nobody at the keyboard, how a life ends on screen, what follow shows, the far-screen look, and the insights drawer.
@@ -13,13 +13,19 @@ The art direction is organisms in deep space: restrained, crisp, not cartoonish.
 
 This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
 
-Own work first: Phases 1 to 8 in order.
+Phase 8 T41 to T44 opens the viewer lane. Run recorder and manifest work while the real-display checks are pending.
+The Phase 7 and 8 hardware readings remain required to close those phases. Step 1 retains its outstanding renderer checks.
+Steps 2 to 4 follow the playable reel in order. Only this app lane moves ahead of world balance.
+A pending display walk never blocks simulation work, throughput or the seven training gates.
 
 | Step | Doc                                                        | Built when                                                                                                                               |
 | ---- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | [worker-and-renderer.md](worker-and-renderer.md)           | Its director tasks (T30, T49 to T52) are built as this lead's Phase 1; the budget measurements and manual walks of Phases 2 and 3 follow |
-| 2    | [mobile-view.md](mobile-view.md)                           | A phone is a second screen; after the TV and desktop experience is right                                                                 |
-| 3    | [deployment-and-community.md](deployment-and-community.md) | The last stage: the release flow is built, the community phases open once the app is worth sharing                                       |
+| 2    | [scene-review.md](scene-review.md)                         | After T41 to T44, before changing the presentation.                                                                                      |
+| 3    | [life-stories.md](life-stories.md)                         | After scene review, extend the inspector and Families tab.                                                                               |
+| 4    | [visible-condition.md](visible-condition.md)               | After life histories, before mobile polish.                                                                                              |
+| 5    | [mobile-view.md](mobile-view.md)                           | A phone is a second screen; after the TV and desktop experience is right                                                                 |
+| 6    | [deployment-and-community.md](deployment-and-community.md) | The last stage: the release flow is built, the community phases open once the app is worth sharing                                       |
 
 ## Measured on 2026-11-20
 

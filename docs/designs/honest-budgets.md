@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phases 1, 2 and 4 are built; Phase 3 is parked on E176 and Phase 5 on E178. Phase 6: diagnostics built, `killGorgeShare` 0.4 adopted (E179, T37), and the closed birth bite (T41, T42, E193) is falsified: the keep rule reads `WORSE` on catches (-49%), code reverted. T36a is not run; the T39 screen names no finalist (E189). Next: what refills the strike-at-nothing genes (E190, E192).
 **Validated:** 390acd9a (2026-11-18)
-**Scheduled by:** [world-balance.md](world-balance.md) step 1 - no task is actionable until a fair chase gives recruitment something to keep: Phases 3 and 5 are parked on the keep rule and Phase 6 names no finalist (E179, E189)
+**Scheduled by:** [world-balance.md](world-balance.md) step 2 - no task is actionable until a fair chase gives recruitment something to keep: Phases 3 and 5 are parked on the keep rule and Phase 6 names no finalist (E179, E189)
 **Depends on:** [metric-trust.md](metric-trust.md)
 
 The rules this doc enforces ([principles.md](../principles.md)): selection rule 1 (luck is not skill), rule 3 (mating

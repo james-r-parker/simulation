@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phases 1 to 5 are built: the eat choice is the default on `main` (E159 to E164, E173) and `grazeThrust` 0.6 is the default from season 10 (E171, E172); the `eval.deliberate_food_share` Done bar is still missed (0.43 to 0.35) and the Chromium golden hashes are open. A forager eats only while it holds the bite, grazing and a full store slow it, and a strike at nothing costs.
 **Validated:** e2455f2f (2026-11-11)
-**Scheduled by:** [world-balance.md](world-balance.md) step 3 - built and the default; two Done bars missed are re-read, then the doc closes
+**Scheduled by:** [world-balance.md](world-balance.md) step 4 - built and the default; two Done bars missed are re-read, then the doc closes
 **Depends on:** [metric-trust.md](metric-trust.md), [low-density-edge.md](low-density-edge.md) (T12, the purpose guard `scripts/heat-guard.mjs`)
 
 The rules this doc enforces ([principles.md](../principles.md)): selection rule 1 (skill, not luck, feeds a line), the

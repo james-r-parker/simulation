@@ -2,7 +2,7 @@
 
 **Status:** Proposed - Phase 1 instruments built (T1 to T3, #343) and the T4 baseline run (`E143`, 16 floor-on seeds, in Baseline): no call on any seed, and the audience a call would reach is about 3 prey. The forced-call diagnosis (T5 to T7) is open; Phase 2 adds three default-off switches, Phase 3 judges them, Phase 4 adopts or deletes; none is built beyond the `alarmOnSight` controller.
 **Validated:** f5c7880 (2026-11-07)
-**Scheduled by:** [world-balance.md](world-balance.md) step 8 - the Call, or don't scene is absent; a call needs prey near kin and a hunter that can bite
+**Scheduled by:** [world-balance.md](world-balance.md) step 9 - the Call, or don't scene is absent; a call needs prey near kin and a hunter that can bite
 **Depends on:** [realistic-keepers.md](realistic-keepers.md), [refuge.md](refuge.md)
 
 > Companion note: senses-and-motor.md row R9 (recruitment to food, a food call that kin follow) is handed here (2026-12-01); it waits on calls that evolve at all (E286) and on food-place-memory.md.
