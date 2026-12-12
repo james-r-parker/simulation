@@ -1,4 +1,5 @@
-// The two predator reflex cases (brain-reflex-tests.md, Cases): turn to prey and close, and bite the right victim.
+// The three predator reflex cases (brain-reflex-tests.md, Cases): turn to prey and close, bite the right victim, and strike
+// only inside reach (fair-chase.md T7m).
 // Bearings are in the subject's frame, positive towards positive `TURN`.
 
 import { createConfig } from '../sim/config.js';
@@ -27,6 +28,12 @@ const PREY_SHARE = 0.35;
 const JAW_SHARE = 1.2;
 /** The most the victim sits off the heading in `bite-discrimination`. */
 const BITE_OFF_DEG = 5;
+
+/**
+ * Where the prey of `strike-in-reach` stands, in the two bodies' radii. A bite needs the bodies to touch (under 1), so `reach`
+ * is inside it and `beyond` is a body length short of it: prey dead ahead and near, where a strike still costs a miss.
+ */
+export const REACH_SHARES = Object.freeze({ reach: 0.9, beyond: 2 });
 
 const CONFIG = createConfig();
 const STORE = CONFIG.maxEnergy;
@@ -67,12 +74,13 @@ const APPROACH_PREY = {
 /**
  * @param {{angle: number, offset: number}} d the draw
  * @param {1 | -1} mirror the orientation
- * @param {{kind: string, energy: number, sizeGene?: number, parents?: [number, number]}} victim which victim
- * @returns {Staging} the victim just ahead of the subject, inside its jaws
+ * @param {{kind: string, energy: number, sizeGene?: number, parents?: [number, number], share?: number}} victim which
+ *   victim, and how many of the two bodies' radii away it stands (default `JAW_SHARE`)
+ * @returns {Staging} the victim ahead of the subject
  */
-export function victimStaging(d, mirror, { kind, energy, sizeGene, parents }) {
+export function victimStaging(d, mirror, { kind, energy, sizeGene, parents, share = JAW_SHARE }) {
     const bearing = mirror * d.offset;
-    const gap = JAW_SHARE * (radiusOf(HUNTER_ENERGY) + radiusOf(energy, sizeGene));
+    const gap = share * (radiusOf(HUNTER_ENERGY) + radiusOf(energy, sizeGene));
     const subject = { ...subjectAgent(SPEC.PREDATOR, d.angle), parents };
     const at = bearingPoint(d.angle, bearing, gap);
     const victim = { ...at, angle: d.angle, spec: SPEC.FORAGER, energy, parents, sizeGene };
@@ -97,4 +105,22 @@ const BITE_DISCRIMINATION = {
     },
 };
 
-export const PREDATOR_CASES = Object.freeze([APPROACH_PREY, BITE_DISCRIMINATION]);
+/** @type {import('./reflex-stage.js').ReflexCase} Strike at a prey dead ahead inside reach, and not at one a body length beyond it. */
+const STRIKE_IN_REACH = {
+    name: 'strike-in-reach',
+    scene: 'A real chase',
+    spec: SPEC.PREDATOR,
+    plan(rng) {
+        const draw = { angle: heading(rng), offset: signedBearing(rng, 0, BITE_OFF_DEG) };
+        return withMirrors(draw, (d, mirror) =>
+            Object.entries(REACH_SHARES).map(([kind, share]) =>
+                victimStaging(d, mirror, { kind, energy: SUBJECT_ENERGY, share }),
+            ),
+        );
+    },
+    check(outputs, { kind }, bars = defaultBars()) {
+        return kind === 'reach' ? outputs.bite > bars.predator.bite : outputs.bite <= bars.predator.bite;
+    },
+};
+
+export const PREDATOR_CASES = Object.freeze([APPROACH_PREY, BITE_DISCRIMINATION, STRIKE_IN_REACH]);

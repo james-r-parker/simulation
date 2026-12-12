@@ -26,6 +26,8 @@ describe('runChaseLosers', () => {
         expect(out.ledgerVerdicts).toHaveLength(3);
         expect(out.kickVerdicts).toHaveLength(3);
         expect(out.biteCostVerdicts).toHaveLength(3);
+        expect(out.jawVerdicts).toHaveLength(4);
+        expect(lines.filter((l) => /^A7-(inherits|recoils|pays|reach)( |:)/.test(l))).toHaveLength(4);
         expect(lines.filter((l) => /^A6-(miss|hold|explains)( |:)/.test(l))).toHaveLength(3);
         expect(lines.filter((l) => /^\s*bite-cost split check:/.test(l))).toHaveLength(2);
         expect(lines.filter((l) => /^A5-(small|target|parent)( |:)/.test(l))).toHaveLength(3);
@@ -34,6 +36,7 @@ describe('runChaseLosers', () => {
         expect(lines.some((l) => l.startsWith('pooled over 1 seeds'))).toBe(true);
         const json = JSON.parse(readFileSync(file, 'utf8'));
         expect(json.starved.chases).toHaveLength(4);
+        expect(json.seeds.map((/** @type {any} */ s) => [s.seed, s.jaw.endTick])).toEqual([[1, 30]]);
         expect(json.kicks.check).toHaveProperty('matched');
         expect([json.kicks.starved.bites, json.kicks.lived.sums].map((a) => a.length)).toEqual([4, 48]);
         expect(json.biteCost.starved.sums).toHaveLength(24);

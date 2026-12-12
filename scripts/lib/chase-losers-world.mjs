@@ -33,7 +33,9 @@ import {
     settleBiteCost,
     snapshotBiteCostFeed,
 } from './bite-cost-world.mjs';
-import { afterStart, observeScan, forEachLifeEvent, hookChases, runHeadless } from './starved-hunters-world.mjs';
+import { championStrikes, createJawFeed, readJawHunter } from './chase-losers-empty-jaw-world.mjs';
+import { runHooked } from './chase-losers-run.mjs';
+import { afterStart, observeScan, forEachLifeEvent, hookChases } from './starved-hunters-world.mjs';
 
 const IDLE = 0;
 
@@ -54,6 +56,7 @@ export function createLosersCollector(config, burnIn) {
         ledger: createLedgerFeed(config, burnIn),
         kicks: createKickFeed(config, burnIn),
         biteCost: createBiteCostFeed(config),
+        jaw: createJawFeed(),
         rings: createOpeningRings(config.maxAgents),
         before: new Uint8Array(config.maxAgents),
         isLived: new Uint8Array(config.maxAgents),
@@ -159,6 +162,7 @@ function readHunter(c, world, approach, slot) {
     if (c.ledger.read[slot] === 1) {
         readBiteCostHunter(c.biteCost, world, { slot, landed: c.kicks.count[slot] > 0 });
     }
+    readJawHunter(c.jaw, world, { slot, landed: c.kicks.count[slot], recoilBefore: c.biteCost.recoilSnap[slot] });
     if (c.isLived[slot] === 0 && world.ageTicks[slot] >= c.juvenileTicks) {
         c.isLived[slot] = 1;
         foldChases(c.lived, c.chases[slot]);
@@ -189,23 +193,24 @@ function snapshotAll(c, w) {
 }
 
 /**
- * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`) the bite-kick reading (`kicks`) and the bite-cost split (`biteCost`).
+ * Runs one seed headless and returns the groups, the exposures, the lives counted and the energy-ledger reading (`ledger`) the bite-kick reading (`kicks`), the bite-cost split (`biteCost`) and the empty-jaw reading (`jaw`).
  * @param {{seed: number, ticks: number, configOverrides?: Record<string, any>, policy?: string, burnIn?: number}} options the run
  * @returns {{starved: import('./chase-losers.mjs').Group, lived: import('./chase-losers.mjs').Group,
  *   worldExposure: import('./chase-losers.mjs').Exposure, starvedExposure: import('./chase-losers.mjs').Exposure,
  *   lives: {starved: number, lived: number}, ledger: import('./energy-ledger.mjs').LedgerReading,
- *   kicks: import('./bite-kicks.mjs').KickReading, biteCost: import('./bite-cost.mjs').BiteReading}} the reading
+ *   kicks: import('./bite-kicks.mjs').KickReading, biteCost: import('./bite-cost.mjs').BiteReading,
+ *   jaw: import('./chase-losers-empty-jaw.mjs').JawSeed}} the reading
  */
 export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
     /** @type {Record<string, any>} */
     let c = {};
-    runHeadless(run, (config, observer) => {
+    const { world, policy } = runHooked(run, (config, observer) => {
         c = createLosersCollector(config, burnIn);
         hookChases(observer, c, noteLoserChase);
-        const reader = afterStart(c.before, observer, (world, approach) => observeLosersTick(c, world, approach));
-        return Object.assign(reader, {
-            afterPhysics: (/** @type {Record<string, any>} */ w) => snapshotAll(c, w),
-        });
+        return {
+            onTick: afterStart(c.before, observer, (w, approach) => observeLosersTick(c, w, approach)),
+            afterPhysics: (w) => snapshotAll(c, w),
+        };
     });
     const { starved, lived, worldExposure, starvedExposure, lives } = c;
     return {
@@ -217,5 +222,12 @@ export function collectLosers({ burnIn = BURN_IN_TICKS, ...run }) {
         ledger: { starved: c.ledger.starved, lived: c.ledger.lived },
         biteCost: { starved: c.biteCost.starved, lived: c.biteCost.lived },
         kicks: { starved: c.kicks.starved, lived: c.kicks.lived, check: c.kicks.check },
+        jaw: {
+            lives: [...c.jaw.values()],
+            endTick: world.tick,
+            juvenileTicks: c.juvenileTicks,
+            burnIn,
+            strikes: championStrikes({ policy, configOverrides: run.configOverrides }),
+        },
     };
 }

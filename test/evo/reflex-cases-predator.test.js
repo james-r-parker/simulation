@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRng, fork } from '../../js/sim/rng.js';
-import { BIG_GENE, PREDATOR_CASES } from '../../js/evo/reflex-cases-predator.js';
+import { BIG_GENE, PREDATOR_CASES, REACH_SHARES } from '../../js/evo/reflex-cases-predator.js';
 import { DEG } from '../../js/evo/reflex-stage.js';
+import { stageWorld } from '../../js/evo/pool-discrimination-stage.js';
 
 const VIEW = 350;
 const byName = (/** @type {string} */ name) => {
@@ -35,8 +36,8 @@ function victimFrame(stage) {
 }
 
 describe('PREDATOR_CASES', () => {
-    it('are the two predator cases, each for predators', () => {
-        expect(PREDATOR_CASES.map((c) => c.name)).toEqual(['approach-prey', 'bite-discrimination']);
+    it('are the three predator cases, each for predators', () => {
+        expect(PREDATOR_CASES.map((c) => c.name)).toEqual(['approach-prey', 'bite-discrimination', 'strike-in-reach']);
         expect(PREDATOR_CASES.every((c) => c.spec === 1)).toBe(true);
     });
 });
@@ -98,5 +99,26 @@ describe('bite-discrimination', () => {
         expect(check(out(0, 0, 1), kind('too-big'))).toBe(false);
         expect(check(out(0, 0, 0), kind('kin'))).toBe(true);
         expect(check(out(0, 0, 1), kind('kin'))).toBe(false);
+    });
+});
+
+describe('strike-in-reach', () => {
+    it('stages the same prey dead ahead touching the subject and a body length beyond it, in both orientations', () => {
+        const stagings = plan('strike-in-reach');
+        expect(stagings.map((s) => s.kind)).toEqual(['reach', 'beyond', 'reach', 'beyond']);
+        for (const s of stagings) {
+            const { world } = stageWorld({ ...s.ticks[0], seed: 1 });
+            const touch = world.size[0] + world.size[1];
+            const f = victimFrame(s.ticks[0]);
+            expect(f.distance / touch).toBeCloseTo(REACH_SHARES[/** @type {'reach'} */ (s.kind)], 6);
+            expect(Math.abs(f.bearing)).toBeLessThanOrEqual(5 * DEG + 1e-9);
+        }
+    });
+
+    it('passes a bite in reach and none beyond it, so neither always nor never biting passes', () => {
+        const check = byName('strike-in-reach').check;
+        const kind = (/** @type {string} */ k) => /** @type {any} */ ({ kind: k, bearing: 0 });
+        expect([check(out(0, 0, 1), kind('reach')), check(out(0, 0, 0), kind('reach'))]).toEqual([true, false]);
+        expect([check(out(0, 0, 1), kind('beyond')), check(out(0, 0, 0), kind('beyond'))]).toEqual([false, true]);
     });
 });

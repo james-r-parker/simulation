@@ -25,6 +25,20 @@ function holdTheBite(world, slot) {
     }
 }
 
+/** A prey dead ahead at least this near is touching the subject in `strike-in-reach` (touching reads about 0.94, a body length off about 0.77). */
+const REACH_NEARNESS = 0.85;
+
+/**
+ * Strikes at a prey inside reach only.
+ * @param {Record<string, any>} world the world
+ * @param {number} slot the agent
+ * @returns {void}
+ */
+function strikeInReach(world, slot) {
+    const k = closeOnPrey(world, slot);
+    setOutput(world, slot, OUTPUT_INDEX.BITE, k >= 0 && nearness(world, slot, k) >= REACH_NEARNESS ? 1 : 0);
+}
+
 /**
  * @param {Record<string, any>} world the world
  * @param {number} slot the agent
@@ -77,6 +91,7 @@ function mateWhenReady(world, slot) {
 const BEHAVIOURS = Object.freeze({
     'sprint-on-prey': sprintOnPrey,
     'hold-the-bite': holdTheBite,
+    'strike-in-reach': strikeInReach,
     'call-on-threat': callOnThreat,
     'turn-to-alarm': onAlarm(1),
     'flee-on-alarm': onAlarm(-1),
