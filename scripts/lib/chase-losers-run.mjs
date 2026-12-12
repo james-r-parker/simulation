@@ -8,26 +8,34 @@ import { createConfig } from '../../js/sim/config.js';
 import { createSimLog } from '../../js/sim/log.js';
 import { createRng, fork } from '../../js/sim/rng.js';
 import { createWorld } from '../../js/sim/spawn.js';
-import { step, STEP_PHASES } from '../../js/sim/step.js';
+import { step } from '../../js/sim/step.js';
 import { feedPolicy } from './feed-policy.mjs';
 
 /** @typedef {(world: Record<string, any>) => void} WorldHook */
-/** @typedef {{onTick: WorldHook, afterPhysics: WorldHook}} RunHooks what a reader does after each tick (and the start) and after each physics phase */
+/** @typedef {Readonly<Record<string, (world: any, policy: any) => void>>} Phases phase overrides of `step` */
+/**
+ * @typedef {object} RunHooks what a reader does in a run
+ * @property {WorldHook} onTick called on the world at the start and after each tick
+ * @property {WorldHook} afterPhysics called after each physics phase
+ * @property {(phases: Phases) => Phases} [wrapPhases] wraps the phase overrides the run steps with; it may not change what the world does
+ * @property {(brain: Record<string, any>) => Record<string, any>} [wrapBrain] wraps the policy's brain hooks, under the same rule
+ */
 
 /**
- * @param {Readonly<Record<string, (world: any, policy: any) => void>>} phases the observer's phase overrides
+ * @param {Phases} phases the observer's phase overrides, which hold the physics phase
  * @param {RunHooks} hooks the reader's hooks
- * @returns {Readonly<Record<string, (world: any, policy: any) => void>>} the overrides with the hooks called at their points
+ * @returns {Phases} the overrides with the hooks called at their points
  */
 function hookedPhases(phases, hooks) {
-    const physics = phases.physics ?? STEP_PHASES.find((phase) => phase.name === 'physics')?.run;
-    return Object.freeze({
+    const { physics } = phases;
+    const hooked = Object.freeze({
         ...phases,
         physics(/** @type {any} */ world, /** @type {any} */ policy) {
             physics(world, policy);
             hooks.afterPhysics(world);
         },
     });
+    return hooks.wrapPhases?.(hooked) ?? hooked;
 }
 
 /**
@@ -38,16 +46,17 @@ function hookedPhases(phases, hooks) {
 export function runHooked({ seed, ticks, configOverrides = {}, policy = LIVE_POLICY }, start) {
     const config = createConfig({ ...configOverrides, seed });
     const observer = createObserver(config, fork(createRng(config.seed), 'eval'));
-    const log = createSimLog(() => {}, { level: 'error' });
+    const log = createSimLog(console.error, { level: 'error' });
     const full = getPolicy(policy).create({ config, log, observer });
     const run = { policy: full, observer };
-    const world = createWorld(config, full.brain);
     const hooks = start(config, observer);
+    const brain = hooks.wrapBrain?.(full.brain) ?? full.brain;
+    const world = createWorld(config, /** @type {any} */ (brain));
     const phases = hookedPhases(observerPhases(observer), hooks);
     feedPolicy(run, world);
     hooks.onTick(world);
     for (let t = 0; t < ticks; t++) {
-        step(world, full.brain, phases);
+        step(world, brain, phases);
         feedPolicy(run, world);
         hooks.onTick(world);
     }
