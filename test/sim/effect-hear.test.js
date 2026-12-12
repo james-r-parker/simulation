@@ -3,8 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { CH_THREAT, OUTPUT_COUNT, OUTPUT_INDEX } from '../../js/sim/brain-layout.js';
 import { ENERGY_SOURCE, addEnergy } from '../../js/sim/energy.js';
-import { EFFECT, effectFactor, liveOf } from '../../js/sim/effects.js';
-import { HEARD_FROM_STRIDE } from '../../js/sim/agent-arrays.js';
+import { EFFECT, effectFactor, fadeEffects, liveOf } from '../../js/sim/effects.js';
+import { noteAnswered } from '../../js/sim/effect-social.js';
+import { freeAgent } from '../../js/sim/world.js';
+import { CREDIT_STRIDE, HEARD_FROM_STRIDE } from '../../js/sim/agent-arrays.js';
 import { FORAGER, PREDATOR } from './helpers/bite-stage.js';
 import { hold, pack, stacks, tick } from './helpers/pack-stage.js';
 import { addAgent } from './helpers/sense-world.js';
@@ -223,5 +225,142 @@ describe('the call bookkeeping at neutral numbers (status-effects T28)', () => {
         hold(alone, 0, OUTPUT_INDEX.HUNT);
         tick(alone);
         expect(stacks(alone, 0, 'hoarse')).toBe(1);
+    });
+});
+
+/** The slots of `twoParents`. */
+const A = 0;
+const CHILD = 1;
+
+/**
+ * @param {Record<string, any>} [over] config overrides
+ * @returns {{w: any, b: number, victim: number}} `pack` with a second parent B at x 650, which calls cost nothing, and a
+ *   far forager for the child to kill; both callers hold two `hoarse` stacks, so an answer is seen to take one off
+ */
+function twoParents(over = {}) {
+    const w = pack({ huntCallCost: 0, answeredBite: 0.1, ...over });
+    const b = addAgent(w, 650, 500, 20);
+    w.spec[b] = PREDATOR;
+    addEnergy(w, b, 100, ENERGY_SOURCE.INITIAL);
+    w.parentB[CHILD] = w.genomeId[b];
+    const victim = addAgent(w, 1500, 900, 20);
+    w.spec[victim] = FORAGER;
+    w['effect.hoarse.stacks'][A] = 2;
+    w['effect.hoarse.stacks'][b] = 2;
+    return { w, b, victim };
+}
+
+/**
+ * Runs the signal phase to `until`, each caller holding `HUNT` only on its own ticks.
+ * @param {any} w the world
+ * @param {Record<number, number[]>} calls the callers by slot, each with the ticks it calls on
+ * @param {number} until the tick to stop before
+ * @returns {void}
+ */
+function callOn(w, calls, until) {
+    while (w.tick < until) {
+        for (const [slot, ticks] of Object.entries(calls)) {
+            w.outputs[Number(slot) * OUTPUT_COUNT + OUTPUT_INDEX.HUNT] = ticks.includes(w.tick) ? 1 : 0;
+        }
+        tick(w);
+    }
+}
+
+/**
+ * The child kills the victim, which `biter` bit the tick before.
+ * @param {any} w the world
+ * @param {number} biter the previous biter
+ * @param {number} victim the victim
+ * @returns {{answered: number, hoarse: number}} what the kill gave the biter
+ */
+function killAfter(w, biter, victim) {
+    w.prevBiter[victim] = w.genomeId[biter];
+    w.prevBiteTick[victim] = w.tick - 1;
+    noteAnswered(w, CHILD, victim);
+    return { answered: stacks(w, biter, 'answered'), hoarse: stacks(w, biter, 'hoarse') };
+}
+
+const CREDITED = { answered: 1, hoarse: 1 };
+const REFUSED = { answered: 0, hoarse: 2 };
+
+describe('the caller a rally is credited to (status-effects T19a)', () => {
+    it('does not credit a caller whose call the cap refused, which adds no stack and leaves the timer alone', () => {
+        const { w, b, victim } = twoParents();
+        callOn(w, { [A]: [0, 10, 20] }, 21);
+        expect(stacks(w, CHILD, 'rallied')).toBe(3);
+        w['effect.rallied.ticks'][CHILD] = 77;
+        callOn(w, { [b]: [21] }, 22);
+        expect([stacks(w, CHILD, 'rallied'), w['effect.rallied.ticks'][CHILD]]).toEqual([3, 77]);
+        expect(stacks(w, b, 'hoarse')).toBe(2); // the capped call was still heard: an unheard one adds a stack
+        expect(killAfter(w, b, victim)).toEqual(REFUSED);
+        expect(killAfter(w, A, victim)).toEqual(CREDITED);
+    });
+
+    it('credits the later of two callers whose calls were both accepted, and not the earlier', () => {
+        const { w, b, victim } = twoParents();
+        callOn(w, { [A]: [0], [b]: [5] }, 6);
+        expect(stacks(w, CHILD, 'rallied')).toBe(2);
+        expect(killAfter(w, A, victim)).toEqual(REFUSED);
+        expect(killAfter(w, b, victim)).toEqual(CREDITED);
+    });
+
+    it('credits the caller that took the last free stack when two call in one tick', () => {
+        const { w, b, victim } = twoParents();
+        callOn(w, { [A]: [0, 10, 20], [b]: [20] }, 21);
+        expect(stacks(w, CHILD, 'rallied')).toBe(3);
+        expect(killAfter(w, b, victim)).toEqual(REFUSED);
+        expect(killAfter(w, A, victim)).toEqual(CREDITED);
+    });
+
+    it('keeps the credit when the capped call reaches the hearer once for each hash cell it covers', () => {
+        const { w, b, victim } = twoParents();
+        w.x[CHILD] = 695;
+        callOn(w, { [A]: [0, 10, 20], [b]: [21] }, 22);
+        expect(stacks(w, CHILD, 'rallied')).toBe(3);
+        expect(killAfter(w, b, victim)).toEqual(REFUSED);
+        expect(killAfter(w, A, victim)).toEqual(CREDITED);
+    });
+
+    it('credits nobody once the last accepted caller is dead or its slot holds another body', () => {
+        for (const replaced of [false, true]) {
+            const { w, b, victim } = twoParents();
+            callOn(w, { [b]: [0], [A]: [5] }, 6);
+            freeAgent(w, A);
+            if (replaced) {
+                expect(addAgent(w, 500, 500, 20)).toBe(A);
+                w.genomeId[A] = 999;
+            }
+            expect(killAfter(w, A, victim).answered, `replaced ${replaced}`).toBe(0);
+            expect(killAfter(w, b, victim), `replaced ${replaced}`).toEqual(REFUSED);
+        }
+    });
+
+    it('forgets the caller when the rally expires or the hearer dies, and then credits nobody', () => {
+        const { w, victim } = twoParents({ rallyTicks: 2 });
+        const credit = () => [...w.ralliedBy.subarray(CHILD * CREDIT_STRIDE, (CHILD + 1) * CREDIT_STRIDE)];
+        callOn(w, { [A]: [0] }, 1);
+        expect(credit()).toEqual([A, w.genomeId[A]]);
+        fadeEffects(w);
+        expect(credit()).toEqual([A, w.genomeId[A]]);
+        fadeEffects(w);
+        expect(stacks(w, CHILD, 'rallied')).toBe(0);
+        expect(credit()).toEqual([0, 0]);
+        expect(killAfter(w, A, victim)).toEqual(REFUSED);
+        callOn(w, { [A]: [20] }, 21);
+        expect(credit()).toEqual([A, w.genomeId[A]]);
+        freeAgent(w, CHILD);
+        expect(credit()).toEqual([0, 0]);
+    });
+
+    it('travels with the per-slot rows: a world restored from them pays the same caller', () => {
+        const { w, b, victim } = twoParents();
+        callOn(w, { [A]: [0, 10, 20], [b]: [21] }, 22);
+        const restored = twoParents().w;
+        restored.tick = w.tick;
+        w.agentRows.forEach((/** @type {any} */ rows, /** @type {number} */ i) => {
+            restored.agentRows[i].array.set(rows.array);
+        });
+        expect(killAfter(restored, b, victim)).toEqual(REFUSED);
+        expect(killAfter(restored, A, victim)).toEqual(CREDITED);
     });
 });

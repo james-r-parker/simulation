@@ -1,9 +1,10 @@
 // The effects a heard call raises (docs/designs/status-effects.md, "The social effects"): `hearOne` (js/sim/calls.js) calls
 // `noteHeard` for each hearer that a call reaches. A hunt call a kin hunter hears at or above `hearThreshold` rallies it; an
 // alarm that a caller with a threat on its rays gave alerts a non-hunter. A hearer gains a stack once per call, on the tick
-// the call starts: `world.heardFrom` keeps, for each half, the last call that gave the hearer a stack (the caller's slot
-// and genome id, and the tick the call began), and a call it already holds is not counted again. The same row tells
-// `noteAnswered` (js/sim/effect-social.js) which caller rallied a hunter. Allocates nothing, no RNG.
+// the call starts: `world.heardFrom` keeps, for each half, the last call the hearer noted (the caller's slot
+// and genome id, and the tick the call began), and a call it already holds is not counted again. The row
+// is hearing only: which caller a rally is credited to is `world.ralliedBy`, written by the raise that gains a stack
+// (js/sim/effect-raise.js), so a call the cap refuses is heard but takes no credit. Allocates nothing, no RNG.
 
 import { HEARD_FROM_STRIDE } from './agent-arrays.js';
 import { EFFECT, raiseOn } from './effects.js';
@@ -17,7 +18,7 @@ export const ALARM_FROM = 0;
 export const HUNT_FROM = 3;
 
 /**
- * Notes a call as the last one that gave the hearer a stack, on the tick the call starts only: a call is counted once, not
+ * Notes a call as the last one the hearer heard, whether or not it can take a stack, on the tick the call starts only: a call is counted once, not
  * once a tick, however many live calls the hearer is in range of (`heardFrom` keeps just the last call, so comparing it
  * against a call that is still running would see a new one every tick), and once however many hash cells the hearer's body
  * covers (a repeat of the call this tick is not counted). A hearer that comes into range later hears the call

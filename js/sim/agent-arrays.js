@@ -9,6 +9,9 @@ import { EFFECTS } from './effect-list.js';
 /** Numbers per slot in `world.heardFrom`: for the alarm and then the hunt half, the caller's slot, its genome id and the tick its call began. */
 export const HEARD_FROM_STRIDE = 6;
 
+/** Numbers per slot in `world.ralliedBy`: the slot and genome id of the caller whose call gave the body its last `rallied` stack. */
+export const CREDIT_STRIDE = 2;
+
 /** Floats per slot in `world.heard`: alarm loudness, `ux`, `uy`, hunt loudness, `ux`, `uy`. */
 export const HEARD_STRIDE = 6;
 
@@ -97,6 +100,7 @@ const FIXED_ROWS = [
     [Uint16Array, 'smokeTimer', 1, hashedAt(39)],
     [Float32Array, 'heard', HEARD_STRIDE, hashedAt(40)],
     [Uint32Array, 'heardFrom', HEARD_FROM_STRIDE, { hashed: 'effects' }],
+    [Uint32Array, 'ralliedBy', CREDIT_STRIDE, { hashed: 'effects' }],
     [Uint8Array, 'callHeard', 2, { hashed: false, excuse: CALL_HEARD }],
 ];
 
@@ -183,7 +187,7 @@ export const OPTIONAL_AGENT_ARRAYS = Object.freeze(
     ENTRIES.filter((entry) => entry.hashed === 'optional').map((e) => e.name),
 );
 
-/** The names `hashEffectRows` hashes, after the optional arrays and only with a social effect on: the stored stacks and `heardFrom`. */
+/** The names `hashEffectRows` hashes, after the optional arrays and only with a social effect on: the stored stacks, `heardFrom` and `ralliedBy`. */
 export const EFFECT_AGENT_ARRAYS = Object.freeze(
     ENTRIES.filter((entry) => entry.hashed === 'effects').map((e) => e.name),
 );

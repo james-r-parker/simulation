@@ -3,7 +3,7 @@ import { createArchive, nextClone, offer, selectParent } from '../../js/evo/arch
 import { ARCHIVE_VERSION, decodeArchive, encodeArchive } from '../../js/evo/archive-codec.js';
 import { descriptorV1, descriptorV7 } from '../../js/evo/descriptors.js';
 import { brainLayout } from '../../js/sim/brain-layout.js';
-import { createConfig } from '../../js/sim/config.js';
+import { createConfig, rulesHash } from '../../js/sim/config.js';
 import { createSimLog } from '../../js/sim/log.js';
 import { createRng, nextGaussian } from '../../js/sim/rng.js';
 
@@ -118,6 +118,12 @@ describe('archive codec', () => {
             ['GenomeRejected', 'error', 'archive.layout.inputCount', 179],
         ]);
         expect(records[1].expected).toBe(brainLayout(config).inputCount);
+    });
+
+    it('rejects an archive of a world from before the rally credit rule, by its rulesHash', () => {
+        const before = Object.fromEntries(Object.entries(config).filter(([key]) => key !== 'rallyCreditVersion'));
+        const json = { ...viaText(encodeArchive(makeArchive(), config)), rulesHash: rulesHash(before) };
+        expect(() => decodeArchive(json, config)).toThrow(/rulesHash/);
     });
 
     it('rejects an unknown specialisation', () => {
