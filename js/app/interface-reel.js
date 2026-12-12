@@ -14,6 +14,15 @@ export const COLLECTING = `collecting the first ${BEFORE_MS / 1000} s`;
 const NO_SIGNAL = 'no live signal';
 
 /**
+ * @param {import('./reel.js').Clip} clip a clip
+ * @returns {string} its tick, its score and where in it the moment is
+ */
+function clipStatus({ tick, score, atMs }) {
+    const at = atMs === undefined ? '' : `, ${Math.round(atMs / 1000)} s into the clip`;
+    return `tick ${tick}, ${score} in 10 s${at}`;
+}
+
+/**
  * @param {readonly {id: string, name: string, signal: string | null, genomeId: number, x: number, y: number,
  *   seen: boolean}[]} rows the scene rows (`sceneRows`)
  * @param {(scene: string) => import('./reel.js').Clip | null} clipOf the reel's best clip of a scene
@@ -28,7 +37,7 @@ export function reelTiles(rows, clipOf, collecting = false) {
         if (row.signal === null) {
             status = NO_SIGNAL;
         } else if (clip !== null) {
-            status = `tick ${clip.tick}, ${clip.score} in 10 s`;
+            status = clipStatus(clip);
         }
         const live = row.seen ? { kind: 'reel', name: row.name, genomeId: row.genomeId, x: row.x, y: row.y } : null;
         return { id: row.id, name: row.name, status, url: clip?.url ?? null, live };

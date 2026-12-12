@@ -27,9 +27,10 @@ export function reelPageUrl(base, { seed, policy, config }) {
 
 /**
  * @param {{seed: number, ticks: number, policy: string, configFile: string | null, tick: number,
- *   clips: {scene: string, tick: number, score: number, name: string}[], recording: boolean}} run what ran and what
+ *   clips: {scene: string, tick: number, score: number, name: string, atMs: number}[], recording: boolean}} run what ran and what
  *   the page held at the end
- * @returns {Record<string, any>} the `reel.json` content: the run, and one entry per clip (scene, tick, score, file)
+ * @returns {Record<string, any>} the `reel.json` content: the run, and one entry per clip (scene, tick, score, file, and `atMs`,
+ *   where in the file the moment is)
  */
 export function reelManifest({ seed, ticks, policy, configFile, tick, clips, recording }) {
     return {
@@ -39,7 +40,7 @@ export function reelManifest({ seed, ticks, policy, configFile, tick, clips, rec
         config: configFile,
         endTick: tick,
         recording,
-        clips: clips.map(({ scene, tick: at, score, name }) => ({ scene, tick: at, score, file: name })),
+        clips: clips.map(({ scene, tick: at, score, name, atMs }) => ({ scene, tick: at, score, file: name, atMs })),
     };
 }
 

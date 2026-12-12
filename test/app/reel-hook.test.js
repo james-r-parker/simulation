@@ -3,7 +3,16 @@ import { installReelHook } from '../../js/app/reel-hook.js';
 
 /** @returns {any} a reel part with one clip and a recorder that is running */
 function part() {
-    const clip = { scene: 'call', tick: 9, score: 2, genomeId: 4, name: 'call-9.webm', url: 'blob:x', blob: {} };
+    const clip = {
+        scene: 'call',
+        tick: 9,
+        score: 2,
+        genomeId: 4,
+        name: 'call-9.webm',
+        url: 'blob:x',
+        atMs: 7000,
+        blob: {},
+    };
     return { reel: { clips: () => [clip], pending: () => null }, recorder: { running: () => true } };
 }
 
@@ -13,7 +22,7 @@ describe('window.__reel', () => {
         installReelHook(target, part());
         expect(target.__reel.recording()).toBe(true);
         expect(target.__reel.clips()).toEqual([
-            { scene: 'call', tick: 9, score: 2, genomeId: 4, name: 'call-9.webm', url: 'blob:x' },
+            { scene: 'call', tick: 9, score: 2, genomeId: 4, name: 'call-9.webm', url: 'blob:x', atMs: 7000 },
         ]);
     });
 

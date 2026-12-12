@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createReelPart, reelTiles } from '../../js/app/interface-reel.js';
 import { AFTER_MS, BEFORE_MS } from '../../js/app/reel-format.js';
+import { SLICE_MS } from '../../js/app/reel-recorder.js';
 import { NOT_SEEN } from '../../js/app/ui/insights-reel.js';
 import {
     bumpScene,
@@ -12,6 +13,9 @@ import {
 import { PREFS_KEY } from '../../js/app/prefs.js';
 import { byClass } from './helpers/fake-dom.js';
 import { ready, setup } from './helpers/interface-setup.js';
+
+/** Ms after a moment at which its clip is cut. */
+const DUE_MS = AFTER_MS + SLICE_MS;
 
 /** A fake `MediaRecorder` that hands over one chunk when started, and more when told. */
 class FakeRecorder {
@@ -75,6 +79,14 @@ describe('the reel tiles', () => {
         expect(tile).toMatchObject({ status: 'tick 10, 3 in 10 s', url: 'blob:c' });
     });
 
+    it('say where in its clip the moment is', () => {
+        const scenes = createSceneCounters();
+        resetSceneCounters(scenes, ready);
+        const clip = /** @type {any} */ ({ tick: 10, score: 3, url: 'blob:c', atMs: 8400 });
+        const tiles = reelTiles(sceneRows(scenes, 10), () => clip);
+        expect(tiles.find((t) => t.id === 'call')?.status).toBe('tick 10, 3 in 10 s, 8 s into the clip');
+    });
+
     it('say a new world is collecting its first pre-roll, for every scene that could get a clip', () => {
         const scenes = createSceneCounters();
         resetSceneCounters(scenes, ready);
@@ -98,8 +110,8 @@ describe('the reel part', () => {
         bumpScene(p.scenes, SCENE_AT.call, { tick: 5, genome: 6, x: 0, y: 0 });
         p.reel.tick(20);
         expect(p.reel.reel.pending()?.framing).toEqual({ x: 3, y: 4, zoom: 2, followId: 8 });
-        p.clock.ms = BEFORE_MS + AFTER_MS;
-        p.reel.tick(20 + AFTER_MS);
+        p.clock.ms = BEFORE_MS + DUE_MS;
+        p.reel.tick(20 + DUE_MS);
         expect(p.reel.reel.clipOf('call')?.tick).toBe(5);
         expect(p.followed).toEqual([]);
     });
@@ -147,7 +159,7 @@ describe('the reel part', () => {
         bumpScene(p.scenes, SCENE_AT.call, { tick: 5, genome: 6, x: 0, y: 0 });
         p.reel.tick(p.clock.ms);
         FakeRecorder.made[1].emit('new;');
-        p.clock.ms += AFTER_MS;
+        p.clock.ms += DUE_MS;
         p.reel.tick(p.clock.ms);
         expect(await p.reel.reel.clipOf('call')?.blob.text()).toBe('head2;new;');
     });

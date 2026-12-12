@@ -12,7 +12,7 @@ const POLL_MS = 100;
  * @typedef {object} PageReel
  * @property {number} tick the tick the world reached
  * @property {boolean} recording whether the page's recorder ran (false: the browser cannot record)
- * @property {{scene: string, tick: number, score: number, genomeId: number, name: string, base64: string}[]} clips the
+ * @property {{scene: string, tick: number, score: number, genomeId: number, name: string, atMs: number, base64: string}[]} clips the
  *   best clip of each scene seen, with its bytes
  */
 

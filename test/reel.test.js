@@ -8,7 +8,9 @@ vi.mock('../scripts/lib/reel-page.mjs', () => ({
     collectReel: vi.fn(async () => ({
         tick: 2050,
         recording: true,
-        clips: [{ scene: 'chase', tick: 1900, score: 4, genomeId: 3, name: 'chase-1900.webm', base64: 'AQID' }],
+        clips: [
+            { scene: 'chase', tick: 1900, score: 4, genomeId: 3, name: 'chase-1900.webm', atMs: 7000, base64: 'AQID' },
+        ],
     })),
 }));
 
@@ -105,7 +107,7 @@ describe('runReel', () => {
             ticks: 2000,
             endTick: 2050,
             recording: true,
-            clips: [{ scene: 'chase', tick: 1900, score: 4, file: 'chase-1900.webm' }],
+            clips: [{ scene: 'chase', tick: 1900, score: 4, file: 'chase-1900.webm', atMs: 7000 }],
         });
         expect([...readFileSync(join(out, 'chase-1900.webm'))]).toEqual([1, 2, 3]);
     });

@@ -31,7 +31,7 @@ describe('reelPageUrl', () => {
 
 describe('reelManifest', () => {
     it('lists each clip as scene, tick, score and file', () => {
-        const clips = [{ scene: 'call', tick: 9, score: 2, name: 'call-9.webm', genomeId: 1, base64: 'x' }];
+        const clips = [{ scene: 'call', tick: 9, score: 2, name: 'call-9.webm', atMs: 7000, genomeId: 1, base64: 'x' }];
         expect(
             reelManifest({ seed: 1, ticks: 100, policy: 'p', configFile: 'c.json', tick: 120, clips, recording: true }),
         ).toEqual({
@@ -41,7 +41,7 @@ describe('reelManifest', () => {
             config: 'c.json',
             endTick: 120,
             recording: true,
-            clips: [{ scene: 'call', tick: 9, score: 2, file: 'call-9.webm' }],
+            clips: [{ scene: 'call', tick: 9, score: 2, file: 'call-9.webm', atMs: 7000 }],
         });
     });
 });
