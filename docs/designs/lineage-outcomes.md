@@ -1,9 +1,9 @@
 # Family survival and habitat recovery
 
 **Status:** Proposed - Track three generations and basin occupancy.
-**Validated:** 5994f869 (2026-12-12)
+**Validated:** 5146f198 (2026-12-12)
 **Scheduled by:** [world-balance.md](world-balance.md) step 1 - After gate 4, before the next balance screen.
-**Depends on:** [fair-chase.md](fair-chase.md) gate 4 only, [natural-selection.md](natural-selection.md) heritage counters
+**Depends on:** [fair-chase.md](fair-chase.md) gate 4 only, [body-genes.md](body-genes.md) T22c, [natural-selection.md](natural-selection.md) heritage counters
 
 ### Phase 1 - Track three generations and basin occupancy
 
@@ -28,6 +28,7 @@ Count child maturity by one interval and at least one mature offspring of that c
 Count a shared grandchild once per ancestor even through two parents. Retain dead ancestors through the horizon.
 Record death before maturity as failure and insufficient follow-up as censored.
 
+Join the T22c trait rows from [body-genes.md](body-genes.md) by seed, checkpoint, birth serial and spec. Reject mismatched rules.
 Group by role, source and within-seed maternal pre-transfer energy quartile (equal values share the lower rank).
 Report child starting energy, maturity fraction, mature descendant fraction and counts.
 Alongside `eval.skill_heritability` show the fraction reaching ten meals. For those pairs compare deliberate meal
@@ -66,7 +67,7 @@ herd count alone. Compare with `eval.basin_recolonisations` and explain mismatch
 | #   | Task                                                                                                                                                                                | Nature      | Depends on |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
 | T1  | Implement serial mapping and the cohort reducer with hand-counted pedigree tests including a dead grandparent.                                                                      | [judgement] | -          |
-| T2  | Compute group counts and shifted comparison. Test ties, constant shares, duplicate paths and censored births.                                                                       | [judgement] | T1         |
+| T2  | Join trait rows and test missing and conflicting keys. Compute group counts and shifted comparison. Test ties, constant shares, duplicate paths and censored births.                | [judgement] | T1         |
 | T3  | Implement the basin state machine. Test a transient empty spell, assisted return and final loss in test/evo/basin-episodes.test.js.                                                 | [judgement] | T2         |
 | T4  | Wire CLI and document flags in docs/commands.md. Test bad input and identical seeded reports in test/lineage-outcomes.slow.test.js.                                                 | [judgement] | T3         |
 | T5  | Add a naive chronological reference in the slow test and require exact event and denominator agreement on two short worlds.                                                         | [judgement] | T4         |

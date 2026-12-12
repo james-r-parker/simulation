@@ -1,11 +1,13 @@
 # Body genes
 
 **Status:** In progress - Phases 1, 2, 5 and 7 built and reviewed. Phase 3 built and reviewed (T19, 2026-11-27; T16 timed 2026-11-28, `bench.step_ms@500` +6.5% with the held bench, inside the bar): T15 (E275) read `fat-only` `WORSE` on hunter catches, so T18b keeps the spans at 0, and T18 adopted `step5-e.json` as the defaults (breaking, season 12 rulesHash `4110c4d043dd1658`).
-**Validated:** 549bf6e1 (2026-11-27)
-**Scheduled by:** [fair-chase.md](fair-chase.md) step 1 - Phase 3 chooses and screens the trait spans and paired cost exponents with the calculator before adoption and training
-**Depends on:** [fair-chase.md](fair-chase.md)
+**Validated:** 5146f198 (2026-12-12)
+**Scheduled by:** [fair-chase.md](fair-chase.md) step 1 - audit active class differences and dormant spans before widening menus.
+**Depends on:** [fair-chase.md](fair-chase.md) adopted Phase 1 defaults only for Phase 8
 
-Today a genome holds four trait genes (`TRAIT_INDEX` in `js/sim/brain-layout.js`: `SIZE`, `VISION`, `CHILD_SHARE`, `LEARN`), each moving its trait by at most 30% through `traitValue` in `js/sim/traits.js`, the same for every specialisation. Every other body number is a global config key (`maxVelocity`, `maxThrust`, the temperature bands, `fatSlowShare`, `sprintCost`, ...) or a per-spec multiplier no gene reaches. Genes shape how an agent thinks and hardly at all how it is built.
+The [registry](../../js/sim/body-traits.js) holds 18 entries. All five default menus vary size, vision and
+childShare at span 0.3. The learn reader consumes the raw gene. The other 14 spans are zero.
+[Class bases](../../js/sim/config-spec-rules.js) still differ. A cost coefficient alone cannot activate a zero span.
 
 This doc keeps the five specialisations (`SPECIALISATION_KEYS` in `js/sim/config-spec-rules.js`) and gives them a body that genes can change. A spec's table holds its values (speed, thrust, heat, fat, burn, size); a spec's gene menu names which traits its genes may shift and by how much; each heritable trait is paired with a cost, so no gene is free. The existing four genes are the first menu entries. Thirteen brain inputs let an agent read what bodies physically show (size, speed, whether they are closing, and how much of the view a kind fills), so a hunter can pick the small, the slow and the spent and avoid what is large.
 
@@ -430,6 +432,56 @@ reads the caster's size and velocity again each ray. The sense kernel already ho
 | ----- | ---------- | ---------------------------------------------------------- |
 | G     | T52 to T55 | Haiku for T52, Opus for T53 (Rust), Sonnet for T54 and T55 |
 
+### Phase 8 - Active menu audit
+
+**Targets:** none - offline class fixtures and diagnostic exports only
+
+Phase 8 runs before the unbuilt work in Phases 4 and 6. T22a to T22d run without trained champions. Extend [traits.mjs](../../scripts/traits.mjs) with
+`--audit --json <path>`. Emit schema 1, rulesHash, config, spec and trait, raw or span, base, applied lane
+at gene zero and both configured clamp endpoints, cost lane delta, and gate or cap that masks a change.
+Distinguish disabled, raw, fixed by class, varying, and varying with no measured lane delta.
+Use [spanTable and applyTraits](../../js/sim/body-traits.js) on fresh slots for every point.
+Show indirect costs separately from explicit exponents. For instance a zero sizeTurn removes the added turn cost
+but says nothing about the existing energy cost. Keep the generated default trait table stable.
+
+| Spec       | Matched encounter                                    | Report both sides                                   |
+| ---------- | ---------------------------------------------------- | --------------------------------------------------- |
+| Forager    | Same route to a depleted patch and its replacement   | First deliberate intake and travel burn             |
+| Predator   | Same prey heading and range at low and full reserves | Contact margin, miss cost and time to next meal     |
+| Reproducer | Same pre-birth energy and partner                    | Child starting energy and parent's remaining energy |
+| Scout      | Target between base and extended vision range        | First sighting and standing loss before contact     |
+| Defender   | Same attacker at shove range and just outside        | Prevented bites, stagger duration and movement cost |
+
+T22b also pins two sensitivity checks in the role fixtures. Use `npm run role:budget -- --model <file>`
+with one override per file unless the row explicitly crosses two factors. Keep the arena and world hashes separate.
+
+- In `predator:living` vary catchShare alone across 0.25, 0.30 and 0.35. With the current default model
+  the net energy per chase rounds to -47.6, -12.3 and +23.0. Require increasing net and a sign change.
+  Report break-even by interpolation within the bracketing interval. Return unbracketed outside it.
+  Compare the same hunt outcome definition and age band before applying the threshold to live hunters.
+- In `defender:predator` cross guardPosture side and between with reactionTicks 0, 2 and 5.
+  At two ticks the side fixture loses the caller on tick 27 and the between fixture intercepts on tick 15.
+  Assert the caller's fate separately from smoke timing. Report the frequency of each posture at threat onset
+  before tuning defender speed. Classify between when the defender centre projects onto the segment joining
+  hunter and caller and lies within one defender radius of that segment. Exclude zero-length segments.
+  For multiple kin defenders count one encounter and take the closest to the segment, breaking ties by genome id.
+  Add posture counts to the T22c diagnostic with missing encounters marked unavailable.
+
+Use the installed role fixtures in `test/evo/role-metrics*.slow.test.js`. Pin seed 1, initial state, action trace
+and a 1000-tick horizon per pair. Report unreachable outcomes as censored. Vary one expressed trait at a time,
+then cross size and vision at both extremes. Verify zero-span mutations leave the lanes unchanged.
+A scripted advantage demonstrates capacity only. For live evidence pair [scene-genes.js](../../js/evo/scene-genes.js)
+within-spec gene and expressed spread with [lineage-outcomes.md](lineage-outcomes.md) after that reader lands.
+Report family medians within spec, checkpoint and basin, with family and body counts. Exclude singletons from
+within-family spread. Compare between-family variance to the same bodies assigned cyclically to sorted family
+slots after ordering by birth serial. Label this a descriptive control. Never treat population-wide
+`eval.trait_spread` as evidence of a new trait or use unexpressed gene variation as a phenotype.
+
+Keep the E275 fat-only block closed. A future menu proposal names one role, one existing latent trait,
+one predicted scene and its cost. Run the role calculator before a screen. Reject a candidate that wins
+every tested encounter with no measured cost. Log `trait.masked` with spec, trait and lane in the audit JSON.
+No defaults, archive, RNG or hot path change in the audit. Document flags in [commands.md](../commands.md).
+
 ## Decisions
 
 | Decision                                                                                                                                               | Holds because                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -641,6 +693,15 @@ decision on how wide a menu must be: `eval.gene_edge_share` of the screen (E-BG-
 The body sense in the sense kernel pays for itself. The same run shows the phases Phase 5 of [status-effects.md](status-effects.md) owns still above the bar against ab0b1833 (lifecycle@500 +22.9%, physics@500 +13.7%).
 
 **As built in T55.** Review of T42 to T46, T51 and T53 against `js/sim/body-lanes.js`, `write_body` in `wasm/src/sense.rs`, `senseLoss` in `js/sim/energy.js`, `js/sim/traits.js` and the `js/evo` normalisers: nothing blocking. The kernel's three lanes equal the naive reference (`test/sim/helpers/body-sense-reference.js`) bit for bit over 8 fuzz seeds, no JS `bodySenseOf` remains beside it, the cost keys are no-ops at 0 (tested), and the per-tick paths allocate nothing. Left open: `visionBySpec`, `turnBySpec` and `maxEnergyBySpec` in `js/sim/world.js` are read by tests only now and can go with their fixtures; T54 is not done.
+
+### Phase 8 - Active menu audit
+
+| #    | Task                                                                                                                                                                                                                                                               | Nature      | Depends on |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ---------- |
+| T22a | Add the menu audit and test raw, zero-span and nonzero cost with no varying lane in test/traits-audit.test.js.                                                                                                                                                     | [judgement] | T22        |
+| T22b | Add the paired role fixtures in test/evo/role-tradeoffs.slow.test.js. Pin the zero-gene control, clamp endpoints and censoring against direct lane reads.                                                                                                          | [judgement] | T22a       |
+| T22c | Export per-spec checkpoint rows from a separate diagnostic reader in js/evo/trait-cohorts.js. Test singleton, mixed-spec families and equal raw variation at unequal spans in test/evo/trait-cohorts.test.js. Leave the future lineage join to the lineage reader. | [judgement] | T22b       |
+| T22d | Fresh review alongside scripts/check.sh. Compare all five menus with npm run traits and confirm the normal eval and rulesHash are unchanged.                                                                                                                       | [judgement] | T22c       |
 
 ## Verification
 

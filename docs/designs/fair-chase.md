@@ -1,8 +1,8 @@
 # Fair chase
 
-**Status:** In progress - Phase 1 and the chase diagnostics through T7l are built. Next are T7m to T7q and the outstanding gate 4 audit findings. T7b waits for the seven gates.
-**Validated:** 5994f869 (2026-12-12)
-**Priority:** 1 - Finish the gate 4 audit and diagnose hunter survival (T7m to T7q) before tuning again. T7b and the trained rung still wait for all seven gates.
+**Status:** In progress - Phase 1 and diagnostics through T7l built. The flag audit reports zero failures with two documented exceptions. Next T7m to T7q and the step 3 measurement checks. T7b still waits for the seven gates.
+**Validated:** 5146f198 (2026-12-12)
+**Priority:** 1 - Diagnose hunter survival and check the measurements before tuning again. The trained rung still waits for all seven gates.
 **Depends on:** [training-stages.md](training-stages.md)
 
 > Companion to [sprint-burst.md](sprint-burst.md), whose Phase 2 specifies the store and whose detectors this doc reads, and to [chase-physics.md](chase-physics.md), which owns heading inertia and terrain. This doc owns the store's build, the per-specialisation drain, and the three-reading judgement. [training-stages.md](training-stages.md) T62 is this doc.
@@ -13,18 +13,22 @@ Scene: **A real chase** ("Bite arc, vision, and sprint are limited"). Selection 
 
 This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
 
-Own work first: Phase 1 (the store and the envelope, built). The order is: step 1 Phase 1 (body and senses) with T7a of this doc, as one chunk; step 2 Phases 1 and 2 (the effects system, every modifier of today moved into it, the social effects neutral); step 3 (the calculator, all five phases) with step 1's Phase 2; the numbers, chosen with the calculator (step 1's Phase 3 and step 2's Phase 3, one screen and one keep-rule pair); metric-noise.md Phase 6 and brain-reflex-tests.md Phase 5 (gates 2 and 3); then T7b and T8 of Phase 2 (the rung), the first training runs, on the arm the budget shows is catchable and learnable; Phase 3 (the world) follows. Steps 4 to 10 are built beside and after this, in order.
+Run T7m to T7q on the adopted bodies. The calculator in [role-budget.md](role-budget.md) is built.
+Steps 1 and 2 start with the class audit and capped-call regression. Step 3 checks the scene evidence
+before the next tuning screen. Resume steps 4 to 9 in order. Work inside those plans that requires
+trained champions remains deferred until the seven gates permit T7b and T8. Phase 3 follows the rung.
 
-| Step | Doc                                          | Built when                                                                                                                                                                                                                                           |
-| ---- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | [body-genes.md](body-genes.md)               | The next chunk: Phase 1 (body and senses: the lane catalogue, the thirteen inputs, the trait system with neutral numbers, one layout version), with T7a of this doc; Phase 2 after step 3's Phase 1; Phase 3 chooses the numbers with the calculator |
-| 2    | [status-effects.md](status-effects.md)       | Straight after step 1's Phase 1: the effects registry, every within-life modifier of today moved into it, and the social effects at neutral numbers; its Phase 3 chooses the numbers with step 1's Phase 3                                           |
-| 4    | [senses-and-motor.md](senses-and-motor.md)   | The chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves                                                                                                                                                      |
-| 5    | [chase-physics.md](chase-physics.md)         | Heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle                                                                                                                                           |
-| 6    | [hunter-practice.md](hunter-practice.md)     | The bite detectors and the within-lifetime gain, read once a hunter can reach its prey                                                                                                                                                               |
-| 7    | [hunter-learning.md](hunter-learning.md)     | The refusal wires and the too-big body, after hunter-practice.md names what a hunter still gets wrong                                                                                                                                                |
-| 8    | [scent-trails.md](scent-trails.md)           | Trail and carrion scent; it builds on stillness.md and on body-priced carcasses                                                                                                                                                                      |
-| 9    | [food-place-memory.md](food-place-memory.md) | After step 8: the patch-return detector first, then the food-place input only if returns read weak; its layout change can share scent-trails.md's                                                                                                    |
+| Step | Doc                                          | Built when                                                                                                                                        |
+| ---- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | [body-genes.md](body-genes.md)               | T22a to T22d compare expressed traits within each role.                                                                                           |
+| 2    | [status-effects.md](status-effects.md)       | T19a to T19e protect rally attribution and account for actual exposure.                                                                           |
+| 3    | [scene-evidence.md](scene-evidence.md)       | Separate detector activity, direct evidence and comparisons before further screens.                                                               |
+| 4    | [senses-and-motor.md](senses-and-motor.md)   | The chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves                                                   |
+| 5    | [chase-physics.md](chase-physics.md)         | Heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle                                        |
+| 6    | [hunter-practice.md](hunter-practice.md)     | The bite detectors and the within-lifetime gain, read once a hunter can reach its prey                                                            |
+| 7    | [hunter-learning.md](hunter-learning.md)     | The refusal wires and the too-big body, after hunter-practice.md names what a hunter still gets wrong                                             |
+| 8    | [scent-trails.md](scent-trails.md)           | Trail and carrion scent; it builds on stillness.md and on body-priced carcasses                                                                   |
+| 9    | [food-place-memory.md](food-place-memory.md) | After step 8: the patch-return detector first, then the food-place input only if returns read weak; its layout change can share scent-trails.md's |
 
 ## Before any training
 
