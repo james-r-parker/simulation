@@ -4,7 +4,8 @@
 // `scene-effects.js`, whose statistics it leaves alone: never fitness and no metric. Reads the world, writes nothing of it.
 
 import { EFFECT, EFFECT_INDEX, SYSTEM, effectFactor } from '../sim/effects.js';
-import { HEARD } from '../sim/effect-hear.js';
+import { HEARD, HUNT_FROM } from '../sim/effect-hear.js';
+import { EVENT, EVENT_STRIDE, EVENT_TICK, EVENT_TYPE, readEvents } from '../sim/events.js';
 import { SHARED } from './scene-effects.js';
 
 /** The open episodes a run can hold at once by default: one per slot of the largest world. */
@@ -308,4 +309,71 @@ export function readExposure(exposure) {
         );
     }
     return { seed, from, valid: overflow === null, overflow, calls, episodes, bodyTicks, effects };
+}
+
+/**
+ * Attaches the reducer to a world: every visit of a live call to a body in range reaches it from then on.
+ * @param {Record<string, any>} exposure the reducer
+ * @param {Record<string, any>} world the world
+ * @returns {void}
+ */
+export function attachExposure(exposure, world) {
+    world.onHeard = (/** @type {number} */ hearer, /** @type {number} */ _loudness, /** @type {number} */ result) => {
+        const [caller, half] = world.callScratch;
+        const hunt = half === HUNT_FROM;
+        const starts = (hunt ? world.huntTimer : world.alarmTimer)[caller] === world.lanes.callTicks[caller];
+        noteHearing(exposure, { tick: world.tick, caller, hearer, kind: hunt ? 'hunt' : 'alarm', starts, result });
+        if (hunt && result === HEARD.GAINED) {
+            noteRallied(exposure, world, hearer);
+        }
+    };
+}
+
+/**
+ * Reduces the step just run on an attached world: its calls and hunter deaths, then its episodes and bodies.
+ * @param {Record<string, any>} exposure the reducer
+ * @param {Record<string, any>} world the world after a step
+ * @returns {void}
+ */
+export function stepExposure(exposure, world) {
+    const { data } = world.events;
+    const count = readEvents(world.events);
+    for (let o = 0; o < count * EVENT_STRIDE; o += EVENT_STRIDE) {
+        if (data[o] === EVENT_TYPE.PACK_CALLED) {
+            noteCallMade(exposure, 'hunt', data[o + EVENT_TICK]);
+        } else if (data[o] === EVENT_TYPE.ALARM_CALLED) {
+            noteCallMade(exposure, 'alarm', data[o + EVENT_TICK]);
+        } else if (data[o] === EVENT_TYPE.HUNTER_LEDGER) {
+            const { GENOME_ID, BITE_GAIN_ENERGY, KILL_ENERGY } = EVENT.HUNTER_LEDGER;
+            noteHunterDied(exposure, data[o + GENOME_ID], data[o + BITE_GAIN_ENERGY] + data[o + KILL_ENERGY]);
+        }
+    }
+    tickExposure(exposure, world);
+}
+
+/**
+ * @param {import('./role-budget-pack.js').PackBudget} pack a pack's budget (`budgetPack`)
+ * @returns {{margin: number, energy: number}} the rallied hunter's catch margin less the lone one's in px, below 0 when the
+ *   effects slow it (`packGain` takes the better hunter, so it reads 0 there), and the extra energy its chase spends
+ */
+export function signedPack(pack) {
+    return { margin: pack.rallied.catchMargin - pack.lone.catchMargin, energy: pack.burn };
+}
+
+/**
+ * Says where a rally fails first, so work goes there and not to its strength.
+ * @param {{calls: {hunt: CallCounts}, effects: Record<string, {changedTicks: number}>}} read the counts (`readExposure`, or
+ *   its sum over seeds)
+ * @param {number} margin the signed pack margin (`signedPack`)
+ * @returns {'call availability' | 'delivery' | 'role budget' | 'none'} no eligible hearer, eligible hearers without a raise, a
+ *   rally that changes its hunter and gains it nothing, or none of them
+ */
+export function weakLink({ calls, effects }, margin) {
+    if (calls.hunt.eligible === 0) {
+        return 'call availability';
+    }
+    if (calls.hunt.applied === 0) {
+        return 'delivery';
+    }
+    return effects.rallied.changedTicks > 0 && margin < 0 ? 'role budget' : 'none';
 }

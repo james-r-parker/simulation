@@ -2,18 +2,28 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+    attachExposure,
     createExposure,
     noteCallMade,
     noteHearing,
     noteHunterDied,
     noteRallied,
     readExposure,
+    signedPack,
+    stepExposure,
     tickExposure,
+    weakLink,
 } from '../../js/evo/effect-exposure.js';
+import { MODEL_DEFAULTS } from '../../js/evo/role-budget-model.js';
+import { budgetPack } from '../../js/evo/role-budget-pack.js';
+import { OUTPUT_INDEX } from '../../js/sim/brain-layout.js';
 import { HEARD } from '../../js/sim/effect-hear.js';
 import { EFFECT, fadeEffects, raiseOn } from '../../js/sim/effects.js';
 import { freeAgent } from '../../js/sim/world.js';
+import { EVENT, EVENT_TYPE, pushEvent } from '../../js/sim/events.js';
+import { preStep5Arena } from '../helpers/pre-step5.js';
 import { allocBody } from '../sim/helpers/body.js';
+import { hold, pack, tick } from '../sim/helpers/pack-stage.js';
 import { smallWorld } from '../sim/helpers/small-world.js';
 
 const PREDATOR = 1;
@@ -217,5 +227,102 @@ describe('body-ticks', () => {
         w.outputs.fill(1); // every body holds BITE, and a non-hunter grazes
         end();
         expect(readExposure(exposure).effects.alert).toEqual({ stackTicks: 1, changedTicks: 1 });
+    });
+});
+
+describe('an attached reducer', () => {
+    /**
+     * @param {any} w the world
+     * @param {any} exposure the reducer
+     * @param {number} ticks how many signal phases to run
+     * @returns {void}
+     */
+    function run(w, exposure, ticks) {
+        for (let t = 0; t < ticks; t++) {
+            w.events.count = 0;
+            tick(w);
+            stepExposure(exposure, w);
+        }
+    }
+
+    it('follows a hunt call from its event to the stack, and counts a hearer on a cell edge once a tick', () => {
+        const w = pack();
+        w.x[1] = 695; // in the hash cells either side of 700
+        const exposure = createExposure({ seed: 1 });
+        attachExposure(exposure, w);
+        hold(w, 0, OUTPUT_INDEX.HUNT);
+        run(w, exposure, 3);
+        const read = readExposure(exposure);
+        expect(read.calls.hunt).toEqual({
+            calls: 1,
+            listens: 3,
+            repeats: 3,
+            inRange: 1,
+            loud: 1,
+            off: 0,
+            eligible: 1,
+            applied: 1,
+            capped: 0,
+        });
+        expect(read.episodes).toEqual({ ...NONE, stacks: 1, arrivals: 1, open: 1 });
+    });
+
+    it('tells an alarm nobody can act on, a call with no strength and a capped raise apart', () => {
+        const alarm = pack();
+        alarm.spec[0] = 0; // a forager calls, with no threat in view
+        const heard = createExposure({ seed: 1 });
+        attachExposure(heard, alarm);
+        hold(alarm, 0, OUTPUT_INDEX.ALARM);
+        run(alarm, heard, 1);
+        expect(readExposure(heard).calls.alarm).toMatchObject({ calls: 1, inRange: 1, loud: 1, eligible: 0 });
+
+        const neutral = pack({ rallyThrust: 0, rallyBurn: 0, answeredBite: 0, hoarseFactor: 1 });
+        const off = createExposure({ seed: 1 });
+        attachExposure(off, neutral);
+        hold(neutral, 0, OUTPUT_INDEX.HUNT);
+        run(neutral, off, 1);
+        expect(readExposure(off).calls.hunt).toMatchObject({ calls: 1, loud: 1, off: 1, eligible: 0 });
+
+        const full = pack({ huntCallCost: 0 });
+        const capped = createExposure({ seed: 1 });
+        attachExposure(capped, full);
+        hold(full, 0, OUTPUT_INDEX.HUNT);
+        run(full, capped, 40); // calls on ticks 0, 10, 20 and 30, and the cap is 3
+        expect(readExposure(capped).calls.hunt).toMatchObject({ calls: 4, eligible: 4, applied: 3, capped: 1 });
+        expect(readExposure(capped).episodes).toEqual({ ...NONE, stacks: 3, arrivals: 1, open: 1 });
+    });
+
+    it('reads a dead hunter from its ledger event', () => {
+        const { w, exposure, slots, rally } = stage();
+        rally(slots[0]);
+        const o = pushEvent(w.events, EVENT_TYPE.HUNTER_LEDGER, w.tick);
+        w.events.data[o + EVENT.HUNTER_LEDGER.GENOME_ID] = w.genomeId[slots[0]];
+        w.events.data[o + EVENT.HUNTER_LEDGER.KILL_ENERGY] = 4;
+        freeAgent(w, slots[0]);
+        stepExposure(exposure, w);
+        expect(readExposure(exposure).episodes).toEqual({ ...NONE, stacks: 1, arrivals: 1, gained: 1 });
+    });
+});
+
+describe('where the rally fails', () => {
+    const read = (/** @type {number} */ eligible, /** @type {number} */ applied, /** @type {number} */ changedTicks) =>
+        /** @type {any} */ ({ calls: { hunt: { eligible, applied } }, effects: { rallied: { changedTicks } } });
+
+    it('names the first link that breaks, and tunes nothing', () => {
+        expect(weakLink(read(0, 0, 0), -5)).toBe('call availability');
+        expect(weakLink(read(3, 0, 0), -5)).toBe('delivery');
+        expect(weakLink(read(3, 2, 9), -5)).toBe('role budget');
+        expect(weakLink(read(3, 2, 9), 5)).toBe('none');
+        expect(weakLink(read(3, 2, 0), -5)).toBe('none');
+    });
+
+    it('reads a planted slower hearer as a negative margin, where packGain reads 0', () => {
+        const config = preStep5Arena({ rallyThrust: 0.1, rallyBurn: 4, woundThrust: 0.1 });
+        const slower = budgetPack(config, MODEL_DEFAULTS, { levels: { rallied: 1, wounded: 3 } });
+        expect(slower.packGain).toBe(0);
+        expect(signedPack(slower).margin).toBeLessThan(0);
+        const rallied = budgetPack(config, MODEL_DEFAULTS);
+        expect(signedPack(rallied)).toEqual({ margin: rallied.packGain, energy: rallied.burn });
+        expect(rallied.packGain).toBeGreaterThan(0);
     });
 });
