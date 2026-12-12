@@ -51,6 +51,10 @@ describe('chase-losers --pool', () => {
         expect(() => readRows([one, write('short.json', { seeds: [rowOf(3, { endTick: 9 })] })])).toThrow(
             /seed 3 ran 9 ticks.*seed 1 ran 200000 ticks/,
         );
+        const before = { ...rowOf(4).contrast, survivors: undefined };
+        expect(() => readRows([write('before.json', { seeds: [{ ...rowOf(4), contrast: before }] })])).toThrow(
+            /seed 4 was paired without survivor reuse/,
+        );
         expect(() => readRows([write('old.json', { lives: {} })])).toThrow(/old\.json holds no seeds/);
     });
 

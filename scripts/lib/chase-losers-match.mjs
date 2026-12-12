@@ -3,15 +3,17 @@
 // started with, the intake one had and the other lacked, and the extra spending by category. Two passes over the same starved lives:
 // `matched` pairs within a birth-energy decile, `anyStart` repeats it without the decile. Pairs never cross a birth source.
 //
-// The order is fixed, so a pairing is a function of the lives alone: starved hunters choose in order of birth tick then genome id, each
-// takes the earliest survivor (the same order) still free, and a survivor is used once a pass. A decile is the tenth of the source's
+// Survivors are few, so one may stand for several starved hunters. The order is fixed, so a pairing is a function of the lives alone: starved
+// hunters choose in order of birth tick then genome id, and each takes the survivor the pass has used least, ties to the earliest in the
+// same order. Reuse adds no replication: the seed is the unit of the verdict, and a seed that leans on too few survivors is not readable
+// (`READABLE.survivors`). So every starved hunter with a survivor in its source and decile is paired. A decile is the tenth of the source's
 // primary lives (starved and alive together) strictly below a birth energy, so equal energies always share one.
 
 import { FATES, INTAKE, residualOf, SPEND, spanOf } from '../../js/evo/hunter-budget.js';
 import { mean } from '../../js/evo/metrics-stats.js';
 
-/** A seed is read only with this many pairs and this share of its starved hunters matched. */
-export const READABLE = Object.freeze({ pairs: 10, retained: 0.5 });
+/** A seed is read only with this many pairs, this share of its starved hunters matched and this many distinct survivors in the matched pass. */
+export const READABLE = Object.freeze({ pairs: 10, retained: 0.5, survivors: 5 });
 const DECILES = 10;
 
 /** @typedef {import('./chase-losers-budget-world.mjs').BudgetLife} BudgetLife */
@@ -36,24 +38,40 @@ export function decilesOf(lives) {
 }
 
 /**
- * Pairs starved lives with survivors, without replacement.
+ * Pairs each starved life with the survivor used least so far, which may be one used before.
  * @param {BudgetLife[]} starved the starved lives
  * @param {BudgetLife[]} alive the survivors
  * @param {(starved: BudgetLife, alive: BudgetLife) => boolean} fits whether two lives may pair
- * @returns {[BudgetLife, BudgetLife][]} the pairs, in the starved lives' order; a life with no free survivor is left out
+ * @returns {[BudgetLife, BudgetLife][]} the pairs, in the starved lives' order; a life no survivor fits is left out
  */
 export function pairUp(starved, alive, fits) {
-    const free = [...alive].sort(inOrder);
+    const pool = [...alive].sort(inOrder).map((life) => ({ life, uses: 0 }));
     /** @type {[BudgetLife, BudgetLife][]} */
     const pairs = [];
     for (const life of [...starved].sort(inOrder)) {
-        const at = free.findIndex((survivor) => fits(life, survivor));
-        if (at >= 0) {
-            pairs.push([life, free[at]]);
-            free.splice(at, 1);
+        const fitting = pool.filter((survivor) => fits(life, survivor.life));
+        if (fitting.length > 0) {
+            const least = fitting.reduce((best, survivor) => (survivor.uses < best.uses ? survivor : best));
+            least.uses += 1;
+            pairs.push([life, least.life]);
         }
     }
     return pairs;
+}
+
+/** @typedef {{distinct: number, most: number}} SurvivorUse how many survivors a pass used, and the most times it used one */
+
+/**
+ * @param {Pair[]} pairs the pairs of a pass
+ * @returns {SurvivorUse} how far they lean on the same survivors (zeros with no pair)
+ */
+export function useOf(pairs) {
+    /** @type {Map<number, number>} */
+    const uses = new Map();
+    for (const { alive } of pairs) {
+        uses.set(alive, (uses.get(alive) ?? 0) + 1);
+    }
+    return { distinct: uses.size, most: Math.max(0, ...uses.values()) };
 }
 
 /**
@@ -147,10 +165,10 @@ function startGap(starved, alive) {
  * @typedef {object} SeedContrast one seed's contrast, as the JSON holds it
  * @property {Record<string, number>} fates the lives by fate (`FATES`); only `starved` and `alive` enter the contrast
  * @property {number} retained the share of the starved hunters the matched pass paired (0 with none)
- * @property {number} ceiling the most it could be: no pass can pair more starved hunters than there are survivors
- * @property {boolean} readable whether the seed has `READABLE.pairs` pairs and `READABLE.retained` of its starved hunters
+ * @property {{matched: SurvivorUse, anyStart: SurvivorUse}} survivors the distinct survivors of each pass and the most times one was used
+ * @property {boolean} readable whether the matched pass meets every bar of `READABLE`
  * @property {{lives: number, gap: number | null}} startGap the birth-energy gap before matching
- * @property {{lives: number, initial: number | null}} unpaired the starved hunters left without a survivor, and their mean birth energy
+ * @property {{lives: number, initial: number | null}} unpaired the starved hunters with no survivor in their source and decile, and their mean birth energy
  * @property {GapSplit | null} matched the mean split of the decile-matched pairs
  * @property {GapSplit | null} anyStart the mean split of the same starved hunters paired without the decile
  * @property {{matched: Pair[], anyStart: Pair[]}} pairs the pairs of each pass
@@ -174,12 +192,16 @@ export function contrastOf(lives) {
     const matched = close.map(([a, b]) => splitGap(a, b));
     const anyStart = pairUp(kept, alive, sameSource).map(([a, b]) => splitGap(a, b));
     const left = starved.filter((life) => !kept.includes(life));
+    const survivors = { matched: useOf(matched), anyStart: useOf(anyStart) };
     const share = (/** @type {number} */ n) => (starved.length === 0 ? 0 : n / starved.length);
     return {
         fates: Object.fromEntries(FATES.map((fate) => [fate, of(fate).length])),
         retained: share(matched.length),
-        ceiling: Math.min(1, share(alive.length)),
-        readable: matched.length >= READABLE.pairs && share(matched.length) >= READABLE.retained,
+        survivors,
+        readable:
+            matched.length >= READABLE.pairs &&
+            share(matched.length) >= READABLE.retained &&
+            survivors.matched.distinct >= READABLE.survivors,
         startGap: startGap(starved, alive),
         unpaired: { lives: left.length, initial: left.length === 0 ? null : mean(left.map((l) => l.initial)) },
         matched: meanSplit(matched),
