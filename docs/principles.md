@@ -161,6 +161,12 @@ User, 2026-10-29.
 - **Detectors are encouraged.** Rewards (fitness or merit terms) for a scene are refused unless the scene is
   impossible otherwise, and then only for a fact the blob can sense.
 
+A reading is not proof by being there. [scene-scorecard.md](scene-scorecard.md) keeps apart what there is to read
+(`nonzero` includes a negative difference), what kind of evidence the headline is (an `event` or a `contrast` can carry
+a claim, a `proxy` alone cannot) and whether a comparison is powered to see a change (the seeds, and the detectable
+change at 64). An unverified detector carries no claim however large its value
+([scene-evidence.md](designs/scene-evidence.md)).
+
 This is how "if it only moves a number, it does not belong" and the `AGENTS.md` rule "a claim carries the
 measurement" hold together: the number is a detector of a scene, never a payment for it. A detector reads the world;
 a reward changes who breeds.

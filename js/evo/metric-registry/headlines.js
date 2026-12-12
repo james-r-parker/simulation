@@ -6,7 +6,7 @@ import { MAX_ABSOLUTE_MDE, isFlat, mdeAgainstBar, metricStatus } from './status.
 
 /** A scene detector null on this share of seeds or more is not live (the scorecard's `NULL_LIMIT`). */
 export const HEADLINE_MAX_NULL_SHARE = 0.5;
-/** The largest detectable change, as a multiple of the metric's own value: a detector that cannot see its own mean halve is no headline. */
+/** The largest detectable change, as a multiple of the metric's own value: exactly 1 passes, above it a detector misses even a change as large as its own mean and is no headline. */
 export const HEADLINE_MAX_RELATIVE_MDE = 1;
 
 /**

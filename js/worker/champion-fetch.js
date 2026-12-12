@@ -1,6 +1,9 @@
 // Gets the champion files `?policy=champions-v1` seeds from, in the worker: `public/champions/v1/index.json` lists them
 // (`npm run train:export` writes it), each is fetched, and `createChampionGate` holds every message behind the load so
-// the host (which builds the policy synchronously) finds the files ready. No DOM; `fetch` is injected.
+// the host (which builds the policy synchronously) finds the files ready. The policy it builds records a hash of what
+// the files held, which `ready` carries so a saved reel names its champion set. No DOM; `fetch` is injected.
+
+import { fnv64Hex, fnv64Init, fnv64String } from '../sim/fnv.js';
 
 /** The directory `npm run train:export -- --out public/champions/v1/` publishes to, as a site path. */
 export const CHAMPIONS_V1_PATH = '/champions/v1/';
@@ -28,6 +31,17 @@ export async function fetchChampionFiles(fetchJson, base) {
         throw new Error(`champions-v1: ${base}index.json lists no champions`);
     }
     return Promise.all(index.champions.map((/** @type {{file: string}} */ entry) => get(entry.file)));
+}
+
+/**
+ * @param {(options: Record<string, any>) => Record<string, any>} create the champion policy's factory
+ * @param {Record<string, any>} options the host's policy options
+ * @param {Record<string, any>[]} files the loaded champion files
+ * @returns {Record<string, any>} the policy seeded from them, with `championsHash`: a hash of their parsed content
+ */
+export function createChampionPolicy(create, options, files) {
+    const championsHash = fnv64Hex(fnv64String(fnv64Init(new Uint32Array(2)), JSON.stringify(files)));
+    return Object.assign(create({ ...options, champions: files }), { championsHash });
 }
 
 /**

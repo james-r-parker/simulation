@@ -85,6 +85,9 @@
         "vite.config.js",
         "wasm/blob-kernels.wasm"
     ],
+    "test/chase-losers-e313.test.js": [
+        "evals/decisions/E313-strike-misses/**"
+    ],
     "test/check-conventions.test.js": [
         "AGENTS.md",
         "README.md",
@@ -654,6 +657,9 @@
         "package.json",
         "scripts/run-detached.sh",
         "scripts/wait-run.sh"
+    ],
+    "test/scene-evidence.slow.test.js": [
+        "evals/power/defaults-floor-on-E305.json"
     ],
     "test/scene-scorecard.test.js": [
         "evals/power/defaults-floor-on-E210.json"

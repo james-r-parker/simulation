@@ -3,9 +3,8 @@
 // allocate nothing and draw no RNG. No effect pays a body for an act: each is raised on the body that suffers or hears it,
 // or on a caller whose call a pack-mate answered with a kill it shared.
 
-import { HEARD_FROM_STRIDE } from './agent-arrays.js';
+import { CREDIT_STRIDE } from './agent-arrays.js';
 import { EVENT, EVENT_TYPE, pushEvent } from './events.js';
-import { HUNT_FROM } from './effect-hear.js';
 import { panicOn, woundOn } from './effect-numbers.js';
 import { dropStack } from './effect-raise.js';
 import { EFFECT, SYSTEM, raiseOn } from './effects.js';
@@ -84,12 +83,12 @@ export function settleCalls(world) {
 /**
  * @param {any} world the world
  * @param {number} biter the rallied hunter that made a kill
- * @returns {number} the slot of the caller that rallied it, -1 when it is not rallied or the caller is gone
+ * @returns {number} the slot of the caller whose call gave it its last `rallied` stack, -1 when it is not rallied or the
+ *   caller is gone
  */
 function rallier(world, biter) {
-    const row = biter * HEARD_FROM_STRIDE + HUNT_FROM;
-    const callerId = world.heardFrom[row + 1];
-    const caller = world.heardFrom[row];
+    const caller = world.ralliedBy[biter * CREDIT_STRIDE];
+    const callerId = world.ralliedBy[biter * CREDIT_STRIDE + 1];
     const rallied = world.effectStacks[SYSTEM.rowOf[EFFECT.RALLIED]][biter];
     if (callerId === 0 || rallied === 0 || world.alive[caller] !== 1 || world.genomeId[caller] !== callerId) {
         return -1;

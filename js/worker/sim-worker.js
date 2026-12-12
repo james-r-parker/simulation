@@ -3,7 +3,13 @@
 // Everything with logic is in sim-host.js; this file only connects it, so it is covered by the browser spec.
 
 import { getPolicy, LIVE_POLICY } from '../evo/policies/index.js';
-import { CHAMPIONS_POLICY, CHAMPIONS_V1_PATH, createChampionGate, fetchChampionFiles } from './champion-fetch.js';
+import {
+    CHAMPIONS_POLICY,
+    CHAMPIONS_V1_PATH,
+    createChampionGate,
+    createChampionPolicy,
+    fetchChampionFiles,
+} from './champion-fetch.js';
 import { createSimHost } from './sim-host.js';
 
 const scope = /** @type {DedicatedWorkerGlobalScope} */ (/** @type {unknown} */ (self));
@@ -32,7 +38,8 @@ const host = createSimHost({
     },
     createPolicy(options) {
         const name = options.policyName ?? LIVE_POLICY;
-        return getPolicy(name).create(name === CHAMPIONS_POLICY ? { ...options, champions: gate.files() } : options);
+        const { create } = getPolicy(name);
+        return name === CHAMPIONS_POLICY ? createChampionPolicy(create, options, gate.files()) : create(options);
     },
 });
 

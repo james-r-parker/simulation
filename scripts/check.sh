@@ -566,11 +566,11 @@ gate_ratchet
 
 gate_bench_check
 
-# The tests that read this repo's Markdown (the design-doc lint over every doc, and the index). Only when named: the
+# The tests that read this repo's Markdown (the design-doc lint over every doc, the index, and the plans' Targets). Only when named: the
 # test gate above already runs them.
 if [[ ",$ONLY," == *",docs-tests,"* ]]; then
   if [[ -f test/designs-index.test.js ]]; then
-    run_gate docs-tests run_tests junit-docs.xml test/designs-index.test.js
+    run_gate docs-tests run_tests junit-docs.xml test/designs-index.test.js test/metric-noise.test.js
   else
     skip_gate docs-tests "no test/designs-index.test.js"
   fi

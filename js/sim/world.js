@@ -352,6 +352,9 @@ export function allocateWorld(config) {
                     config.herdCount * config.herdSize),
         ),
         callScratch: new Float64Array(CALL_SCRATCH),
+        // A diagnostic's `(hearer, loudness, result) => void`, called for each visit of a live call to a body in range, with
+        // `result` a `HEARD` code (effect-hear.js) and the caller and the half in `callScratch[0]` and `[1]`. Null in a run.
+        onHeard: null,
         brainScratch: new Float64Array(Math.max(config.brainHidden, OUTPUT_COUNT)),
     });
     allocAgentArrays(world, world.layout);

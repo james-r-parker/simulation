@@ -151,6 +151,7 @@ describe('caseNamesFor', () => {
         expect(caseNamesFor(1)).toEqual([
             'approach-prey',
             'bite-discrimination',
+            'strike-in-reach',
             'sprint-on-prey',
             'hold-the-bite',
             'clear-the-herd:predator',

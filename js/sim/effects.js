@@ -8,7 +8,7 @@
 import { levelOfEffect } from './effect-dispatch.js';
 import { EFFECTS } from './effect-list.js';
 import { LANE_ID, LEVEL, NUMBER, REF, RESULT, SHARE, compileRef, numberOf } from './effect-refs.js';
-import { raiseEffect } from './effect-raise.js';
+import { clearCredit, raiseEffect } from './effect-raise.js';
 import { ruleFactor } from './effect-factor.js';
 import { GROUP_READERS } from './effect-group-readers.js';
 import { GROUP, compileGroups, foldGroup, liveIn } from './effect-group.js';
@@ -41,6 +41,8 @@ export { GATE, GATE_COUNT, GROUP, LANE_ID, RESULT, compileRef, liveIn, numberOf 
  * @property {{kind: 'ticks' | 'every' | 'held', key: string, by?: string}} [fades] a `stacks` effect's timer, its length a
  *   config key (times the `by` lane of the body, when it names one); a `held` effect's applier keeps the clock itself
  * @property {string} [then] the effect raised on a slot when this one's `ticks` timer ends (`panicked` hands over to `shaken`)
+ * @property {string} [credit] the per-slot array (`CREDIT_STRIDE`: slot, genome id) that names the body whose raise gave the
+ *   live stacks their last one: written by a raise that gains a stack, never by a refused one, and cleared with the last stack
  * @property {readonly Scale[]} scales the lanes it multiplies
  * @property {readonly string[]} gates the gates it closes while its level is above 0 (`GATE` names)
  * @property {readonly {perTick: Ref, cause: string, times?: string}[]} drains the energy removed each tick it is on,
@@ -322,10 +324,13 @@ export class EffectSystem {
         const then = this.storedThen[row];
         let held = 0;
         for (let slot = 0; slot < stacks.length; slot++) {
-            if (stacks[slot] > 0 && fadeSlot(kind, slot) && then >= 0) {
-                CAUSE.effect = then;
-                CAUSE.source = 0;
-                raiseEffect(this, world, slot, CAUSE);
+            if (stacks[slot] > 0 && fadeSlot(kind, slot)) {
+                clearCredit(world, this.stored[row].credit, slot);
+                if (then >= 0) {
+                    CAUSE.effect = then;
+                    CAUSE.source = 0;
+                    raiseEffect(this, world, slot, CAUSE);
+                }
             }
             held += stacks[slot] > 0 ? 1 : 0;
         }

@@ -30,18 +30,41 @@ describe('reelPageUrl', () => {
 });
 
 describe('reelManifest', () => {
+    it('records the accepted overrides, the rules and champion hashes, and the path only as a label', () => {
+        const world = { rulesHash: 'r1', championsHash: 'c1', config: { initialAgents: 9 } };
+        const run = { seed: 1, ticks: 1, policy: 'p', configFile: 'c.json', tick: 2, clips: [], recording: true };
+        expect(reelManifest({ ...run, world })).toMatchObject({
+            configFile: 'c.json',
+            config: { initialAgents: 9 },
+            rulesHash: 'r1',
+            championsHash: 'c1',
+        });
+    });
+
     it('lists each clip as scene, tick, score and file', () => {
-        const clips = [{ scene: 'call', tick: 9, score: 2, name: 'call-9.webm', genomeId: 1, base64: 'x' }];
+        const clips = [{ scene: 'call', tick: 9, score: 2, name: 'call-9.webm', atMs: 7000, genomeId: 1, base64: 'x' }];
         expect(
-            reelManifest({ seed: 1, ticks: 100, policy: 'p', configFile: 'c.json', tick: 120, clips, recording: true }),
+            reelManifest({
+                seed: 1,
+                ticks: 100,
+                policy: 'p',
+                configFile: 'c.json',
+                tick: 120,
+                clips,
+                recording: true,
+                world: { rulesHash: 'r1', championsHash: null, config: {} },
+            }),
         ).toEqual({
             seed: 1,
             ticks: 100,
             policy: 'p',
-            config: 'c.json',
+            configFile: 'c.json',
+            config: {},
+            rulesHash: 'r1',
+            championsHash: null,
             endTick: 120,
             recording: true,
-            clips: [{ scene: 'call', tick: 9, score: 2, file: 'call-9.webm' }],
+            clips: [{ scene: 'call', tick: 9, score: 2, file: 'call-9.webm', atMs: 7000 }],
         });
     });
 });

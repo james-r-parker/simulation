@@ -10,7 +10,6 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
 1. [Fair chase](fair-chase.md) - Diagnose hunter survival and check the measurements before tuning again. The trained rung still waits for all seven gates
     1. [Body genes](body-genes.md) - audit active class differences and dormant spans before widening menus
     2. [Status effects](status-effects.md) - check capped call credit, exposure and combined costs on the adopted step5-e defaults before adding effects
-    3. [Scene evidence and metric interpretation](scene-evidence.md) - audit the reporting path before the next tuning screen
     4. [Senses and motor](senses-and-motor.md) - the chase envelope runs (T10 to T12) and Phase 4 are read on the bodies the sprint store leaves
     5. [Chase physics and terrain](chase-physics.md) - heading inertia and terrain, screened on those bodies; `speedTurnDrag` widens the predator's sprint circle
     6. [Hunter practice](hunter-practice.md) - the bite detectors and the within-lifetime gain, read once a hunter can reach its prey
@@ -45,7 +44,7 @@ Lead docs in priority order - 1 is built next. Set in each doc's `**Priority:**`
     5. [Champion pool](champion-pool.md) - the closed loop from trained champions to a seeded pool and back; it builds on the trainer and the exam
     6. [Brain capacity and memory](brain-capacity-and-memory.md) - measurement before redesign: the brain experiments are judged on the fixed measurement and the trained champions
 
-## Implemented (31)
+## Implemented (32)
 
 Describe shipped code. Trust these, and fix them when the code moves.
 
@@ -75,6 +74,7 @@ Describe shipped code. Trust these, and fix them when the code moves.
 - [Refuge](refuge.md) - all three phases are built: the eight detectors, the refuge-access fixture and the diagnosis (E130: threatened prey do not reach cover); the inert cover mechani...
 - [Registries](registries.md) - the events, spec names, per-slot state, the brain's inputs and outputs (`BRAIN_IO`) and the 46 scene detectors are each one declared list with contract tests; t...
 - [Role budget](role-budget.md) - Phases 1 to 6, T24, the guard posture, T24b, the smoke decoy ([smoke-decoy.md](smoke-decoy.md)) and T25 are built and reviewed; with the shove on and `between`,...
+- [Scene evidence and metric interpretation](scene-evidence.md) - the scorecard and `eval:compare` show detector activity, evidence type, sign counts and exposure apart (Phase 1); no metric, power threshold or verdict changed
 - [Smoke decoy](smoke-decoy.md) - the sensing rule, `smokeDecoyTicks`, the calculator model, the scripted scene and the two evals are built (T2 to T8) and reviewed (T9, 2026-11-27); `defender:pr...
 - [Sprint burst](sprint-burst.md) - Phase 1 detectors kept; Phase 2 gate not met on E210 (T3)
 - [Stillness](stillness.md) - Phases 1 to 3 are built: the detectors and E210 baseline; a still body reads at half proximity beyond 40% of view (`stillFaint` 0.5, `stillSpeed` 0.1, `stillNea...
@@ -86,13 +86,13 @@ Describe shipped code. Trust these, and fix them when the code moves.
 Partly built - the note says which phases are real.
 
 - [Ambient display](ambient-display.md) - Phases 1, 3, 5 and 6 are built; Phase 7 (a calm camera) is built except T40 (`perf:browser` at 240 Hz with `?tv=1`, the OLED walk); open: T6, T10b, T11 and T22... _(validated 5994f86, 2026-12-12)_ _(depends on [crisp-renderer.md](crisp-renderer.md), [continuous-follow.md](continuous-follow.md), [worker-and-renderer.md](worker-and-renderer.md), [pack-worker.md](pack-worker.md))_
-- [Body genes](body-genes.md) - Phases 1, 2, 5 and 7 built and reviewed. Phase 3 built and reviewed (T19, 2026-11-27; T16 timed 2026-11-28, `bench.step_ms@500` +6.5% with the held bench, insid... _(validated 5146f19, 2026-12-12)_ _(depends on [fair-chase.md](fair-chase.md))_
+- [Body genes](body-genes.md) - Phases 1, 2, 5, 7 and 8 built and reviewed. Phase 3 built and reviewed (T19, 2026-11-27; T16 timed 2026-11-28, `bench.step_ms@500` +6.5% with the held bench, in... _(validated 5146f19, 2026-12-12)_ _(depends on [fair-chase.md](fair-chase.md))_
 - [Brain capacity and memory](brain-capacity-and-memory.md) - the big bang (user, 2026-10-30) is built: chunk B1 instruments, chunk B2 probes (`npm run probe:memory`) and chunk B3, the chosen brain (sparse mutation, silent... _(validated d6ca3e6, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [fitness-and-selection.md](fitness-and-selection.md), [evolution-evals.md](evolution-evals.md), [world-balance.md](world-balance.md))_
 - [Brain reflex tests](brain-reflex-tests.md) - Phase 1 built (522 genomes/s); Phase 5 built through T22c (the `prey-too-big` test, `reflexBars` derived from green rows with `mate-when-ready:reproducer`, and... _(validated 1f72aa1, 2026-12-04)_ _(depends on [training.md](training.md))_
 - [Chase physics and terrain](chase-physics.md) - Phases 1 and 2 are built: `turnInertia` 0.25 is the default (T7, season 13 `rulesHash` moved in place, E291). Phase 2b refused 0.5: the keep rule reads `WORSE`... _(validated 3f5fa3f, 2026-11-30)_ _(depends on [senses-and-motor.md](senses-and-motor.md), [sprint-burst.md](sprint-burst.md), [fair-chase.md](fair-chase.md))_
 - [Deployment and community](deployment-and-community.md) - Phase 1 (Release Please, `/v/`, `/s/`, `/next/` Functions, `preview.yml`, the D1 release index, `release-check`) Phases 1c and 1d are built, except T5 (live ver... _(validated 626f040, 2026-11-13)_ _(depends on [worker-and-renderer.md](worker-and-renderer.md), [evolution-rework.md](evolution-rework.md), [evolution-evals.md](evolution-evals.md), [v6-tidy-up-and-docs.md](v6-tidy-up-and-docs.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md))_
 - [Eat choice](eat-choice.md) - Phases 1 to 5 are built: the eat choice is the default on `main` (E159 to E164, E173) and `grazeThrust` 0.6 is the default from season 10 (E171, E172); the `eva... _(validated e2455f2, 2026-11-11)_ _(depends on [metric-trust.md](metric-trust.md), [low-density-edge.md](low-density-edge.md))_
-- [Fair chase](fair-chase.md) - Phase 1 and diagnostics through T7l built. The flag audit reports zero failures with two documented exceptions. Next T7m to T7q and the step 3 measurement check... _(validated 5146f19, 2026-12-12)_ _(depends on [training-stages.md](training-stages.md))_
+- [Fair chase](fair-chase.md) - Phase 1 and diagnostics through T7q built (E314: biting at nothing pays, so it is not a fault to breed out; birth energy has no verdict yet). Next the birth-ene... _(validated 5146f19, 2026-12-12)_ _(depends on [training-stages.md](training-stages.md))_
 - [Honest budgets](honest-budgets.md) - Phases 1, 2 and 4 are built; Phase 3 is parked on E176 and Phase 5 on E178. Phase 6: diagnostics built, `killGorgeShare` 0.4 adopted (E179, T37), and the closed... _(validated 390acd9, 2026-11-18)_ _(depends on [metric-trust.md](metric-trust.md))_
 - [Hunter learning](hunter-learning.md) - Phases 1 and 2 are built: the flip reflex, hunter territory and reward-gated learning are always on; [realistic-keepers.md](realistic-keepers.md) re-judged the... _(validated edd4cd4, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [training.md](training.md))_
 - [Low-density edge](low-density-edge.md) - Phases 1 to 4 are built; Phase 5 (a receptive-mate scent) is falsified (E168: no scent arm holds more seeds, mating does not move), so the scent stays on the un... _(validated 38339cb, 2026-11-11)_ _(depends on [metric-trust.md](metric-trust.md), [carrying-capacity.md](carrying-capacity.md))_
@@ -101,7 +101,7 @@ Partly built - the note says which phases are real.
 - [Realistic keepers](realistic-keepers.md) - Phases 1 and 2 are built: E137 and E138 kept every mechanism but provisioning (deleted); the six kept switches are always on, goldens re-pinned, and `bench/base... _(validated edd4cd4, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md), [refuge.md](refuge.md))_
 - [Scent trails and carrion scent](scent-trails.md) - Phase 1 detectors and E-ST2-1 baseline complete (E210); the trail probe remains before Phase 2 _(validated 3a150d7, 2026-11-17)_ _(depends on [honest-budgets.md](honest-budgets.md), [senses-and-motor.md](senses-and-motor.md))_
 - [Senses and motor](senses-and-motor.md) - Phases 2 to 5 are built (Phase 1's interface checks too). Phase 4: R1 to R3 refused (E286); R4 and R5 detectors (E295); R6 and R7 adopted (E296, E299; R7 at 0.5... _(validated f5ebac7, 2026-11-15)_ _(depends on [training.md](training.md))_
-- [Status effects](status-effects.md) - Phases 1 and 2 built and reviewed (T8, T14; E270 predates T30, after which neutral `eval.effect_share.*` reads 0). Phase 3 built and reviewed (T19, 2026-11-27;... _(validated 5146f19, 2026-12-12)_ _(depends on [body-genes.md](body-genes.md))_
+- [Status effects](status-effects.md) - Phases 1 to 3 built and reviewed (T8, T14, T19). Phase 5 T23 to T32 built, Targets not met at neutral numbers (T32: lifecycle +75.6%, step +8.6%). Phase 6 built... _(validated 5146f19, 2026-12-12)_ _(depends on [body-genes.md](body-genes.md))_
 - [Throughput](throughput.md) - Phase 3 T6, T7a and T7b are built (`grazeHerds` +432%, the field phase +136% at 500 agents); T7, T7c and the review T8 are open. Phase 1 (measure, T1, T1a and T... _(validated e354962, 2026-11-22)_ _(depends on [wasm-kernels.md](wasm-kernels.md))_
 - [Training](training.md) - Phases 1 (drills) and 2 (the trainer) are built apart from T13 (conformance review); arm d of T12 iteration 2 is weak (`prey-ahead` edge +0.16, `bite-discrimina... _(validated edd4cd4, 2026-11-07)_ _(depends on [evolution-rework.md](evolution-rework.md), [evolution-evals.md](evolution-evals.md))_
 - [Training loop](training-loop.md) - Phases 1 and 2 built; Phases 3 and 4 code built, adaptive difficulty untested (E207, E251; T16b, T16c) and tuning nights read no verdict. Phase 5: T24 to T27, T... _(validated e354962, 2026-11-22)_ _(depends on [training-stages.md](training-stages.md), [training.md](training.md), [fair-chase.md](fair-chase.md))_
@@ -111,7 +111,7 @@ Partly built - the note says which phases are real.
 - [Worker and renderer](worker-and-renderer.md) - the drawing parts are superseded by [crisp-renderer.md](crisp-renderer.md). Built: Phase 1 (the sim in a Web Worker), Phases 2 and 3 (merged, reviewed; the dev-... _(validated f5c7880, 2026-11-07)_ _(depends on [headless-sim-core.md](headless-sim-core.md), [evolution-rework.md](evolution-rework.md), [predator-prey.md](predator-prey.md), [body-temperature.md](body-temperature.md), [dev-workflow-and-gate.md](dev-workflow-and-gate.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md))_
 - [World balance and biology](world-balance.md) - Phases 1 to 4, Phase 5 round 1 and Phase 6 (the mating-edge screen, E145, E146: roaming range deleted, T103) are built. The post-feature queue was not run as wr... _(validated 5994f86, 2026-12-12)_ _(depends on [predator-prey.md](predator-prey.md), [worker-and-renderer.md](worker-and-renderer.md), [evolution-evals.md](evolution-evals.md), [natural-selection.md](natural-selection.md), [flora.md](flora.md), [megafauna.md](megafauna.md), [disease.md](disease.md))_
 
-## Proposed (12)
+## Proposed (11)
 
 Plans. Nothing built; do not read these as descriptions of the code.
 
@@ -123,15 +123,15 @@ Plans. Nothing built; do not read these as descriptions of the code.
 - [Hunter practice](hunter-practice.md) - Phase 1 T1 is built (#343) and the T6 baseline (E144) reads that matched conversion falls less with age than the pooled read, and dose is near 0. T2 and T3 (`pr... _(validated edd4cd4, 2026-11-07)_ _(depends on [hunter-learning.md](hunter-learning.md), [realistic-keepers.md](realistic-keepers.md))_
 - [Life histories and family continuity](life-stories.md) - Follow a life and its descendants _(validated 5994f86, 2026-12-12)_ _(depends on [scene-review.md](scene-review.md))_
 - [Migration](migration.md) - migrants arrive at the map edges at a steady rate from a balanced mainland, whatever the headcount, and replace the floor refill that drops agents into an empti... _(validated e2455f2, 2026-11-11)_ _(depends on [eat-choice.md](eat-choice.md), [low-density-edge.md](low-density-edge.md))_
-- [Scene evidence and metric interpretation](scene-evidence.md) - distinguish measured signals, scene evidence and powered comparisons in the scorecard and comparison reports _(validated 5146f19, 2026-12-12)_ _(depends on [metric-noise.md](metric-noise.md), [metric-trust.md](metric-trust.md))_
 - [Scene fidelity and unexpected behaviour](scene-review.md) - Audit ordinary viewing and surface unusual moments _(validated 5994f86, 2026-12-12)_ _(depends on [ambient-display.md](ambient-display.md))_
 - [Seasonal movement](seasonal-movement.md) - Phase 1 T1 and T2 built (#343) and the T5 baseline run (`E142`, 32 floor-on seeds, in Baseline). T3 (`scripts/season-map.mjs`) and T6 (the sim-notes diagnosis a... _(validated f5c7880, 2026-11-07)_ _(depends on [natural-selection.md](natural-selection.md))_
 - [Visible condition and feeding grounds](visible-condition.md) - Read energy and food density at a glance _(validated 5994f86, 2026-12-12)_ _(depends on [life-stories.md](life-stories.md), [crisp-renderer.md](crisp-renderer.md))_
 
-## Reference (5)
+## Reference (6)
 
 Not designs of the simulation - audits, research, learnings and guides.
 
+- [Dev cycle](dev-cycle.md) - friction met while building the 2026-12-12 batch, with its cost and a proposed fix. The coordinator turns the accepted rows into tasks before the batch PR opens
 - [Headless sim core - implementation contracts](headless-sim-core-contracts.md) - exact rules for building [headless-sim-core.md](headless-sim-core.md); that doc carries the status, phases and tasks
 - [Legacy audit](legacy-audit.md) - defects and inefficiencies in the legacy app (`js/*.js`), by file and symbol, each with the doc that removes it
 - [Metrics](metrics.md) - the 457 eval metrics of a live report, generated from `js/evo/metric-registry/`: 181 verified, 273 unverified, 3 deprecated

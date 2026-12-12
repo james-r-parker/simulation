@@ -1,0 +1,20 @@
+effect exposure: seeds 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, ticks 10000 to 200000
+hunt calls 0: 0 caller-hearer-ticks in range (0 repeat cell visits left out)
+  as a call starts: in range 0, loud enough 0, eligible 0, applied 0, capped 0
+alarm calls 0: 0 caller-hearer-ticks in range (0 repeat cell visits left out)
+  as a call starts: in range 0, loud enough 0, eligible 0, applied 0, capped 0
+rally episodes 0 (0 stacks): gained 0, no gain 0, died 0, slot replaced 0, open at end 0, dropped 0
+  episodes with a bite gain, of those with or without one: - (no verdict: none resolved)
+body-ticks 462024625: with a stack / where the effect changes a lane or closes a gate
+  chilled    42849170 (0.0927) / 42849170 (0.0927)
+  wounded    0 (0.0000) / 0 (0.0000)
+  panicked   0 (0.0000) / 0 (0.0000)
+  shaken     0 (0.0000) / 0 (0.0000)
+  rallied    0 (0.0000) / 0 (0.0000)
+  answered   0 (0.0000) / 0 (0.0000)
+  hoarse     0 (0.0000) / 0 (0.0000)
+  alert      0 (0.0000) / 0 (0.0000)
+  huddled    0 (0.0000) / 0 (0.0000)
+  staggered  73001 (0.0002) / 73001 (0.0002)
+pack budget: rallied less lone margin 120.4 px, extra chase energy -0.6
+weak link: call availability

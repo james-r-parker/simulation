@@ -202,7 +202,7 @@ function hashStateRows(views) {
 }
 
 /**
- * Hashes the stored effect stacks and `heardFrom`, once a social effect has a strength above 0 (`socialEffectsOn`): while
+ * Hashes the stored effect stacks, `heardFrom` and `ralliedBy`, once a social effect has a strength above 0 (`socialEffectsOn`): while
  * every number is 0 the stacks cannot reach the rest of the world, so a neutral world hashes as it did without them.
  * @param {Record<string, any>} config the world's config
  * @param {ReturnType<typeof buildViews>} views the cached byte views
@@ -218,7 +218,7 @@ function hashEffectRows(config, views) {
 
 /**
  * Hashes the arrays that exist only with their feature on: `fastOut`, the input-activity counts (`weightDecay`), `birthRing`, `sex`, the disease state, the sprint store (`sprintStoreEnabled`), the rest timer (`predatorRestTicks`) and, with a social effect above 0
- * (`socialEffectsOn`), the stored effect stacks and `heardFrom`.
+ * (`socialEffectsOn`), the stored effect stacks, `heardFrom` and `ralliedBy`.
  * @param {Record<string, any>} world the world
  * @param {ReturnType<typeof buildViews>} views the cached byte views
  * @returns {void}

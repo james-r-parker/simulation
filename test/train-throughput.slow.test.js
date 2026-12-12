@@ -90,7 +90,7 @@ async function run(name, workers) {
 
 /** What the run wrote before T27 to T32 (recorded on the unchanged code). */
 const PINNED = {
-    archives: 'eb08b1d3f9dd52762588479c993bd15736b8583675ec01c54ad5ccff639b5d47', // the archive files without their rulesHash stamp (the stamp moves with every rules change)
+    archives: 'cdd650a9c63abfd1455deb2a8770fbfc63adbf52e483ff8041d664eb4103cb65', // the archive files without their rulesHash stamp (the stamp moves with every rules change); moved with the rally credit rule (status-effects T19a), only in the rules hashes of `stages` and `trainState`
     curve: 'fadae906ea10c39f3fd3189150d4c76945f777ad0616dd0e12feb16ce0df416a', // moved with the step 5 defaults (the sprint store, the shove and the status effects are on) after the smoke decoy, and with the prey last-seen-threat unit (R7, then halved in E302), and with a still body read fainter (stillness, E-ST-3)
 };
 

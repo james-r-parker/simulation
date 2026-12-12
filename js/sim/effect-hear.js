@@ -1,9 +1,10 @@
 // The effects a heard call raises (docs/designs/status-effects.md, "The social effects"): `hearOne` (js/sim/calls.js) calls
 // `noteHeard` for each hearer that a call reaches. A hunt call a kin hunter hears at or above `hearThreshold` rallies it; an
 // alarm that a caller with a threat on its rays gave alerts a non-hunter. A hearer gains a stack once per call, on the tick
-// the call starts: `world.heardFrom` keeps, for each half, the last call that gave the hearer a stack (the caller's slot
-// and genome id, and the tick the call began), and a call it already holds is not counted again. The same row tells
-// `noteAnswered` (js/sim/effect-social.js) which caller rallied a hunter. Allocates nothing, no RNG.
+// the call starts: `world.heardFrom` keeps, for each half, the last call the hearer noted (the caller's slot
+// and genome id, and the tick the call began), and a call it already holds is not counted again. The row
+// is hearing only: which caller a rally is credited to is `world.ralliedBy`, written by the raise that gains a stack
+// (js/sim/effect-raise.js), so a call the cap refuses is heard but takes no credit. Allocates nothing, no RNG.
 
 import { HEARD_FROM_STRIDE } from './agent-arrays.js';
 import { EFFECT, raiseOn } from './effects.js';
@@ -17,7 +18,18 @@ export const ALARM_FROM = 0;
 export const HUNT_FROM = 3;
 
 /**
- * Notes a call as the last one that gave the hearer a stack, on the tick the call starts only: a call is counted once, not
+ * What one hearing of a call came to, as `noteHeard` returns it for a diagnostic (js/evo/effect-exposure.js): `FAINT` under
+ * `hearThreshold`; `OFF` a hunt call while the call effects have no strength; `UNFIT` a body the call raises nothing on (no
+ * hunter or no kin, or for an alarm a hunter or an alarm with nothing in view); `LATE` a fit body after the call's first
+ * tick; `REPEAT` the same call in another hash cell; `CAPPED` a raise the cap refused; `GAINED` a stack gained.
+ */
+export const HEARD = Object.freeze({ FAINT: 0, OFF: 1, UNFIT: 2, LATE: 3, REPEAT: 4, CAPPED: 5, GAINED: 6 });
+
+/** What `noteCall` returns for a call that may raise its effect now; every other return is the `HEARD` reason it may not. */
+const FRESH = -1;
+
+/**
+ * Notes a call as the last one the hearer heard, whether or not it can take a stack, on the tick the call starts only: a call is counted once, not
  * once a tick, however many live calls the hearer is in range of (`heardFrom` keeps just the last call, so comparing it
  * against a call that is still running would see a new one every tick), and once however many hash cells the hearer's body
  * covers (a repeat of the call this tick is not counted). A hearer that comes into range later hears the call
@@ -26,22 +38,22 @@ export const HUNT_FROM = 3;
  * @param {number} hearer the hearing slot
  * @param {number} caller the calling slot
  * @param {number} half `ALARM_FROM` or `HUNT_FROM`: the half of the row the call is heard in
- * @returns {boolean} whether the call starts this tick
+ * @returns {number} `FRESH` when the call starts this tick and the hearer has not noted it, else `HEARD.LATE` or `HEARD.REPEAT`
  */
 function noteCall(world, hearer, caller, half) {
     const timers = half === HUNT_FROM ? world.huntTimer : world.alarmTimer;
     if (timers[caller] !== world.lanes.callTicks[caller]) {
-        return false;
+        return HEARD.LATE;
     }
     const row = hearer * HEARD_FROM_STRIDE + half;
     if (world.heardFrom[row + 2] === world.tick && world.heardFrom[row + 1] === world.genomeId[caller]) {
-        return false; // the hash lists a body in each cell its box covers, so the same call reaches it once per cell
+        return HEARD.REPEAT; // the hash lists a body in each cell its box covers, so the same call reaches it once per cell
     }
     world.heardFrom[row] = caller;
     world.heardFrom[row + 1] = world.genomeId[caller];
     world.heardFrom[row + 2] = world.tick;
     world.callHeard[caller * 2 + (half === HUNT_FROM ? 1 : 0)] = 1;
-    return true;
+    return FRESH;
 }
 
 /**
@@ -49,14 +61,17 @@ function noteCall(world, hearer, caller, half) {
  * @param {any} world the world
  * @param {number} hearer the hearing slot
  * @param {number} caller the calling slot
- * @returns {void}
+ * @returns {number} what the hearing came to, a `HEARD` code
  */
 function rally(world, hearer, caller) {
-    if (world.huntBySpec[world.spec[hearer]] === 1 && isKin(world, hearer, caller)) {
-        if (noteCall(world, hearer, caller, HUNT_FROM)) {
-            raiseOn(world, hearer, EFFECT.RALLIED, caller);
-        }
+    if (world.huntBySpec[world.spec[hearer]] !== 1 || !isKin(world, hearer, caller)) {
+        return HEARD.UNFIT;
     }
+    const noted = noteCall(world, hearer, caller, HUNT_FROM);
+    if (noted !== FRESH) {
+        return noted;
+    }
+    return raiseOn(world, hearer, EFFECT.RALLIED, caller) ? HEARD.GAINED : HEARD.CAPPED;
 }
 
 /**
@@ -65,14 +80,17 @@ function rally(world, hearer, caller) {
  * @param {any} world the world
  * @param {number} hearer the hearing slot
  * @param {number} caller the calling slot
- * @returns {void}
+ * @returns {number} what the hearing came to, a `HEARD` code
  */
 function alert(world, hearer, caller) {
-    if (world.alarmSeen[caller] === 1 && world.huntBySpec[world.spec[hearer]] !== 1) {
-        if (noteCall(world, hearer, caller, ALARM_FROM)) {
-            raiseOn(world, hearer, EFFECT.ALERT, caller);
-        }
+    if (world.alarmSeen[caller] !== 1 || world.huntBySpec[world.spec[hearer]] === 1) {
+        return HEARD.UNFIT;
     }
+    const noted = noteCall(world, hearer, caller, ALARM_FROM);
+    if (noted !== FRESH) {
+        return noted;
+    }
+    return raiseOn(world, hearer, EFFECT.ALERT, caller) ? HEARD.GAINED : HEARD.CAPPED;
 }
 
 /**
@@ -81,18 +99,15 @@ function alert(world, hearer, caller) {
  * @param {any} world the world
  * @param {number} hearer the hearing slot
  * @param {number} loudness the loudness the hearer hears the call at
- * @returns {void}
+ * @returns {number} what the hearing came to, a `HEARD` code
  */
 export function noteHeard(world, hearer, loudness) {
     if (loudness < world.config.hearThreshold) {
-        return;
+        return HEARD.FAINT;
     }
     const { callScratch } = world;
-    if (callScratch[1] === HUNT_FROM) {
-        if (callEffectsOn(world.config)) {
-            rally(world, hearer, callScratch[0]);
-        }
-    } else {
-        alert(world, hearer, callScratch[0]);
+    if (callScratch[1] !== HUNT_FROM) {
+        return alert(world, hearer, callScratch[0]);
     }
+    return callEffectsOn(world.config) ? rally(world, hearer, callScratch[0]) : HEARD.OFF;
 }

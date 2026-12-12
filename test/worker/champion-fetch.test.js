@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createChampionGate, fetchChampionFiles } from '../../js/worker/champion-fetch.js';
+import { createChampionGate, createChampionPolicy, fetchChampionFiles } from '../../js/worker/champion-fetch.js';
 
 const BASE = 'https://x.test/champions/v1/';
 
@@ -43,6 +43,28 @@ describe('fetchChampionFiles', () => {
             /lists no champions/,
         );
         await expect(fetchChampionFiles(fakeFetch({ 'index.json': {} }), BASE)).rejects.toThrow(/lists no champions/);
+    });
+});
+
+describe('createChampionPolicy', () => {
+    /** @param {Record<string, any>} a the one champion's file @returns {Promise<string>} the hash the policy records */
+    const hashOf = async (a) => {
+        const served = fakeFetch({ 'index.json': { champions: [{ file: 'a.json' }] }, 'a.json': a });
+        const files = await fetchChampionFiles(served, BASE);
+        return createChampionPolicy((options) => ({ ...options }), {}, files).championsHash;
+    };
+
+    it('seeds the policy with the files and records a hash of their content', () => {
+        const files = [{ name: 'a' }];
+        const policy = createChampionPolicy((options) => ({ ...options }), { seed: 1 }, files);
+        expect(policy).toMatchObject({ seed: 1, champions: files });
+        expect(policy.championsHash).toMatch(/^[0-9a-f]{16}$/);
+    });
+
+    it('records a different hash when a champion file changes, and the same one when it does not', async () => {
+        const before = await hashOf({ weights: [1, 2] });
+        expect(await hashOf({ weights: [1, 2] })).toBe(before);
+        expect(await hashOf({ weights: [1, 3] })).not.toBe(before);
     });
 });
 

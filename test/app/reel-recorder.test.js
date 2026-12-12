@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRollingRecorder, KEEP_MS, SLICE_MS } from '../../js/app/reel-recorder.js';
+import { createRollingRecorder, SEGMENT_MS, SLICE_MS } from '../../js/app/reel-recorder.js';
 import { BITS_PER_SECOND, VP9_MIME, WEBM_MIME } from '../../js/app/reel-format.js';
 
 /** A fake `MediaRecorder` that hands over chunks when told. */
@@ -53,6 +53,22 @@ function chunk(s, name) {
     s.fake().emit({ size: 1, name });
 }
 
+/** @param {any} s the setup @param {number} untilMs the clock to reach @returns {void} a chunk a second from each
+ *   recording still running, named by the recording and the second */
+function run(s, untilMs) {
+    while (s.clock.ms < untilMs) {
+        s.clock.ms += SLICE_MS;
+        for (const [i, fake] of [...FakeRecorder.made.entries()]) {
+            if (!fake.stopped) {
+                fake.emit({ size: 1, name: `${i}@${s.clock.ms / SLICE_MS}` });
+            }
+        }
+    }
+}
+
+/** @param {any} s the setup @param {number} momentMs a moment @returns {any} its cut with 6 s of pre-roll, asked now */
+const cutAt = (s, momentMs) => s.rec.cut({ beforeMs: 6000, agoMs: s.clock.ms - momentMs });
+
 /** @param {any} blob a fake blob @returns {string[]} its chunks' names */
 const names = (blob) => blob.chunks.map((/** @type {any} */ c) => c.name);
 
@@ -74,33 +90,58 @@ describe('the rolling recorder', () => {
         expect(s.rec.start({})).toBe(false);
     });
 
-    it('cuts the header and the chunks of the window, and nothing before a chunk came', () => {
+    it('cuts a whole recording from its first chunk, and says where the moment is in it', () => {
         const s = setup();
         s.rec.start(s.canvas);
-        expect(s.rec.cut(10_000)).toBeNull();
+        expect(cutAt(s, 0)).toBeNull();
         s.fake().emit({ size: 0 });
         s.fake().emit(undefined);
         expect(s.rec.chunks()).toBe(0);
-        for (const name of ['head', 'a', 'b', 'c', 'd']) {
-            chunk(s, name);
-        }
-        expect(names(s.rec.cut(10_000))).toEqual(['head', 'a', 'b', 'c', 'd']);
-        expect(names(s.rec.cut(2500))).toEqual(['head', 'b', 'c', 'd']);
-        expect(s.rec.cut(1000).type).toBe(VP9_MIME);
+        run(s, 8000);
+        const cut = cutAt(s, 7000);
+        expect(names(cut.blob)).toEqual(['0@1', '0@2', '0@3', '0@4', '0@5', '0@6', '0@7', '0@8']);
+        expect(cut.momentMs).toBe(7000);
+        expect(cut.blob.type).toBe(VP9_MIME);
     });
 
-    it('keeps only the last 12 s, and the header always', () => {
+    it('cuts nothing for a moment with less pre-roll than asked', () => {
         const s = setup();
         s.rec.start(s.canvas);
-        chunk(s, 'head');
-        for (let i = 0; i < 30; i++) {
-            chunk(s, `c${i}`);
+        run(s, 8000);
+        expect(cutAt(s, 5999)).toBeNull();
+        expect(cutAt(s, 6000)).not.toBeNull();
+    });
+
+    it('starts a new recording every segment on the same stream and keeps two at most', () => {
+        const s = setup();
+        s.rec.start(s.canvas);
+        run(s, SEGMENT_MS * 5);
+        expect(FakeRecorder.made.length).toBe(6);
+        expect(FakeRecorder.made.filter((f) => !f.stopped)).toHaveLength(2);
+        expect(new Set(FakeRecorder.made.map((f) => f.stream)).size).toBe(1);
+        expect(s.stopped).toEqual([]);
+    });
+
+    it('cuts the newest recording that holds the pre-roll, from its own start', () => {
+        const s = setup();
+        s.rec.start(s.canvas);
+        run(s, 35_000);
+        // The recordings began at 12 s and 24 s are running; 30 s less 6 s is just in the newer one.
+        const late = cutAt(s, 30_000);
+        expect(names(late.blob)[0]).toBe('2@25');
+        expect(late.momentMs).toBe(6000);
+        const early = cutAt(s, 29_999);
+        expect(names(early.blob)[0]).toBe('1@13');
+        expect(early.momentMs).toBe(17_999);
+    });
+
+    it('still covers a moment when its cut is asked for a whole post-roll later', () => {
+        const s = setup();
+        s.rec.start(s.canvas);
+        for (let momentMs = 6000; momentMs <= 60_000; momentMs += SLICE_MS) {
+            run(s, momentMs + 5000);
+            expect(cutAt(s, momentMs), `moment at ${momentMs}`).not.toBeNull();
         }
-        expect(s.rec.chunks()).toBeLessThanOrEqual(KEEP_MS / SLICE_MS + 3);
-        const kept = names(s.rec.cut(60_000));
-        expect(kept[0]).toBe('head');
-        expect(kept.at(-1)).toBe('c29');
-        expect(kept).not.toContain('c0');
     });
 
     it('stops the recording and the stream and forgets the chunks', () => {
@@ -111,8 +152,33 @@ describe('the rolling recorder', () => {
         expect(s.fake().stopped).toBe(true);
         expect(s.stopped).toEqual([true]);
         expect(s.rec.running()).toBe(false);
-        expect(s.rec.cut(1000)).toBeNull();
+        expect(cutAt(s, s.clock.ms)).toBeNull();
         s.rec.stop();
+    });
+
+    it('drops a chunk the old recording delivers after a restart', () => {
+        const s = setup();
+        s.rec.start(s.canvas);
+        chunk(s, 'old-head');
+        const old = s.fake();
+        s.rec.stop();
+        s.rec.start(s.canvas);
+        old.emit({ size: 1, name: 'late' });
+        FakeRecorder.made[1].emit({ size: 1, name: 'new-head' });
+        s.clock.ms += 7000;
+        expect(names(cutAt(s, s.clock.ms).blob)).toEqual(['new-head']);
+    });
+
+    it('says whether the recording goes back far enough for a pre-roll', () => {
+        const s = setup();
+        expect(s.rec.covers(0)).toBe(false);
+        s.rec.start(s.canvas);
+        s.clock.ms = 5999;
+        expect(s.rec.covers(6000)).toBe(false);
+        s.clock.ms = 6000;
+        expect(s.rec.covers(6000)).toBe(true);
+        s.rec.stop();
+        expect(s.rec.covers(6000)).toBe(false);
     });
 
     it('makes a real blob of the chunks by default', () => {
@@ -120,7 +186,9 @@ describe('the rolling recorder', () => {
         const rec = createRollingRecorder({ MediaRecorder: FakeRecorder, now: () => s.clock.ms });
         rec.start(s.canvas);
         s.fake().emit(new Blob(['ab']));
-        expect(rec.cut(1000)).toBeInstanceOf(Blob);
-        expect(rec.cut(1000).size).toBe(2);
+        s.clock.ms = 6000;
+        const { blob } = /** @type {any} */ (rec.cut({ beforeMs: 6000, agoMs: 0 }));
+        expect(blob).toBeInstanceOf(Blob);
+        expect(blob.size).toBe(2);
     });
 });

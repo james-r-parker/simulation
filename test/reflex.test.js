@@ -212,6 +212,7 @@ describe('runReflex', () => {
         expect(Object.keys(rows[1].row?.cases ?? {})).toEqual([
             'approach-prey',
             'bite-discrimination',
+            'strike-in-reach',
             'sprint-on-prey',
             'hold-the-bite',
             'clear-the-herd:predator',
@@ -225,7 +226,7 @@ describe('runReflex', () => {
             .split('\n')
             .filter(Boolean)
             .map((l) => JSON.parse(l));
-        expect(log.filter((l) => l.event === 'ReflexResult')).toHaveLength(15);
+        expect(log.filter((l) => l.event === 'ReflexResult')).toHaveLength(16);
         expect(log.filter((l) => l.event === 'ReflexCase').length).toBeGreaterThan(0);
     });
 

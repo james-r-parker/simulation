@@ -18,6 +18,7 @@
 // the same world hash and digest as the skip. Moved to seed 11 when the unit's default halved (E302): seed 6 no longer
 // eats meat in 20000 ticks; on seed 11 the unskipped loop gives the same world hash and digest as the skip. Moved to seed 2 when a still body
 // read fainter (stillness E-ST-3): seed 11 no longer eats meat; on seed 2 the unskipped loop gives the same hash and digest.
+// The world hash alone moved when it began to cover `ralliedBy` (status-effects T19a); the digest did not.
 
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -25,7 +26,7 @@ import { LIVE_POLICY } from '../../js/evo/policies/index.js';
 import { runSeed } from '../../scripts/eval-worker.mjs';
 import { scaleTimeout } from '../../scripts/lib/test-timeout.mjs';
 
-const RECORDED_WORLD_HASH = '633684a0ad014cfa';
+const RECORDED_WORLD_HASH = 'ddb2fdc2f12e42fa';
 const CARCASS_KEY = /carcass|scavenge/;
 const RECORDED_METRICS_SHA256 = '7aeb7b9674c5484f3c487219c9ce43610c20d6d650e228116b3dc83531681ff4';
 

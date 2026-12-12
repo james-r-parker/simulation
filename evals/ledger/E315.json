@@ -1,0 +1,20 @@
+{
+  "id": "E315",
+  "plan": "status-effects.md",
+  "task": "T19e",
+  "date": "2026-12-12",
+  "branch": "batch/2026-12-12-living-world",
+  "hypothesis": "The rally does nothing in the live world because calls are scarce, capped or give no bite (status-effects.md Phase 6, exposure checks).",
+  "prediction": "None was written before the run. The plan fixed only the reading: no eligible hearers directs work to call availability, listeners without raises to delivery, boosts with negative net gain to the role budget.",
+  "targets": [],
+  "before": "none (a diagnostic on the live defaults, 16 seeds x 200000)",
+  "after": "evals/decisions/E315-rally-exposure/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "No hunt call and no alarm on any of 16 seeds over 462 million body-ticks, so no rally episode. Agrees with E305, where 3 of 128 seeds have a nonzero eval.alarm_rate and none of seeds 1 to 16 does. The weak link is call availability.",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E315-rally-exposure/results.md"]
+}

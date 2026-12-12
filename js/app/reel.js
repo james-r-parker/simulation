@@ -1,11 +1,13 @@
 // The scene reel: a clip of each scene of docs/principles.md, cut by the app. A ring (`reel-ring.js`) keeps the last 12 s
 // of the camera and the followed subject. When the scene counters (`scene-counters.js`) note a new instance of a scene,
-// the reel scores the moment by how many instances of that scene came in the last 10 s of ticks; a moment that beats the
-// scene's best starts a clip, and 4 s later `reel-recorder.js` cuts 10 s (6 before, 4 after) out of its rolling
-// recording. Only the best-scored clip per scene per world is kept. The reel reads the counters and never touches the
-// sim: a detector's companion, never fitness.
+// the reel scores the moment by how many instances of that scene came in the last 10 s of ticks. A moment that beats the
+// scene's best starts a clip, unless the recording is too young to hold the 6 s before it. Once the 4 s after it are
+// recorded, `reel-recorder.js` cuts a clip that holds both and says where in it the moment is (the clip runs from a
+// recording's start, so it may be longer than 10 s). Only the best-scored clip per scene per world is kept. The reel
+// reads the counters and never touches the sim: a detector's companion, never fitness.
 
 import { AFTER_MS, BEFORE_MS, clipName } from './reel-format.js';
+import { SLICE_MS } from './reel-recorder.js';
 import { createRing, density, newest, pushSample, RECENT } from './reel-ring.js';
 import { SCENES } from './scene-counters.js';
 
@@ -14,6 +16,10 @@ export const COOLDOWN_TICKS = 300;
 
 /**
  * @typedef {import('./reel-ring.js').View} View
+ */
+
+/**
+ * @typedef {Pick<ReturnType<typeof import('./reel-recorder.js').createRollingRecorder>, 'cut' | 'covers'>} Recorder
  */
 
 /**
@@ -28,7 +34,7 @@ export const COOLDOWN_TICKS = 300;
  */
 
 /**
- * @typedef {Moment & {name: string, blob: any, url: string}} Clip
+ * @typedef {Moment & {name: string, blob: any, url: string, atMs: number}} Clip `atMs` is where in the clip it is
  */
 
 /**
@@ -39,7 +45,8 @@ export const COOLDOWN_TICKS = 300;
  * @property {Uint16Array} heads where each scene's next recent tick goes
  * @property {(Clip | null)[]} best each scene's best clip
  * @property {import('./reel-ring.js').Ring} ring the camera ring
- * @property {{moment: Moment, dueMs: number} | null} pending the clip waiting on its 4 s after the moment
+ * @property {{moment: Moment, atMs: number} | null} pending the clip waiting on its post-roll, `atMs` on the frame
+ *   clock
  */
 
 /** @returns {ReelState} an empty reel */
@@ -58,19 +65,19 @@ function createState() {
 
 /**
  * @param {ReelState} st the reel's state
- * @param {{scenes: import('./scene-counters.js').SceneCounters, onFrame?: (moment: Moment) => void}} deps the counters
- *   and what frames a moment
+ * @param {{scenes: import('./scene-counters.js').SceneCounters, recorder: Pick<Recorder, 'covers'>,
+ *   onFrame?: (moment: Moment) => void}} deps the counters, the recorder and what frames a moment
  * @param {{i: number, nowMs: number}} at the scene's index and the clock
  * @returns {void} counts the scene's new instance and starts a clip when it beats the scene's best
  */
-function consider(st, { scenes, onFrame }, { i, nowMs }) {
+function consider(st, { scenes, recorder, onFrame }, { i, nowMs }) {
     const tick = scenes.lastTick[i];
     st.recent[i][st.heads[i]] = tick;
     st.heads[i] = (st.heads[i] + 1) % RECENT;
     const score = density(st.recent[i], tick);
     const held = st.best[i];
     const cooling = st.started[i] >= 0 && tick - st.started[i] < COOLDOWN_TICKS;
-    if (st.pending !== null || cooling || (held !== null && score <= held.score)) {
+    if (st.pending !== null || cooling || (held !== null && score <= held.score) || !recorder.covers(BEFORE_MS)) {
         return;
     }
     st.started[i] = tick;
@@ -84,25 +91,25 @@ function consider(st, { scenes, onFrame }, { i, nowMs }) {
         y: scenes.y[i],
         framing: newest(st.ring),
     };
-    st.pending = { moment, dueMs: nowMs + AFTER_MS };
+    st.pending = { moment, atMs: nowMs };
     onFrame?.(moment);
 }
 
 /**
  * @param {ReelState} st the reel's state
- * @param {{recorder: {cut: (ms: number) => any}, makeUrl: (blob: any) => string, revokeUrl: (url: string) => void,
+ * @param {{recorder: Pick<Recorder, 'cut'>, makeUrl: (blob: any) => string, revokeUrl: (url: string) => void,
  *   onClip?: (clip: Clip) => void}} deps the recorder, the URLs and what hears a clip
  * @param {number} nowMs the clock
- * @returns {void} cuts the pending clip once its 4 s after the moment have passed
+ * @returns {void} cuts the pending clip once its 4 s after the moment have passed and their last chunk is in
  */
 function finish(st, { recorder, makeUrl, revokeUrl, onClip }, nowMs) {
-    if (st.pending === null || nowMs < st.pending.dueMs) {
+    if (st.pending === null || nowMs - st.pending.atMs < AFTER_MS + SLICE_MS) {
         return;
     }
-    const { moment } = st.pending;
+    const { moment, atMs } = st.pending;
     st.pending = null;
-    const blob = recorder.cut(BEFORE_MS + AFTER_MS);
-    if (blob === null) {
+    const cut = recorder.cut({ beforeMs: BEFORE_MS, agoMs: nowMs - atMs });
+    if (cut === null) {
         return;
     }
     const at = SCENES.findIndex((s) => s.id === moment.scene);
@@ -110,7 +117,8 @@ function finish(st, { recorder, makeUrl, revokeUrl, onClip }, nowMs) {
     if (old !== null) {
         revokeUrl(old.url);
     }
-    const clip = { ...moment, name: clipName(moment.scene, moment.tick), blob, url: makeUrl(blob) };
+    const { blob, momentMs } = cut;
+    const clip = { ...moment, name: clipName(moment.scene, moment.tick), blob, url: makeUrl(blob), atMs: momentMs };
     st.best[at] = clip;
     onClip?.(clip);
 }
@@ -137,7 +145,7 @@ function forget(st, revokeUrl) {
 }
 
 /**
- * @param {{scenes: import('./scene-counters.js').SceneCounters, recorder: {cut: (ms: number) => any},
+ * @param {{scenes: import('./scene-counters.js').SceneCounters, recorder: Recorder,
  *   makeUrl?: (blob: any) => string, revokeUrl?: (url: string) => void, onFrame?: (moment: Moment) => void,
  *   onClip?: (clip: Clip) => void}} deps the counters it reads, the recorder it cuts from, how a clip gets a URL and
  *   gives it up, what frames a moment (follows its subject) and what hears a finished clip
@@ -164,7 +172,7 @@ export function createReel({
             for (let i = 0; i < SCENES.length; i++) {
                 if (scenes.lastTick[i] > st.seen[i]) {
                     st.seen[i] = scenes.lastTick[i];
-                    consider(st, { scenes, onFrame }, { i, nowMs: view.nowMs });
+                    consider(st, { scenes, recorder, onFrame }, { i, nowMs: view.nowMs });
                 }
             }
             finish(st, { recorder, makeUrl, revokeUrl, onClip }, view.nowMs);

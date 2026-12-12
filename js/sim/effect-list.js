@@ -213,6 +213,7 @@ export const EFFECTS = Object.freeze([
         level: 'stacks',
         maxStacks: 3,
         fades: { kind: 'ticks', key: 'rallyTicks' },
+        credit: 'ralliedBy',
         scales: [
             { lane: 'maxThrust', perStack: 'rallyThrust', by: 'nerve' },
             { lane: 'sprintBoost', perStack: 'rallyThrust', by: 'nerve' },
