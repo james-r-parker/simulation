@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CHASE_OUTCOME } from '../js/evo/chase-outcome.js';
 import { createOpeningRings, FLAG, recordOpeningTick } from '../scripts/lib/chase-opening.mjs';
+import { contrastOf, decilesOf, sharesOf } from '../scripts/lib/chase-losers-match.mjs';
+import {
+    CONTRAST_BARS,
+    formatContrast,
+    formatRates,
+    leaderOf,
+    startVerdict,
+} from '../scripts/lib/chase-losers-contrast.mjs';
+import { budgetLife } from './helpers/budget-lives.js';
 import {
     addChase,
     addExposure,
@@ -112,5 +121,154 @@ describe('formatting', () => {
         expect(formatExposure('world', { hunterTicks: 4, sightTicks: 1 })).toBe(
             'world: idle sightings 0.25 of 4 hunter ticks',
         );
+    });
+});
+
+/** @param {number} id @param {Parameters<typeof budgetLife>[0]} [over] a survivor of 3000 ticks, which breaks even */
+const survivor = (id, over = {}) =>
+    budgetLife({ id, fate: 'alive', cause: '', ticks: 3000, each: { kill: 1, standing: 1 }, ...over });
+/** @param {ReturnType<typeof contrastOf>} c */
+const idsOf = (c) => ({
+    matched: c.pairs.matched.map((p) => [p.starved, p.alive]),
+    anyStart: c.pairs.anyStart.map((p) => [p.starved, p.alive]),
+});
+
+describe('the matched contrast', () => {
+    it('breaks ties by birth tick, then genome id, whatever order the lives come in', () => {
+        const lives = [
+            survivor(13, { born: 9 }),
+            survivor(12, { born: 5 }),
+            survivor(11, { born: 5 }),
+            budgetLife({ id: 3, born: 20 }),
+            budgetLife({ id: 2, born: 20 }),
+            budgetLife({ id: 4, born: 1 }),
+        ];
+        const want = [
+            [4, 11],
+            [2, 12],
+            [3, 13],
+        ];
+        expect(idsOf(contrastOf(lives)).matched).toEqual(want);
+        expect(contrastOf([...lives].reverse()).pairs).toEqual(contrastOf(lives).pairs);
+    });
+
+    it('puts equal birth energies in one decile', () => {
+        const lives = [5, 5, 5, 9].map((initial, id) => budgetLife({ id, initial }));
+        expect([...decilesOf(lives).values()]).toEqual([0, 0, 0, 7]);
+    });
+
+    it('pairs within a birth source only, in both passes, and takes deciles within it', () => {
+        const lives = [
+            budgetLife({ id: 1, source: 'split' }),
+            budgetLife({ id: 2, source: 'mate' }),
+            survivor(3, { source: 'split' }),
+            survivor(4, { source: 'split' }),
+        ];
+        const c = contrastOf(lives);
+        expect(idsOf(c)).toEqual({ matched: [[1, 3]], anyStart: [[1, 3]] });
+        expect(c.unpaired.lives).toBe(1);
+        expect(Object.keys(c.exposure)).toEqual(['mate', 'split']);
+        expect([c.exposure.mate.starved.lives, c.exposure.mate.alive.lives]).toEqual([1, 0]);
+    });
+
+    it('matches on birth energy in one pass and not in the other, over the same starved hunters', () => {
+        const lives = [
+            budgetLife({ id: 1, initial: 400 }),
+            survivor(2, { born: 1, initial: 900 }),
+            survivor(3, { born: 2, initial: 400 }),
+        ];
+        const c = contrastOf(lives);
+        expect(idsOf(c)).toEqual({ matched: [[1, 3]], anyStart: [[1, 2]] });
+        expect([c.matched?.opening, c.anyStart?.opening]).toEqual([0, 500]);
+        expect(c.startGap).toEqual({ lives: 1, gap: 250 });
+    });
+
+    it('keeps the starved hunters no survivor is left for in its counts, and calls the seed unreadable', () => {
+        const starved = Array.from({ length: 30 }, (_, id) => budgetLife({ id, initial: id === 29 ? 1001 : 1000 }));
+        const c = contrastOf([...starved, ...Array.from({ length: 12 }, (_, i) => survivor(100 + i))]);
+        expect(c.pairs.matched).toHaveLength(12);
+        expect(formatContrast(c)[2]).toMatch(/^pairs 12, 0\.40 .*at most 0\.40.*: not readable$/);
+        expect([c.retained, c.ceiling, c.readable, c.unpaired.lives]).toEqual([0.4, 0.4, false, 18]);
+        const half = contrastOf([...starved.slice(0, 24), ...Array.from({ length: 12 }, (_, i) => survivor(100 + i))]);
+        expect([half.retained, half.readable]).toEqual([0.5, true]);
+        expect(formatContrast(half)[2]).toMatch(/: readable$/);
+        expect(contrastOf(starved.slice(0, 10).concat(survivor(99))).readable).toBe(false);
+    });
+
+    it('reads a seed with no survivor, and one with no life, without a number it does not have', () => {
+        for (const lives of [[budgetLife({})], []]) {
+            const c = contrastOf(lives);
+            expect([c.matched, c.anyStart, c.startGap.gap, c.readable]).toEqual([null, null, null, false]);
+            expect(formatContrast(c).join('\n')).not.toMatch(/NaN|undefined|Infinity/);
+        }
+    });
+
+    it('leaves hunters that died another way or were still young out of the pairs, and counts them', () => {
+        const c = contrastOf([
+            budgetLife({ id: 1, fate: 'other', cause: 'eaten' }),
+            budgetLife({ id: 2, fate: 'censored', cause: '' }),
+            survivor(3),
+        ]);
+        expect(c.fates).toEqual({ starved: 0, alive: 1, other: 1, censored: 1 });
+        expect(c.pairs.matched).toEqual([]);
+    });
+
+    it('keeps a negative part signed, and gives no shares of a gap that is not positive', () => {
+        // Over 100 ticks the survivor takes in 100 more and pays 150 more to move: it closes 50 behind.
+        const c = contrastOf([budgetLife({ id: 1 }), survivor(2, { each: { kill: 1, standing: 1, move: 1.5 } })]);
+        expect([c.matched?.gap, c.matched?.intake, c.matched?.spend.move]).toEqual([-50, 100, -150]);
+        expect(sharesOf(c.matched)).toBeNull();
+        expect(formatContrast(c)[3]).toMatch(/closing gap -50\.0 \(not positive, so no shares\).*move -150\.0/);
+        const ahead = contrastOf([budgetLife({ id: 1 }), survivor(2, { each: { kill: 1, standing: 1, move: 0.5 } })]);
+        expect(sharesOf(ahead.matched)).toMatchObject({ intake: 2, move: -1 });
+        expect(formatContrast(ahead)[3]).toMatch(
+            /closing gap 50\.0 = .*intake 100\.0 \(2\.00\).*move -50\.0 \(-1\.00\)/,
+        );
+    });
+});
+
+describe('formatRates', () => {
+    it('prints each group by source and age band, in energy per 100 ticks', () => {
+        const lines = formatRates(contrastOf([budgetLife({ id: 1, ticks: 300, each: { miss: 2 } }), survivor(2)]));
+        expect(lines[0]).toMatch(/^split \(1 starved, 1 alive\).* kill \/ bite/);
+        expect(lines.filter((l) => /^ {2}starved/.test(l))).toHaveLength(2);
+        expect(lines.filter((l) => /^ {2}alive/.test(l))).toHaveLength(12);
+        expect(lines[2]).toMatch(/^ {2}starved +250-500 +50 .*\/ 200\.0 \//);
+    });
+});
+
+describe('startVerdict', () => {
+    const split = (/** @type {number} */ gap, spend = {}) => ({
+        ...contrastOf([budgetLife({ id: 1 }), survivor(2)]).matched,
+        gap,
+        ...(Object.keys(spend).length > 0 ? { intake: 0, spend } : {}),
+    });
+    /** @param {number} matched @param {number} anyStart @returns {any} a readable seed with those gaps */
+    const seed = (matched, anyStart) => ({ readable: true, matched: split(matched), anyStart: split(anyStart) });
+    const twelve = (/** @type {number} */ m, /** @type {number} */ a) => Array.from({ length: 12 }, () => seed(m, a));
+
+    it('holds at a quarter off the median gap and refuses under it, naming the part to read next', () => {
+        expect(CONTRAST_BARS).toEqual({ reduction: 0.25, seeds: 12, agree: 0.75 });
+        expect(startVerdict(twelve(75, 100)).verdict).toBe('holds');
+        expect(startVerdict(twelve(76, 100)).line).toMatch(/refused.*intake leads the matched gap in 12 of 12/);
+        expect(startVerdict(twelve(130, 100)).verdict).toBe('refused');
+    });
+    it('has no verdict under twelve readable seeds, on a split of directions or on a gap with no ratio', () => {
+        const unread = { ...seed(10, 100), readable: false };
+        expect(startVerdict([...twelve(10, 100).slice(1), unread]).line).toMatch(/no verdict: 11 of 12 seeds readable/);
+        const torn = [...twelve(10, 100).slice(4), ...twelve(110, 100).slice(8)];
+        expect(startVerdict(torn).line).toMatch(/falls on 8 and rises on 4 of 12.*do not agree/);
+        expect(startVerdict(twelve(-5, -10)).line).toMatch(/not positive/);
+        expect(startVerdict([]).verdict).toBe('no verdict');
+    });
+    it('names the largest positive part, and none when every part is in the starved hunters favour', () => {
+        const spend = Object.fromEntries(Object.keys(split(1).spend ?? {}).map((name) => [name, -1]));
+        expect(leaderOf(/** @type {any} */ ({ matched: split(1, { ...spend, miss: 4 }) }))).toBe('miss');
+        expect(leaderOf(/** @type {any} */ ({ matched: split(1, spend) }))).toBeNull();
+        expect(leaderOf(/** @type {any} */ ({ matched: null }))).toBeNull();
+        const none = twelve(90, 100).map((s) => ({ ...s, matched: split(90, spend) }));
+        expect(startVerdict(none).line).toMatch(/no part of the matched gap leads.*best none, 12 of 12/);
+        const some = none.map((s, i) => (i < 5 ? { ...s, matched: split(90, { ...spend, miss: 4 }) } : s));
+        expect(startVerdict(some).line).toMatch(/best none, 7 of 12/);
     });
 });
