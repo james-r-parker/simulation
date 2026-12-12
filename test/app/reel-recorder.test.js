@@ -115,6 +115,30 @@ describe('the rolling recorder', () => {
         s.rec.stop();
     });
 
+    it('drops a chunk the old recording delivers after a restart', () => {
+        const s = setup();
+        s.rec.start(s.canvas);
+        chunk(s, 'old-head');
+        const old = s.fake();
+        s.rec.stop();
+        s.rec.start(s.canvas);
+        old.emit({ size: 1, name: 'late' });
+        FakeRecorder.made[1].emit({ size: 1, name: 'new-head' });
+        expect(names(s.rec.cut(60_000))).toEqual(['new-head']);
+    });
+
+    it('says whether the recording goes back far enough for a pre-roll', () => {
+        const s = setup();
+        expect(s.rec.covers(0)).toBe(false);
+        s.rec.start(s.canvas);
+        s.clock.ms = 5999;
+        expect(s.rec.covers(6000)).toBe(false);
+        s.clock.ms = 6000;
+        expect(s.rec.covers(6000)).toBe(true);
+        s.rec.stop();
+        expect(s.rec.covers(6000)).toBe(false);
+    });
+
     it('makes a real blob of the chunks by default', () => {
         const s = setup();
         const rec = createRollingRecorder({ MediaRecorder: FakeRecorder, now: () => s.clock.ms });

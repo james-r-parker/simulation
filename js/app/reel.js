@@ -1,7 +1,7 @@
 // The scene reel: a clip of each scene of docs/principles.md, cut by the app. A ring (`reel-ring.js`) keeps the last 12 s
 // of the camera and the followed subject. When the scene counters (`scene-counters.js`) note a new instance of a scene,
 // the reel scores the moment by how many instances of that scene came in the last 10 s of ticks; a moment that beats the
-// scene's best starts a clip, and 4 s later `reel-recorder.js` cuts 10 s (6 before, 4 after) out of its rolling
+// scene's best starts a clip, unless the recording is too young to hold the 6 s before it, and 4 s later `reel-recorder.js` cuts 10 s (6 before, 4 after) out of its rolling
 // recording. Only the best-scored clip per scene per world is kept. The reel reads the counters and never touches the
 // sim: a detector's companion, never fitness.
 
@@ -58,19 +58,19 @@ function createState() {
 
 /**
  * @param {ReelState} st the reel's state
- * @param {{scenes: import('./scene-counters.js').SceneCounters, onFrame?: (moment: Moment) => void}} deps the counters
- *   and what frames a moment
+ * @param {{scenes: import('./scene-counters.js').SceneCounters, recorder: {covers: (ms: number) => boolean},
+ *   onFrame?: (moment: Moment) => void}} deps the counters, the recorder and what frames a moment
  * @param {{i: number, nowMs: number}} at the scene's index and the clock
  * @returns {void} counts the scene's new instance and starts a clip when it beats the scene's best
  */
-function consider(st, { scenes, onFrame }, { i, nowMs }) {
+function consider(st, { scenes, recorder, onFrame }, { i, nowMs }) {
     const tick = scenes.lastTick[i];
     st.recent[i][st.heads[i]] = tick;
     st.heads[i] = (st.heads[i] + 1) % RECENT;
     const score = density(st.recent[i], tick);
     const held = st.best[i];
     const cooling = st.started[i] >= 0 && tick - st.started[i] < COOLDOWN_TICKS;
-    if (st.pending !== null || cooling || (held !== null && score <= held.score)) {
+    if (st.pending !== null || cooling || (held !== null && score <= held.score) || !recorder.covers(BEFORE_MS)) {
         return;
     }
     st.started[i] = tick;
@@ -137,7 +137,8 @@ function forget(st, revokeUrl) {
 }
 
 /**
- * @param {{scenes: import('./scene-counters.js').SceneCounters, recorder: {cut: (ms: number) => any},
+ * @param {{scenes: import('./scene-counters.js').SceneCounters,
+ *   recorder: {cut: (ms: number) => any, covers: (ms: number) => boolean},
  *   makeUrl?: (blob: any) => string, revokeUrl?: (url: string) => void, onFrame?: (moment: Moment) => void,
  *   onClip?: (clip: Clip) => void}} deps the counters it reads, the recorder it cuts from, how a clip gets a URL and
  *   gives it up, what frames a moment (follows its subject) and what hears a finished clip
@@ -164,7 +165,7 @@ export function createReel({
             for (let i = 0; i < SCENES.length; i++) {
                 if (scenes.lastTick[i] > st.seen[i]) {
                     st.seen[i] = scenes.lastTick[i];
-                    consider(st, { scenes, onFrame }, { i, nowMs: view.nowMs });
+                    consider(st, { scenes, recorder, onFrame }, { i, nowMs: view.nowMs });
                 }
             }
             finish(st, { recorder, makeUrl, revokeUrl, onClip }, view.nowMs);

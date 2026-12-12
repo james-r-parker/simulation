@@ -13,6 +13,8 @@ function setup() {
     const recorder = {
         blob: /** @type {any} */ ({ size: 1 }),
         cut: (/** @type {number} */ ms) => (cuts.push(ms), recorder.blob),
+        preRoll: true,
+        covers: () => recorder.preRoll,
     };
     const revoked = /** @type {string[]} */ ([]);
     const framed = /** @type {any[]} */ ([]);
@@ -72,6 +74,19 @@ describe('a moment of a scene', () => {
         expect(s.framed).toHaveLength(1);
     });
 
+    it('starts no clip while the recording is too young for the pre-roll', () => {
+        const s = setup();
+        s.recorder.preRoll = false;
+        instance(s, 'call', 100);
+        s.reel.note(frame(0));
+        expect(s.reel.pending()).toBeNull();
+        expect(s.framed).toEqual([]);
+        s.recorder.preRoll = true;
+        instance(s, 'call', 110);
+        s.reel.note(frame(10));
+        expect(s.reel.pending()?.tick).toBe(110);
+    });
+
     it('cuts nothing when the recorder has nothing yet', () => {
         const s = setup();
         s.recorder.blob = null;
@@ -124,7 +139,10 @@ describe('the defaults', () => {
     it('gives a clip an object URL and revokes it, over the platform', () => {
         const scenes = createSceneCounters();
         resetSceneCounters(scenes, ready);
-        const reel = createReel({ scenes, recorder: { cut: () => new Blob(['x'], { type: 'video/webm' }) } });
+        const reel = createReel({
+            scenes,
+            recorder: { cut: () => new Blob(['x'], { type: 'video/webm' }), covers: () => true },
+        });
         bumpScene(scenes, SCENE_AT.call, { tick: 1, genome: 1, x: 0, y: 0 });
         reel.note(frame(0));
         reel.note(frame(AFTER_MS));
