@@ -3,15 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { METRICS } from '../js/evo/metric-registry/index.js';
+import { SCENE_BINDINGS, SCENE_GAPS, WORLD_BINDINGS } from '../js/evo/metric-registry/scene-evidence.js';
 import { SCENES } from '../js/evo/metric-registry/scenes.js';
-import {
-    detectorsByScene,
-    main,
-    newestBaselineByName,
-    reading,
-    renderScorecard,
-    sceneState,
-} from '../scripts/scene-scorecard.mjs';
+import { detectorsByScene, main, newestBaselineByName, reading, renderScorecard } from '../scripts/scene-scorecard.mjs';
 
 const REPORT_PATH = 'evals/power/defaults-floor-on-E210.json';
 const base = METRICS['eval.median_lifespan'];
@@ -90,25 +84,6 @@ describe('reading', () => {
     });
 });
 
-describe('sceneState', () => {
-    const detector = (/** @type {string} */ status, /** @type {boolean} */ seen) => ({
-        name: 'fake.x',
-        status,
-        cells: [],
-        seen,
-    });
-
-    it('is `no verified detector` for no detector or only unverified ones', () => {
-        expect(sceneState([])).toBe('no verified detector');
-        expect(sceneState([detector('unverified', true)])).toBe('no verified detector');
-    });
-
-    it('is `present` when a verified detector reads something and `absent` when none does', () => {
-        expect(sceneState([detector('verified', true), detector('verified', false)])).toBe('present');
-        expect(sceneState([detector('verified', false), detector('unverified', true)])).toBe('absent');
-    });
-});
-
 describe('detectorsByScene', () => {
     it('lists each tagged metric under each of its scenes and every scene at least as an empty list', () => {
         const byScene = detectorsByScene(FAKE, REPORT);
@@ -127,16 +102,21 @@ describe('detectorsByScene', () => {
 describe('renderScorecard', () => {
     const doc = renderScorecard(FAKE, REPORT, REPORT_PATH);
     const stateOf = (/** @type {string} */ scene) =>
-        doc.split('\n').find((line) => line.startsWith(`| ${scene} `) && /present|absent|no verified/.test(line));
+        doc
+            .split('\n')
+            .find(
+                (line) =>
+                    line.startsWith(`| ${scene} `) && /nonzero|all zero|sparse|no readable|no verified/.test(line),
+            );
 
     it('heads the file with the baseline, its experiment id and the rules hash', () => {
         expect(doc).toMatch(/`evals\/power\/defaults-floor-on-E210\.json` \(experiment E210, rulesHash `[0-9a-f]{16}`/);
     });
 
-    it('marks each scene absent, present or without a verified detector', () => {
-        expect(stateOf('A real chase')).toContain('present');
-        expect(stateOf('Pack, or loner')).toContain('absent');
-        expect(stateOf('Scavenge')).toContain('absent');
+    it('shows each scene its detector activity, or that none is verified', () => {
+        expect(stateOf('A real chase')).toContain('nonzero');
+        expect(stateOf('Pack, or loner')).toContain('sparse');
+        expect(stateOf('Scavenge')).toContain('all zero');
         expect(stateOf('Refuge')).toContain('no verified detector');
         expect(stateOf('Abort')).toContain('no verified detector');
     });
@@ -152,13 +132,95 @@ describe('renderScorecard', () => {
         };
         const lines = renderScorecard(flagged, REPORT, REPORT_PATH).split('\n');
         expect(lines.find((l) => l.startsWith('| Scene ') && l.includes('Headline'))).toBeDefined();
-        expect(lines.find((l) => l.startsWith('| A real chase ') && l.includes('present'))).toContain('`fake.live`');
+        expect(lines.find((l) => l.startsWith('| A real chase ') && l.includes('nonzero'))).toContain('`fake.live`');
         expect(lines.find((l) => l.startsWith('| Abort ') && l.includes('no verified'))).toContain('no headline');
     });
 
     it('prints the flagged failures and goals as a second table', () => {
         expect(doc).toContain('## What the user flagged');
-        expect(doc).toMatch(/\| G3 +\| Hunting in packs +\| present +\|/);
+        expect(doc).toMatch(/\| G3 +\| Hunting in packs +\| nonzero +\|/);
+    });
+});
+
+describe('renderScorecard, observed column', () => {
+    const headline = { headline: /** @type {const} */ ('scene'), headlineScenes: ['Refuge', 'Abort'] };
+    const rowOf = (/** @type {boolean} */ signed, /** @type {(number | null)[]} */ values) => {
+        const metrics = { 'fake.x': { ...verified, ...headline, signed, scenes: ['Refuge'] } };
+        const doc = renderScorecard(metrics, { ...REPORT, metrics: { 'fake.x': { values } } }, REPORT_PATH);
+        return doc.split('\n').find((line) => line.startsWith('| Refuge '));
+    };
+
+    it('names the sign of a signed contrast and lists all three seed counts', () => {
+        expect(rowOf(true, [-3, -3, 0, 1])).toContain('negative (2 negative, 1 zero, 1 positive)');
+        expect(rowOf(true, [-2, 2, -2, 2])).toContain('| nonzero ');
+        expect(rowOf(true, [-2, 2, -2, 2])).toContain('zero (2 negative, 0 zero, 2 positive)');
+    });
+
+    it('prints an unsigned measure as its value, with no preference, and `-` with none', () => {
+        expect(rowOf(false, [1, 2, 3, 4])).toMatch(/\| 2\.5 +\|/);
+        expect(rowOf(false, [null, null, null, null])).toMatch(/no readable values +\| - /);
+    });
+});
+
+describe('renderScorecard, evidence', () => {
+    const headline = { headline: /** @type {const} */ ('scene'), headlineScenes: ['Refuge'] };
+    const metrics = { 'eval.refuge_prey_use_under_threat': { ...verified, ...headline, scenes: ['Refuge'] } };
+    const lines = renderScorecard(metrics, { ...REPORT, metrics: {} }, REPORT_PATH).split('\n');
+
+    it('shows the headline evidence type beside its activity', () => {
+        expect(lines.find((l) => l.startsWith('| Refuge '))).toContain('| contrast ');
+    });
+
+    it('prints an absent companion as unavailable with its owning plan', () => {
+        const chase = lines.filter((l) => l.startsWith('| A real chase '));
+        expect(chase.some((l) => l.includes('unavailable (fair-chase.md)'))).toBe(true);
+        expect(chase.some((l) => l.includes('unavailable (not in this report)'))).toBe(true);
+    });
+});
+
+describe('renderScorecard, exposure and sensitivity', () => {
+    const shares = { ...verified, unit: 'share', scenes: ['Refuge'] };
+    const rowOf = (/** @type {Record<string, any>} */ fields, /** @type {Record<string, any>} */ metric) => {
+        const entry = /** @type {typeof shares} */ (fields);
+        const doc = renderScorecard({ 'fake.x': entry }, { ...REPORT, metrics: { 'fake.x': metric } }, REPORT_PATH);
+        const after = doc.slice(doc.indexOf('## Exposure and sensitivity'));
+        return /** @type {string} */ (after.split('\n').find((line) => line.startsWith('| `fake.x`')));
+    };
+
+    it('pools an imbalanced denominator and keeps the sums and the contributing seeds', () => {
+        const pooled = [
+            { num: 99, den: 100 },
+            { num: 0, den: 1 },
+        ];
+        const row = rowOf(shares, { values: [0.99, 0], reasons: [null, null], pooled });
+        expect(row).toContain('99 / 101 over 2 seeds');
+        expect(row).toContain('0.9802');
+        expect(row).not.toContain('0.495');
+    });
+
+    it('labels why seeds are null, and says so when no reason was recorded', () => {
+        const metric = { values: [1, null, null, null], reasons: [null, 'no alarm call', 'no alarm call', null] };
+        const row = rowOf(shares, metric);
+        expect(row).toContain('1/4');
+        expect(row).toContain('no alarm call x2; reason not recorded x1');
+    });
+
+    it('prints a share difference and its detectable change in percentage points against the bar', () => {
+        const power = { ...verified.power, mde64: 1, fpr64: 0.069, referenceMean: -0.002 };
+        const entry = { ...shares, unit: 'share difference', signed: true, power, minSeeds: /** @type {const} */ (64) };
+        const row = rowOf(entry, { values: [-0.002, -0.002], reasons: [null, null] });
+        expect(row).toContain('-0.2 pp');
+        expect(row).toContain('100% (0.2 pp)');
+        expect(row).toContain('0.002 of 0.1 (absolute)');
+        expect(row).toContain('| 64 ');
+        expect(row).toContain('0.069');
+    });
+
+    it('prints the detectable change of a share as percentage points', () => {
+        const power = { ...verified.power, mde64: 0.05 };
+        const row = rowOf({ ...shares, power }, { values: [0.5, 0.5], reasons: [null, null] });
+        expect(row).toContain('5 pp');
+        expect(row).toContain('0.05 of 0.05 (absolute)');
     });
 });
 
@@ -182,6 +244,16 @@ describe('main', () => {
         expect(main(['--nope'], { metrics: FAKE, reportPath: REPORT_PATH })).toBe(2);
         expect(main(['--check'], { metrics: FAKE, reportPath: null })).toBe(1);
         expect(err).toHaveBeenCalledWith('no shared baseline report under evals/power/\n');
+    });
+
+    it('exits nonzero and names a malformed binding on stderr', () => {
+        const err = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+        const [first, ...rest] = SCENE_BINDINGS;
+        const bindings = { scenes: [{ ...first, unit: 'ticks' }, ...rest], gaps: SCENE_GAPS, world: WORLD_BINDINGS };
+        expect(main(['--check'], { metrics: FAKE, reportPath: REPORT_PATH, bindings })).toBe(1);
+        expect(err).toHaveBeenCalledWith(
+            expect.stringContaining('evidence.invalid {"report":"evals/power/defaults-floor-on-E210.json"'),
+        );
     });
 
     it('keeps the committed doc in step with the real registry and the newest baseline', () => {

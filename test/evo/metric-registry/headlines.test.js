@@ -64,6 +64,22 @@ describe('headlineCandidates', () => {
     });
 });
 
+describe('headlineCandidates and the relative cap', () => {
+    it('passes a relative detectable change of 0.5 and of exactly 1, and drops one just above 1', () => {
+        const at = (/** @type {number} */ relative) => fake({ power: { mde64: 0.04 * relative, referenceMean: 0.04 } });
+        const ticks = (/** @type {number} */ mde64) => fake({ unit: 'ticks', power: { mde64, referenceMean: 100 } });
+        for (const entries of [
+            { half: at(0.5), one: at(1) },
+            { half: ticks(0.5), one: ticks(1) },
+        ]) {
+            const names = headlineCandidates(entries, 'Abort').map((c) => c.name);
+            expect(names.sort()).toEqual(['half', 'one']);
+        }
+        const above = { share: at(1.000001), ticks: ticks(1.000001) };
+        expect(headlineCandidates(above, 'Abort')).toEqual([]);
+    });
+});
+
 describe('headlineCandidates and the seed spread (metric-noise T31)', () => {
     const live = (/** @type {number | undefined} */ spread) => ({
         nullShare: 0,
