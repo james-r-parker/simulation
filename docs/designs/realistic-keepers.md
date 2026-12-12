@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phases 1 and 2 are built: E137 and E138 kept every mechanism but provisioning (deleted); the six kept switches are always on, goldens re-pinned, and `bench/baseline.json` re-recorded after the WASM kernels. Remaining: the Phase 3 perf check (T25) and the close (T26). Phase 4 (proposed, T27 to T29) freezes the bundle and screens the reward gating.
 **Validated:** edd4cd4b (2026-11-07)
-**Scheduled by:** [world-balance.md](world-balance.md) step 7 - the Phase 3 perf check and the Phase 4 freeze with its reward-gating screen
+**Scheduled by:** [world-balance.md](world-balance.md) step 8 - the Phase 3 perf check and the Phase 4 freeze with its reward-gating screen
 **Depends on:** [natural-selection.md](natural-selection.md), [refuge.md](refuge.md)
 
 The goal ([principles.md](../principles.md)) is a world that is interesting to watch. The user's rule (2026-11-06): **a realistic

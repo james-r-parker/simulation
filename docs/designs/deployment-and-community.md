@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phase 1 (Release Please, `/v/`, `/s/`, `/next/` Functions, `preview.yml`, the D1 release index, `release-check`) Phases 1c and 1d are built, except T5 (live verification with the user) and T6; Phase 2 storage (`js/library/`, D1 migrations 0001 and 0002) and its read API are built. Phases 2 to 4 add a read-only gene library, verified community uploads and an `npx` contributor trainer.
 **Validated:** 626f040f (2026-11-13)
-**Scheduled by:** [ambient-display.md](ambient-display.md) step 3 - the last stage: the release flow is built, the community phases open once the app is worth sharing
+**Scheduled by:** [ambient-display.md](ambient-display.md) step 6 - the last stage: the release flow is built, the community phases open once the app is worth sharing
 **Depends on:** [worker-and-renderer.md](worker-and-renderer.md), [evolution-rework.md](evolution-rework.md), [evolution-evals.md](evolution-evals.md), [v6-tidy-up-and-docs.md](v6-tidy-up-and-docs.md), [quality-gates-and-test-tiers.md](quality-gates-and-test-tiers.md)
 
 The app is published on Cloudflare Pages by GitHub Actions, and then opened to the community:

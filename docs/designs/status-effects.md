@@ -1,9 +1,9 @@
 # Status effects
 
 **Status:** In progress - Phases 1 and 2 built and reviewed (T8, T14; E270 predates T30, after which neutral `eval.effect_share.*` reads 0). Phase 3 built and reviewed (T19, 2026-11-27; E275: no harm; `step5-e.json` is the default; T13a found the heard-call double count). Phase 5 T23 to T32 built, Targets not met at neutral numbers (T32: lifecycle +75.6%, step +8.6%).
-**Validated:** 549bf6e1 (2026-11-27)
-**Scheduled by:** [fair-chase.md](fair-chase.md) step 2 - Phase 3 verifies and adopts the chosen effect numbers (`step5-d.json`) alongside body-genes.md Phase 3, and Phase 5 closes the remaining speed regression
-**Depends on:** [body-genes.md](body-genes.md)
+**Validated:** 5146f198 (2026-12-12)
+**Scheduled by:** [fair-chase.md](fair-chase.md) step 2 - check capped call credit, exposure and combined costs on the adopted step5-e defaults before adding effects.
+**Depends on:** [body-genes.md](body-genes.md) through the adopted lanes and Phase 8 audit for Phase 6
 
 > Companion to [body-genes.md](body-genes.md), whose lanes are what a body is for its whole life. This doc owns what changes within a life: an effect multiplies a lane, or closes a gate, for as long as it lasts.
 
@@ -336,6 +336,63 @@ corrected two rows as built: T24's `effectLive` count is read by the fade pass o
 T25 has already dropped those rules at neutral numbers, so nothing is lost), and T27's `COST` group never held the two
 temperature lanes, which are `GROUP.HEAT` since T30.
 
+### Phase 6 - Applied stacks, hearing and credit
+
+**Targets:** bench.step_ms@500, eval.rally_bite_share
+
+Phase 6 runs before Phase 4. T19a to T19e precede the later effects. The contract for `answered` credits the most recent **accepted**
+rally source while the rally is live. A capped call is audible and still counts for hearing. It gains no stack,
+refreshes no timer and cannot replace the credited caller. Preserve the existing previous-biter and time checks.
+
+#### Regression fixture
+
+Use [pack](../../test/sim/helpers/pack-stage.js) with huntCallCost 0 and answeredBite 0.1.
+Call from parent A on ticks 0, 10 and 20. Parent B at (650, 500) calls on tick 21 with the child at three stacks.
+Set the victim's previous biter to B one tick before [noteAnswered](../../js/sim/effect-social.js).
+The current fixture credits B once. Require zero, unchanged hoarseness for B and an unchanged rally timer.
+Repeat with A as previous biter and expect one credit. Repeat with a dead A, slot replacement, expiry,
+two successful callers, repeated cell hits and a same-tick capped call. Only the last accepted living caller qualifies.
+
+[`noteCall`](../../js/sim/effect-hear.js) writes the hearing record before
+[raiseEffect](../../js/sim/effect-raise.js) can refuse a capped stack. Keep deduplication and callHeard separate
+from attribution. Update [chase](../../test/sim/helpers/pack-stage.js) to seed accepted sources through a real raise.
+Store accepted caller slot and genome only on a successful raise. Clear on expiry and slot reset.
+Include future-affecting state in hashing, checkpoint restore, array ownership and determinism tests.
+The [rulesHash](../../js/sim/config.js) reads config fields. Give the changed semantics a fixed numeric
+`rallyCreditVersion` of 2 in defaults and validation (only 2 accepted, no switching path).
+Pin the hash change and old-world mismatch in tests. Ship the breaking change with its season entry and replay fixtures. Do not change the flag audit to cover
+numeric effects. Report them separately.
+
+#### Exposure and interaction checks
+
+The [effect observer](../../js/evo/scene-effects.js) counts positive stacks per alive body-tick after burn-in.
+It can count neutral hoarse or alert stacks. `eval.rally_bite_share` counts resolved stacks, so one bite can
+resolve multiple stacks. Death and slot reuse remove pending rows. A full 4096-row buffer currently skips arrivals.
+Preserve the existing statistic and add a diagnostic report with the following distinct denominators.
+
+- Add an optional diagnostic callback at [hearOne](../../js/sim/calls.js) and [noteHeard](../../js/sim/effect-hear.js)
+  with tick, caller, hearer, half, loudness and raise result. No callback or allocation in normal runs.
+  Count calls, in-range listeners, above-threshold listeners, eligible kin hunters, applied and capped raises.
+  Count unique caller, listener, tick triples. Count stacks separately from body-ticks with an actual lane or gate change.
+- Per hearer, merge overlapping rally intervals into one episode ending when the last stack expires.
+  Count first positive bite gain once per episode. Report resolved without gain, died, slot replaced, open at end
+  and dropped at capacity separately. Require arrivals equal all terminal and open buckets including drops.
+  Overflow invalidates the reading and emits `effects.overflow` with seed, tick and capacity.
+- Compare the same planted pursuit with zero through three rallied stacks, cold at zero and ten stacks,
+  stagger at zero and one. With nerve 1 a single rally gives 1.1 times thrust and 5 times passiveLoss,
+  three give 1.3 and 13. Ten chills multiply that lane by 6. Verify 78 times base on that isolated lane
+  at both caps. Read actual total energy separately. A stagger closes bite even during rally.
+  Pin expiry, cap refusal and recovery against the scalar reader and generated group path.
+- At the adopted settings measure opportunities before a change to strength. No eligible hearers directs work
+  to call availability. Eligible listeners without raises direct work to delivery. Effective boosts with negative
+  net gain direct work to the role budget. No automatic tuning or new reward follows.
+- Report the signed rallied minus lone margin and the extra energy spent alongside [budgetPack](../../js/evo/role-budget-pack.js).
+  Its packGain takes the better margin and cannot show a negative individual effect. Plant a slower hearer
+  and require a negative signed difference even when packGain is zero.
+- Keep bench.step_ms@500 within the committed gate on a quiet host. Require exact hand-counted rally outcomes
+  on fixtures. The live rally share stays diagnostic, with no verdict when there are no resolved opportunities.
+  Record before and after values with the coordinator, including nulls. Never raise frequency to satisfy a test.
+
 ## Decisions
 
 | Decision                                                       | Holds because                                                                                                                                                                                                                                                                                                                                                              |
@@ -409,7 +466,7 @@ temperature lanes, which are `GROUP.HEAT` since T30.
 
 | #   | Task                                                                                                                                                                                                                | Nature      | Depends on |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
-| T20 | Plan each later effect of the Phase 4 table in full in this doc (what raises it, its scales, its keys at 0, the scene it serves, its payoff and its cheat check), with the user's pick of which come first; no code | [judgement] | T19        |
+| T20 | Plan each later effect of the Phase 4 table in full in this doc (what raises it, its scales, its keys at 0, the scene it serves, its payoff and its cheat check), with the user's pick of which come first; no code | [judgement] | T19e       |
 | T21 | Build the effects T20 picks, each with its keys at 0, its applier tests and an `eval.effect_share` entry; every golden unchanged                                                                                    | [judgement] | T20        |
 | T22 | Choose their numbers with `role:budget` and read them under the keep rule, as Phase 3 did; conformance review                                                                                                       | [judgement] | T21        |
 
@@ -427,6 +484,16 @@ temperature lanes, which are `GROUP.HEAT` since T30.
 | T30 | (built; the Targets still not met, see "Measured (T30)") Conformance review of Phase 5 by a fresh agent, in parallel with `scripts/check.sh`; every golden unchanged                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [judgement]  | T29                     |
 | T31 | (built: `foldGroup` now skips the base-lane copy and the rule fold when every level the group reads is 0, and `liveIn` then reads the requested lane's base at the slot (`Group.any`); `tickCost` reads the spec's `passiveLossMultiplier`, `moveCostMultiplier` and `canHunt` from world tables (`passiveLossBySpec`, `moveCostBySpec`, `huntBySpec`) in place of the string-keyed `specParams`; both bit-exact, every golden unchanged. A generated per-group reader was not built: the lazy read alone gave the readings below. Indicative micro readings vs the batch base, two runs each, a shared machine: `applyCosts` +6.6% (+-5.1%) and +18.8% (+-2.8%), lifecycle phase +13.1% (+-6.9%) and +8.4% (+-7.3%), `actAll` +10.2% (+-6.8%) and +5.9% (+-11.3%, same), physics phase same on both. Quiet machine, 2026-11-28, under the CPU lock, both bases with the held bench (32cb7779): against the batch base 418115f7, `lifecycle@500` 0.2812 to 0.2608 (-7.3%), `physics@500` -0.9%, `step_ms@500` -0.8%; against 4e56979d the Targets are still not met, `lifecycle@500` 0.1102 to 0.2582 (+134.3%), `physics@500` +34.2%, `step_ms@500` +12.6%. That head runs the adopted step5-e numbers, not neutral ones, so the gap mixes the effects' real work with dispatch; the 2026-11-21 readings of T29 and T30 used the bench that lost its population and are not comparable) **What:** generate a per-group level reader for `MOTION`, `COST` and `HEAT` and read lane bases lazily in `liveIn` when all group levels are 0, then re-verify Phase 5 Targets on a quiet machine. **Why:** T30 left `lifecycle@500` at `+47.4%` and `physics@500` at `+19.0%` vs `4e56979d` (bar `+5%`) because `levelOfEffect` switches are not inlined and `COST` reads six lane bases eagerly. **How:** extend the level-switch generator to emit inline per-group readers in `js/sim/effect-group.js`, defer base lane reads in `liveIn` until a non-zero level is seen, and re-run `bench-compare --base 4e56979d` under `flock /tmp/claude-1000/cpu.lock` | [judgement]  | T30                     |
 | T32 | (built; the Targets still not met, see "Measured (T32)") **What:** a reader per group generated from `EFFECTS` and the group lanes (`scripts/effect-group-readers.mjs` writes `js/sim/effect-group-readers.js`; `--check` is in the `conventions` gate): `readMotion`, `readCost` and `readHeat` read in place the level of every effect a rule of the group's lanes can name, each behind the group's `on` flag for the world's config (`Group.on`, set by `compileGroups`), the temperature effects from one `bandLevels` call; `foldGroup` calls `Group.read` when the world's list is `EFFECTS` and keeps the dispatch loop (`readLevels`) for any other list, and a bench flag `--config <file>` (and `bench-compare --head-config=<file>`) with `bench/configs/neutral-effects.json` reads the Targets at neutral numbers against the pre-effects base. **Why:** a CPU profile of the bench world (500 agents, 3000 ticks after 500, neutral numbers) put 5.9% of all samples in `effect*.js` (`foldGroup` 2.2%, `readLevels` 1.3%, `gateOpen` 1.0%, the four `effect-dispatch.js` parts 0.5%) and 60% in the WASM kernels, so the dispatch itself is small and the lever is the indirect call, the `switch` and the `LEVEL[0]` round trip per effect per group per body. **How:** the generator splits each group into parts of at most eight guarded reads (the lint's complexity bar) and sums `Math.abs` of each level so the generated reader allocates nothing and returns 0 exactly when every level is 0; levels, their order of use and every golden `worldHash` are unchanged; `test/sim/effect-group-readers.test.js` compares the generated readers with the dispatch read (`levelOfEffect` and `bandLevels`) on every body of running worlds at the defaults, at neutral numbers and with Phase 2 numbers and stacks on.                                                                                                                                                                                                               | [judgement]  | T31                     |
+
+### Phase 6 - Applied stacks, hearing and credit
+
+| #    | Task                                                                                                                                                                                                             | Nature      | Depends on |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
+| T19a | Start with the failing two-parent case in test/sim/effect-hear.test.js. Fix accepted source ownership and include reset, hashing, restore, rules version and cross-reader tests in the same commit.              | [judgement] | T19        |
+| T19b | Add an offline js/evo/effect-exposure.js reducer. Test overlapping stacks, one bite, loss to death and the capacity boundary in test/evo/effect-exposure.test.js.                                                | [judgement] | T19a       |
+| T19c | Wire scripts/effect-exposure.mjs with --seeds, --ticks and --json to the live diagnostic path. Document in docs/commands.md. Test neutral stacks and duplicate cell visits in test/effect-exposure.slow.test.js. | [judgement] | T19b       |
+| T19d | Add the cold, stagger and rally matrix to test/sim/effect-group-readers.test.js and check pack margins against the existing scripted role oracle.                                                                | [judgement] | T19c       |
+| T19e | Fresh review alongside scripts/check.sh. Require the deterministic replay, unchanged allocation bars on Node 24, and separate coordinator timing and exposure reads before any strength screen.                  | [judgement] | T19d       |
 
 ## Verification
 

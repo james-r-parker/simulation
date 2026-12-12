@@ -1,8 +1,8 @@
 # World balance and biology
 
 **Status:** In progress - Phases 1 to 4, Phase 5 round 1 and Phase 6 (the mating-edge screen, E145, E146: roaming range deleted, T103) are built. The post-feature queue was not run as written; natural-selection.md Phase 4 replaced it. Left: the disease value screen (T94 to T96) and any new balance round, which needs a fresh plan; the next lever is a refuge ([habitat-cover.md](habitat-cover.md)).
-**Validated:** 80f10d18 (2026-11-22)
-**Priority:** 2 - World lead (every feature on by default, tested and balanced before any training). The world plans wait on the measurement fixes (metric-noise.md Phase 4) and on the bodies a fair chase adopts (fair-chase.md gate 4, the Step 5 adoption), not on its trained rung: every one of them is judged by a keep-rule read and most by a hunter metric
+**Validated:** 5994f869 (2026-12-12)
+**Priority:** 3 - World lead (every feature on by default, tested and balanced before any training). The world plans wait on the measurement fixes (metric-noise.md Phase 4) and on the bodies a fair chase adopts (fair-chase.md gate 4, the Step 5 adoption), not on its trained rung: every one of them is judged by a keep-rule read and most by a hunter metric
 **Depends on:** [predator-prey.md](predator-prey.md), [worker-and-renderer.md](worker-and-renderer.md), [evolution-evals.md](evolution-evals.md), [natural-selection.md](natural-selection.md), [flora.md](flora.md), [megafauna.md](megafauna.md), [disease.md](disease.md)
 
 The world is tuned until it passes the world gate in [evolution-rework.md](evolution-rework.md) Phase 3, then the
@@ -11,23 +11,43 @@ trainer runs. This doc holds the open balance issues found on the tuning night o
 each tuning night follows, and the biology features that change the balance again. Phase 1 needs only predator-prey.md
 Phases 1 and 2; the renderer is needed from Phase 2, whose tuning is judged by watching it.
 
+## Scene evidence before new ecology
+
+Run step 1 immediately after gate 4 and before the next balance screen. Read its family and habitat tables
+alongside T105. Steps 2 to 10 retain their relative order.
+A missing opportunity denominator stays unknown. Report these diagnostics beside the registered headlines.
+
+| Scene          | Opportunity and comparison                                                                                      | Owner and next action                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| A real chase   | Opening reserves, intake and spend per 100 exposed ticks by hunter age                                          | [fair-chase.md](fair-chase.md) T7m to T7q supplement herd dodge share |
+| Parent spends  | Compare funded energy and maturity within parental condition bands                                              | Step 1 supplements offspring count                                    |
+| Boom and bust  | Track occupation, local loss and return by basin                                                                | Step 1 precedes [migration.md](migration.md)                          |
+| Cross or stay  | Compare reaching a gap with crossing and surviving to reproduce                                                 | T105 verifies crossings before interpreting family differences        |
+| Call, or don't | Count threats with an audible relative. Match silent encounters by distance and threat before reading responses | [alarm-calls.md](alarm-calls.md) owns the planted response test       |
+
+For seasonal movement and habitat cover, save paired clips of the same patch before depletion, at minimum food
+and after recovery. Report herd visits, food count and local births in each window. Use the existing flora, dung and
+seasonal rules. A new regrowth rule requires a separate prediction and a feature-on comparison under the keep rule.
+Keep social and place observations out of fitness. See [scene-review.md](scene-review.md) for independent clip checks.
+
 ## Order
 
 This doc is a lead: it holds a rank in the Build queue, and the docs below are built as its steps, in order, after its own next work. A step doc keeps its own phases, tasks and status line.
 
-Own work first: its own Phase 6 onward, after metric-noise.md Phase 4 and the adoption of the Step 5 world (fair-chase.md gate 4). This lead is built before any training (user, 2026-11-22), so a step that needs a trained chase (honest-budgets.md Phases 3 and 5) stays parked and gate 5 reads the world as it is with every feature on.
+Step 1 runs before the next screen. The lead resumes its own work before steps 2 to 10, after metric-noise.md Phase 4 and the adoption of the Step 5 world (fair-chase.md gate 4). This lead is built before any training (user, 2026-11-22), so a step that needs a trained chase (honest-budgets.md Phases 3 and 5) stays parked and gate 5 reads the world as it is with every feature on.
 
 | Step | Doc                                          | Built when                                                                                                                                                          |
 | ---- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | [honest-budgets.md](honest-budgets.md)       | No task is actionable until a fair chase gives recruitment something to keep: Phases 3 and 5 are parked on the keep rule and Phase 6 names no finalist (E179, E189) |
-| 2    | [low-density-edge.md](low-density-edge.md)   | Three tasks left (T11b, T23, T28); the edge under 100 prey is re-read on the fixed measurement                                                                      |
-| 3    | [eat-choice.md](eat-choice.md)               | Built and the default; two Done bars missed are re-read, then the doc closes                                                                                        |
-| 4    | [habitat-cover.md](habitat-cover.md)         | Cover on the patch rims, screened once behind honest-budgets.md Phase 3                                                                                             |
-| 5    | [seasonal-movement.md](seasonal-movement.md) | The snowline and green wave replace the global `energyDrain` once food is local                                                                                     |
-| 6    | [migration.md](migration.md)                 | After the world stands on its own, since migration would hide a world that cannot                                                                                   |
-| 7    | [realistic-keepers.md](realistic-keepers.md) | The Phase 3 perf check and the Phase 4 freeze with its reward-gating screen                                                                                         |
-| 8    | [alarm-calls.md](alarm-calls.md)             | The Call, or don't scene is absent; a call needs prey near kin and a hunter that can bite                                                                           |
-| 9    | [prey-guilds.md](prey-guilds.md)             | Needs a standing prey population and working kill budgets                                                                                                           |
+| 1    | [lineage-outcomes.md](lineage-outcomes.md)   | After gate 4, before the next balance screen.                                                                                                                       |
+| 2    | [honest-budgets.md](honest-budgets.md)       | No task is actionable until a fair chase gives recruitment something to keep: Phases 3 and 5 are parked on the keep rule and Phase 6 names no finalist (E179, E189) |
+| 3    | [low-density-edge.md](low-density-edge.md)   | Three tasks left (T11b, T23, T28); the edge under 100 prey is re-read on the fixed measurement                                                                      |
+| 4    | [eat-choice.md](eat-choice.md)               | Built and the default; two Done bars missed are re-read, then the doc closes                                                                                        |
+| 5    | [habitat-cover.md](habitat-cover.md)         | Cover on the patch rims, screened once behind honest-budgets.md Phase 3                                                                                             |
+| 6    | [seasonal-movement.md](seasonal-movement.md) | The snowline and green wave replace the global `energyDrain` once food is local                                                                                     |
+| 7    | [migration.md](migration.md)                 | After the world stands on its own, since migration would hide a world that cannot                                                                                   |
+| 8    | [realistic-keepers.md](realistic-keepers.md) | The Phase 3 perf check and the Phase 4 freeze with its reward-gating screen                                                                                         |
+| 9    | [alarm-calls.md](alarm-calls.md)             | The Call, or don't scene is absent; a call needs prey near kin and a hunter that can bite                                                                           |
+| 10   | [prey-guilds.md](prey-guilds.md)             | Needs a standing prey population and working kill budgets                                                                                                           |
 
 ## Open balance issues
 

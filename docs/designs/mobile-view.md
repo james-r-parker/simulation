@@ -2,7 +2,7 @@
 
 **Status:** In progress - Phase 1 is built (pinch and pan, fingertip tap, portrait home zoom, pixel-ratio cap, phone HUD layout) and Phase 2 chunk C2 is built (double-tap zoom, two-finger-tap Home, long-press peek, overflow menu, coarse-pointer quality start, portrait director shots). Next: the phone frame-budget row (T11, chunk C3, quiet machine).
 **Validated:** d6ca3e6c (2026-11-07)
-**Scheduled by:** [ambient-display.md](ambient-display.md) step 2 - a phone is a second screen; after the TV and desktop experience is right
+**Scheduled by:** [ambient-display.md](ambient-display.md) step 5 - a phone is a second screen; after the TV and desktop experience is right
 **Depends on:** [worker-and-renderer.md](worker-and-renderer.md)
 
 The app on `index.html` runs on a phone or a tablet as well as on the desktop. A person can pinch to zoom, drag to
