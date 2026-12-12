@@ -29,7 +29,8 @@ test('the reel runs a 2000-tick world and writes reel.json and its clips', async
         });
         expect(file).toBe(join(out, 'reel.json'));
         const manifest = JSON.parse(readFileSync(file, 'utf8'));
-        expect(manifest).toMatchObject({ seed: 1, ticks: 2000, recording: true });
+        expect(manifest).toMatchObject({ seed: 1, ticks: 2000, recording: true, config: {}, championsHash: null });
+        expect(manifest.rulesHash).toMatch(/^[0-9a-f]{16}$/);
         expect(manifest.endTick).toBeGreaterThanOrEqual(2000);
         for (const clip of manifest.clips) {
             expect(Object.keys(clip).sort()).toEqual(['atMs', 'file', 'scene', 'score', 'tick']);

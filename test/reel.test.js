@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_POLICY } from '../js/evo/policies/index.js';
 
 vi.mock('../scripts/lib/reel-page.mjs', () => ({
-    collectReel: vi.fn(async () => ({
+    collectReel: vi.fn(async (/** @type {any} */ page) => ({
+        world: { rulesHash: 'r1', championsHash: null, config: page.config ?? {} },
         tick: 2050,
         recording: true,
         clips: [
@@ -110,6 +111,22 @@ describe('runReel', () => {
             clips: [{ scene: 'chase', tick: 1900, score: 4, file: 'chase-1900.webm', atMs: 7000 }],
         });
         expect([...readFileSync(join(out, 'chase-1900.webm'))]).toEqual([1, 2, 3]);
+    });
+
+    it('keeps the inputs of a rerun when the config file is edited or moved away', async () => {
+        const dir = tmp();
+        const config = join(dir, 'c.json');
+        writeFileSync(config, JSON.stringify({ initialAgents: 9 }));
+        const page = { goto: async () => {}, evaluate: async () => null, config: readConfig(config) };
+        const args = { seed: 1, ticks: 100, out: join(dir, 'o'), config, policy: LIVE_POLICY, headed: false };
+        const file = await runReel(/** @type {any} */ (page), { baseUrl: 'http://host:1/', args });
+        writeFileSync(config, JSON.stringify({ initialAgents: 500 }));
+        rmSync(config);
+        expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({
+            configFile: config,
+            config: { initialAgents: 9 },
+            rulesHash: 'r1',
+        });
     });
 
     it('waits longer for a long run', async () => {

@@ -181,6 +181,7 @@ function startWorld(host, message) {
         epoch: host.epoch,
         configHash: run.configHash,
         rulesHash: run.rulesHash,
+        championsHash: run.policy.championsHash,
         ring: host.ring.header.buffer,
         slotBytes: run.layout.bytes,
         layout: readyLayout(run),

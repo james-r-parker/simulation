@@ -27,17 +27,21 @@ export function reelPageUrl(base, { seed, policy, config }) {
 
 /**
  * @param {{seed: number, ticks: number, policy: string, configFile: string | null, tick: number,
- *   clips: {scene: string, tick: number, score: number, name: string, atMs: number}[], recording: boolean}} run what ran and what
- *   the page held at the end
- * @returns {Record<string, any>} the `reel.json` content: the run, and one entry per clip (scene, tick, score, file, and `atMs`,
+ *   clips: {scene: string, tick: number, score: number, name: string, atMs: number}[], recording: boolean,
+ *   world: import('./reel-page.mjs').PageReel['world']}} run what ran and what the page held at the end
+ * @returns {Record<string, any>} the `reel.json` content: the run, what a rerun needs (the accepted `config` overrides,
+ *   `rulesHash`, `championsHash`; `configFile` is only a label), and one entry per clip (scene, tick, score, file, and `atMs`,
  *   where in the file the moment is)
  */
-export function reelManifest({ seed, ticks, policy, configFile, tick, clips, recording }) {
+export function reelManifest({ seed, ticks, policy, configFile, tick, clips, recording, world }) {
     return {
         seed,
         ticks,
         policy,
-        config: configFile,
+        configFile,
+        config: world.config,
+        rulesHash: world.rulesHash,
+        championsHash: world.championsHash,
         endTick: tick,
         recording,
         clips: clips.map(({ scene, tick: at, score, name, atMs }) => ({ scene, tick: at, score, file: name, atMs })),
