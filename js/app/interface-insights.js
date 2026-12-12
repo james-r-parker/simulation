@@ -129,7 +129,7 @@ function createView({ deps, data, scenes, reel }) {
         return {
             ...tabsView({ deps, data, scenes }),
             scenes: rows,
-            reel: reelTiles(rows, reel.reel.clipOf),
+            reel: reelTiles(rows, reel.reel.clipOf, reel.collecting()),
         };
     };
 }

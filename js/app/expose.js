@@ -27,6 +27,10 @@ export function exposeApp({ app, target, production, frames }) {
         },
     });
     if (app.params.reel) {
-        installReelHook(target, app.iface.reel);
+        installReelHook(target, app.iface.reel, () => ({
+            rulesHash: app.ready?.rulesHash,
+            championsHash: app.ready?.championsHash ?? null,
+            config: app.overrides,
+        }));
     }
 }

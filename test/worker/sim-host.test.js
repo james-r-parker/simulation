@@ -95,6 +95,11 @@ describe('init with a policy name', () => {
         return h;
     }
 
+    it('carries in ready the hash of the champion files a policy seeded from', () => {
+        const h = started({ createPolicy: () => ({ ...noisePolicy(), championsHash: 'abc' }) });
+        expect(h.of('ready')[0].championsHash).toBe('abc');
+    });
+
     it('runs the live policy when the message names none', () => {
         expect(startedWith().of('ready')[0].policy).toBe(LIVE_POLICY);
     });

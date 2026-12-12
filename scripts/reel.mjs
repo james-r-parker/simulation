@@ -100,6 +100,7 @@ export async function runReel(page, { baseUrl, args }) {
         tick: reel.tick,
         clips: reel.clips,
         recording: reel.recording,
+        world: reel.world,
     });
     return writeReel(resolve(args.out), { manifest, clips: reel.clips });
 }

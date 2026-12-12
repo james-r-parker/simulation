@@ -6,6 +6,8 @@ import { createFrameStats } from '../../js/app/frame-stats.js';
 function app(reel = true) {
     return {
         params: { reel },
+        overrides: { initialAgents: 9 },
+        ready: { rulesHash: 'r1' },
         stats: createFrameStats(8),
         supervisor: { tick: () => 42, client: () => null },
         deps: { scene: null, refs: { player: null }, gpuTimer: { reset: vi.fn(), samples: () => null } },
@@ -27,6 +29,11 @@ describe('exposeApp', () => {
         target.__perf.reset();
         expect(target.__reel.recording()).toBe(true);
         expect(target.__reel.clips()).toEqual([]);
+        expect(target.__reel.world()).toEqual({
+            rulesHash: 'r1',
+            championsHash: null,
+            config: { initialAgents: 9 },
+        });
     });
 
     it('exposes no perf reader in a production build', () => {
