@@ -27,6 +27,7 @@ import { pooledEstimate } from '../js/evo/report-pooled.js';
 import { rulesHash } from '../js/sim/config.js';
 import { BASELINE_DIR, BASELINE_PREFIX, readReport } from './lib/baseline-report.mjs';
 import { evidenceSections } from './lib/scorecard-evidence.mjs';
+import { DIAGNOSTICS, mde64, num, sensitivitySection } from './lib/scorecard-sensitivity.mjs';
 import { renderTable } from './metrics-doc.mjs';
 
 const BINDINGS = Object.freeze({ scenes: SCENE_BINDINGS, gaps: SCENE_GAPS, world: WORLD_BINDINGS });
@@ -59,12 +60,6 @@ export function newestBaselineByName(dir = BASELINE_PATH) {
 }
 
 /**
- * @param {number} value a number
- * @returns {string} the value to four significant figures
- */
-const num = (value) => String(Number(value.toPrecision(4)));
-
-/**
  * @param {readonly (number | null)[]} values a metric's per-seed values
  * @param {readonly import('../js/evo/report-pooled.js').PooledCell[]} [pooled] a pooled metric's per-seed cells; its
  *   mean is then the ratio of sums, the estimate its verdicts and power read
@@ -78,21 +73,6 @@ export function reading(values, pooled) {
     const perSeed = live.length === 0 ? null : live.reduce((a, b) => a + b, 0) / live.length;
     const mean = pooled === undefined ? perSeed : pooledEstimate(pooled);
     return { mean, nullShare, seen: nullShare < NULL_LIMIT && live.some((v) => v !== 0) };
-}
-
-/**
- * @param {import('../js/evo/metric-registry/entry.js').MetricEntry} entry a registry entry
- * @returns {string} its detectable change at 64 seeds: absolute for a share, a percentage of the mean otherwise
- */
-function mde64(entry) {
-    const value = entry.power?.mde64;
-    if (value === undefined || entry.power === null) {
-        return '-';
-    }
-    if (value === null) {
-        return 'none';
-    }
-    return entry.unit === 'share' ? `${num(value)} abs` : `${(value * 100).toFixed(0)}%`;
 }
 
 /**
@@ -216,6 +196,9 @@ function tables(names, byScene, { labels, metrics } = {}) {
 export function renderScorecard(metrics, report, reportPath) {
     const named = withCurrentNames(report, metrics);
     const byScene = detectorsByScene(metrics, named);
+    const world = WORLD_BINDINGS.map((b) => b.metric).filter((name) => Object.hasOwn(metrics, name));
+    const untagged = DIAGNOSTICS.filter((name) => Object.hasOwn(metrics, name));
+    const tagged = [...byScene.values()].flatMap((list) => list.map((d) => d.name));
     const experiment = reportPath.match(/-(E\d+)\.json$/)?.[1] ?? 'none';
     const out = [
         '# Scene scorecard',
@@ -234,9 +217,10 @@ export function renderScorecard(metrics, report, reportPath) {
         '- **Evidence** is the type of the headline: an `event` counts the thing itself, a `contrast` compares two conditions, a',
         '  `proxy` stands in for it and alone supports no claim that the scene improved. A detector with no binding is diagnostic.',
         "- **Headline** is the one metric a decision reads for the scene (`headline: 'scene'` in the registry; the pick is",
-        '  `pickHeadlines` in `js/evo/metric-registry/headlines.js`): `no headline` when no verified, live detector can see a change smaller than its own value.',
+        '  `pickHeadlines` in `js/evo/metric-registry/headlines.js`): `no headline` when no verified, live detector can see a change no larger than its own value (equal passes).',
         '- **Mean** and **Null** are over the baseline seeds (Null is the share of seeds with no value). **MDE 64** is the smallest change',
-        '  a verdict detects at 64 seeds per arm: a percentage of the mean, or `abs` for a share; `-` before it is measured.',
+        '  a verdict detects at 64 seeds per arm: percentage points (`pp`) for a share, else a percentage of the mean; `-` before it is',
+        '  measured.',
         '- The selection rules have their own detectors (`eval.birth_source_share.<cause>`, `eval.skill_heritability`,',
         '  `eval.niche_replacement`, `eval.social_return`, `eval.mate_rank_gap`, `eval.mate_hunter_lean`); they are not scenes.',
         '',
@@ -245,6 +229,8 @@ export function renderScorecard(metrics, report, reportPath) {
         ...tables(PRINCIPLE_SCENES, byScene, { metrics }),
         '',
         ...evidenceSections(named, reading),
+        '',
+        ...sensitivitySection(metrics, named, [...new Set([...world, ...tagged, ...untagged])]),
         '',
         '## What the user flagged',
         '',

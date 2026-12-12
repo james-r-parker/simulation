@@ -178,6 +178,52 @@ describe('renderScorecard, evidence', () => {
     });
 });
 
+describe('renderScorecard, exposure and sensitivity', () => {
+    const shares = { ...verified, unit: 'share', scenes: ['Refuge'] };
+    const rowOf = (/** @type {Record<string, any>} */ fields, /** @type {Record<string, any>} */ metric) => {
+        const entry = /** @type {typeof shares} */ (fields);
+        const doc = renderScorecard({ 'fake.x': entry }, { ...REPORT, metrics: { 'fake.x': metric } }, REPORT_PATH);
+        const after = doc.slice(doc.indexOf('## Exposure and sensitivity'));
+        return /** @type {string} */ (after.split('\n').find((line) => line.startsWith('| `fake.x`')));
+    };
+
+    it('pools an imbalanced denominator and keeps the sums and the contributing seeds', () => {
+        const pooled = [
+            { num: 99, den: 100 },
+            { num: 0, den: 1 },
+        ];
+        const row = rowOf(shares, { values: [0.99, 0], reasons: [null, null], pooled });
+        expect(row).toContain('99 / 101 over 2 seeds');
+        expect(row).toContain('0.9802');
+        expect(row).not.toContain('0.495');
+    });
+
+    it('labels why seeds are null, and says so when no reason was recorded', () => {
+        const metric = { values: [1, null, null, null], reasons: [null, 'no alarm call', 'no alarm call', null] };
+        const row = rowOf(shares, metric);
+        expect(row).toContain('1/4');
+        expect(row).toContain('no alarm call x2; reason not recorded x1');
+    });
+
+    it('prints a share difference and its detectable change in percentage points against the bar', () => {
+        const power = { ...verified.power, mde64: 1, fpr64: 0.069, referenceMean: -0.002 };
+        const entry = { ...shares, unit: 'share difference', signed: true, power, minSeeds: /** @type {const} */ (64) };
+        const row = rowOf(entry, { values: [-0.002, -0.002], reasons: [null, null] });
+        expect(row).toContain('-0.2 pp');
+        expect(row).toContain('100% (0.2 pp)');
+        expect(row).toContain('0.002 of 0.1 (absolute)');
+        expect(row).toContain('| 64 ');
+        expect(row).toContain('0.069');
+    });
+
+    it('prints the detectable change of a share as percentage points', () => {
+        const power = { ...verified.power, mde64: 0.05 };
+        const row = rowOf({ ...shares, power }, { values: [0.5, 0.5], reasons: [null, null] });
+        expect(row).toContain('5 pp');
+        expect(row).toContain('0.05 of 0.05 (absolute)');
+    });
+});
+
 describe('main', () => {
     it('writes the doc and then checks it, and fails a stale one with the fixing command', () => {
         const path = tempDoc();
