@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Generates docs/scene-scorecard.md: for each scene of docs/principles.md (and each failure and goal the user flagged),
 // the registry metrics tagged with it (the `scenes` field), each with its status, its baseline mean, its null share and
-// the smallest change it detects at 64 seeds, and the scene's state (docs/designs/agent-workflow.md, Principles and the
-// scene scorecard). The registry and the newest shared baseline report are the sources; never hand-edit the doc.
+// the smallest change it detects at 64 seeds, and the scene's detector activity (docs/designs/agent-workflow.md,
+// Principles and the scene scorecard; docs/designs/scene-evidence.md). The registry and the newest shared baseline report are the sources; never hand-edit the doc.
 //
 // Usage:
 //   node scripts/scene-scorecard.mjs            # print the doc to stdout
@@ -12,6 +12,13 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { METRICS } from '../js/evo/metric-registry/index.js';
 import { withCurrentNames } from '../js/evo/metric-registry/renames.js';
+import {
+    NULL_LIMIT,
+    detectorActivity,
+    observedSign,
+    sceneActivity,
+    seedCounts,
+} from '../js/evo/metric-registry/scene-activity.js';
 import { FAILURES, GOALS, PRINCIPLE_SCENES, SCENES } from '../js/evo/metric-registry/scenes.js';
 import { metricStatus } from '../js/evo/metric-registry/status.js';
 import { pooledEstimate } from '../js/evo/report-pooled.js';
@@ -34,9 +41,6 @@ const FLAGGED = Object.freeze({
     G3: 'Hunting in packs',
     G4: 'Natural-world behaviour: foraging trips, fleeing, seasonal movement, rest',
 });
-
-/** A detector with this share of null seeds or more counts as not seen. */
-const NULL_LIMIT = 0.5;
 
 /**
  * @param {string} dir the directory of the shared reports
@@ -92,7 +96,10 @@ function mde64(entry) {
  * @property {string} name the metric
  * @property {string} status `verified`, `unverified` or `deprecated`
  * @property {string[]} cells the mean, the null share and the detectable change at 64 seeds, ready for a table
- * @property {boolean} seen whether it read anything on the baseline
+ * @property {boolean} signed whether it is a signed contrast (its sign is part of the reading)
+ * @property {number | null} mean the estimate `reading` gives
+ * @property {import('../js/evo/metric-registry/scene-activity.js').Activity} activity what its seeds show
+ * @property {import('../js/evo/metric-registry/scene-activity.js').SeedCounts} counts its seeds by sign
  */
 
 /**
@@ -106,42 +113,64 @@ export function detectorsByScene(metrics, report) {
     const byScene = new Map(SCENES.map((scene) => [scene, []]));
     for (const name of Object.keys(metrics).sort()) {
         const entry = metrics[name];
-        const read = reading(report.metrics[name]?.values ?? [], report.metrics[name]?.pooled);
+        const values = report.metrics[name]?.values ?? [];
+        const read = reading(values, report.metrics[name]?.pooled);
         for (const scene of entry.scenes ?? []) {
             const list = byScene.get(scene);
             if (list === undefined) {
                 throw new Error(`unknown scene ${scene} on ${name}`);
             }
             const cells = [read.mean === null ? '-' : num(read.mean), num(read.nullShare), mde64(entry)];
-            list.push({ name, status: metricStatus(entry), cells, seen: read.seen });
+            list.push({
+                name,
+                status: metricStatus(entry),
+                cells,
+                signed: entry.signed === true,
+                mean: read.mean,
+                activity: detectorActivity(values),
+                counts: seedCounts(values),
+            });
         }
     }
     return byScene;
 }
 
 /**
- * @param {Detector[]} detectors the detectors tagged with one scene
- * @returns {'absent' | 'present' | 'no verified detector'} `no verified detector` when none is verified; else `absent`
- *   when every verified detector is null on at least half the seeds or reads 0, else `present`
+ * @param {Readonly<Record<string, import('../js/evo/metric-registry/entry.js').MetricEntry>>} metrics the registry
+ * @param {string} scene a scene name
+ * @returns {string | null} the scene's headline metric (the entry whose `headlineScenes` holds it)
  */
-export function sceneState(detectors) {
-    const verified = detectors.filter((d) => d.status === 'verified');
-    if (verified.length === 0) {
-        return 'no verified detector';
-    }
-    return verified.some((d) => d.seen) ? 'present' : 'absent';
+function headlineOf(metrics, scene) {
+    const names = Object.keys(metrics).sort();
+    return names.find((name) => metrics[name].headlineScenes?.includes(scene)) ?? null;
 }
 
 /**
- * @param {Readonly<Record<string, import('../js/evo/metric-registry/entry.js').MetricEntry>>} metrics the registry
- * @param {string} scene a scene name
- * @returns {string} the scene's headline metric (the entry whose `headlineScenes` holds it), else `no headline`
+ * @param {Detector | undefined} d the scene's headline detector
+ * @returns {string} for a signed contrast the sign of the estimate with the three seed counts, for another measure its
+ *   value (no preference), `-` with no headline or no value
  */
-function headlineOf(metrics, scene) {
-    const names = Object.keys(metrics)
-        .filter((name) => metrics[name].headlineScenes?.includes(scene))
-        .sort();
-    return names.length === 0 ? 'no headline' : names.map((name) => `\`${name}\``).join(', ');
+function observedCell(d) {
+    if (d === undefined || d.mean === null) {
+        return '-';
+    }
+    if (!d.signed) {
+        return num(d.mean);
+    }
+    const { negative, zero, positive } = d.counts;
+    return `${observedSign(d.mean)} (${negative} negative, ${zero} zero, ${positive} positive)`;
+}
+
+/**
+ * @param {string} name a scene
+ * @param {Detector[]} detectors its detectors
+ * @param {Readonly<Record<string, import('../js/evo/metric-registry/entry.js').MetricEntry>>} metrics the registry
+ * @returns {string[]} the Observed and Headline cells
+ */
+function headlineCells(name, detectors, metrics) {
+    const headline = headlineOf(metrics, name);
+    const picked = detectors.find((d) => d.name === headline);
+    return [observedCell(picked), headline === null ? 'no headline' : `\`${headline}\``];
 }
 
 /**
@@ -155,8 +184,8 @@ function headlineOf(metrics, scene) {
 function tables(names, byScene, { labels, metrics } = {}) {
     const head = labels ? ['Id', 'Flagged'] : ['Scene'];
     const lead = (/** @type {string} */ name) => (labels ? [name, labels[name]] : [name]);
-    const tail = (/** @type {string} */ name) => (metrics ? [headlineOf(metrics, name)] : []);
-    const states = names.map((name) => [...lead(name), sceneState(byScene.get(name) ?? []), ...tail(name)]);
+    const tail = (/** @type {string} */ name) => (metrics ? headlineCells(name, byScene.get(name) ?? [], metrics) : []);
+    const states = names.map((name) => [...lead(name), sceneActivity(byScene.get(name) ?? []), ...tail(name)]);
     const rows = names.flatMap((name) => {
         const list = byScene.get(name) ?? [];
         return list.length === 0
@@ -164,7 +193,7 @@ function tables(names, byScene, { labels, metrics } = {}) {
             : list.map((d) => [...lead(name), `\`${d.name}\``, d.status, ...d.cells]);
     });
     return [
-        ...renderTable([[...head, 'State', ...(metrics ? ['Headline'] : [])], ...states]),
+        ...renderTable([[...head, 'Detector activity', ...(metrics ? ['Observed', 'Headline'] : [])], ...states]),
         '',
         ...renderTable([[...head, 'Detector', 'Status', 'Mean', 'Null', 'MDE 64'], ...rows]),
     ];
@@ -188,8 +217,11 @@ export function renderScorecard(metrics, report, reportPath) {
         '`evals/power/defaults-floor-on-*.json` - **do not hand-edit.** Tag a metric in its registry entry, then re-run. The scenes are in',
         '[principles.md](principles.md); the metric definitions are in [metrics.md](designs/metrics.md).',
         '',
-        '- **State** reads the `verified` detectors only: `absent` when every one is null on at least half the seeds or reads 0, `present`',
-        '  when one reads something, `no verified detector` when none is verified (the clip shows the scene, and a PR says so).',
+        '- **Detector activity** says what the `verified` detectors have to read, not whether the scene happens: `nonzero` (a negative',
+        '  value counts), else `all zero`, else `sparse` (at least half the seeds null), else `no readable values`;',
+        '  `no verified detector` when none is verified (the clip shows the scene, and a PR says so).',
+        '- **Observed** reads the headline: for a signed contrast the sign of its estimate and the seeds below, at and above 0; for any',
+        '  other measure its value, which is better in neither direction here.',
         "- **Headline** is the one metric a decision reads for the scene (`headline: 'scene'` in the registry; the pick is",
         '  `pickHeadlines` in `js/evo/metric-registry/headlines.js`): `no headline` when no verified, live detector can see a change smaller than its own value.',
         '- **Mean** and **Null** are over the baseline seeds (Null is the share of seeds with no value). **MDE 64** is the smallest change',
