@@ -1,6 +1,6 @@
 # Ambient display
 
-**Status:** In progress - Phases 1, 3, 5 and 6 are built; Phase 7 (a calm camera) is built except T40 (`perf:browser` at 240 Hz with `?tv=1`, the OLED walk); open: T6, T10b, T11 and T22 need the real GPU with the user watching, and T40 owes a 240 Hz `tv=1` run. Phase 8 verifies playable scene clips and records their world settings.
+**Status:** In progress - Phases 1, 3, 5 and 6 are built; Phase 7 (a calm camera) is built except T40 (`perf:browser` at 240 Hz with `?tv=1`, the OLED walk); open: T6, T10b, T11 and T22 need the real GPU with the user watching, and T40 owes a 240 Hz `tv=1` run. Phase 8 T41 to T43 built; T44 owes the 4K reading.
 **Validated:** 5994f869 (2026-12-12)
 **Priority:** 2 - App work proceeds independently of training. Finish reproducible clips (T41 to T44), audit ordinary viewing, follow families and test visual cues. Outstanding GPU checks remain open.
 **Depends on:** [crisp-renderer.md](crisp-renderer.md), [continuous-follow.md](continuous-follow.md), [worker-and-renderer.md](worker-and-renderer.md), [pack-worker.md](pack-worker.md)

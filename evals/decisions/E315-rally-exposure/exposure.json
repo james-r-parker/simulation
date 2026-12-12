@@ -1,0 +1,1420 @@
+{
+  "ticks": 200000,
+  "burnIn": 10000,
+  "configOverrides": {},
+  "pool": {
+    "valid": true,
+    "bodyTicks": 462024625,
+    "calls": {
+      "hunt": {
+        "calls": 0,
+        "listens": 0,
+        "repeats": 0,
+        "inRange": 0,
+        "loud": 0,
+        "off": 0,
+        "eligible": 0,
+        "applied": 0,
+        "capped": 0
+      },
+      "alarm": {
+        "calls": 0,
+        "listens": 0,
+        "repeats": 0,
+        "inRange": 0,
+        "loud": 0,
+        "off": 0,
+        "eligible": 0,
+        "applied": 0,
+        "capped": 0
+      }
+    },
+    "episodes": {
+      "stacks": 0,
+      "arrivals": 0,
+      "gained": 0,
+      "noGain": 0,
+      "died": 0,
+      "replaced": 0,
+      "open": 0,
+      "dropped": 0
+    },
+    "effects": {
+      "chilled": {
+        "stackTicks": 42849170,
+        "changedTicks": 42849170
+      },
+      "wounded": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "panicked": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "shaken": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "rallied": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "answered": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "hoarse": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "alert": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "huddled": {
+        "stackTicks": 0,
+        "changedTicks": 0
+      },
+      "staggered": {
+        "stackTicks": 73001,
+        "changedTicks": 73001
+      }
+    }
+  },
+  "pack": {
+    "margin": 120.439453125,
+    "energy": -0.6388974795631839
+  },
+  "weakLink": "call availability",
+  "seeds": [
+    {
+      "seed": 1,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 35399904,
+      "effects": {
+        "chilled": {
+          "stackTicks": 2736029,
+          "changedTicks": 2736029
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 1305,
+          "changedTicks": 1305
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 69551026,
+      "effects": {
+        "chilled": {
+          "stackTicks": 7102594,
+          "changedTicks": 7102594
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 812,
+          "changedTicks": 812
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 21813267,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1674039,
+          "changedTicks": 1674039
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 610,
+          "changedTicks": 610
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 13719767,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1049829,
+          "changedTicks": 1049829
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 1687,
+          "changedTicks": 1687
+        }
+      }
+    },
+    {
+      "seed": 5,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 45555993,
+      "effects": {
+        "chilled": {
+          "stackTicks": 4622762,
+          "changedTicks": 4622762
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 17106,
+          "changedTicks": 17106
+        }
+      }
+    },
+    {
+      "seed": 6,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 17214462,
+      "effects": {
+        "chilled": {
+          "stackTicks": 2747804,
+          "changedTicks": 2747804
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 659,
+          "changedTicks": 659
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 44770813,
+      "effects": {
+        "chilled": {
+          "stackTicks": 3279447,
+          "changedTicks": 3279447
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 10404,
+          "changedTicks": 10404
+        }
+      }
+    },
+    {
+      "seed": 8,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 13980331,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1325159,
+          "changedTicks": 1325159
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 58,
+          "changedTicks": 58
+        }
+      }
+    },
+    {
+      "seed": 9,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 16826670,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1672004,
+          "changedTicks": 1672004
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 83,
+          "changedTicks": 83
+        }
+      }
+    },
+    {
+      "seed": 10,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 26367629,
+      "effects": {
+        "chilled": {
+          "stackTicks": 876406,
+          "changedTicks": 876406
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 355,
+          "changedTicks": 355
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 21113676,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1841119,
+          "changedTicks": 1841119
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 7861,
+          "changedTicks": 7861
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 8984120,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1515690,
+          "changedTicks": 1515690
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 36072972,
+      "effects": {
+        "chilled": {
+          "stackTicks": 2627353,
+          "changedTicks": 2627353
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 1838,
+          "changedTicks": 1838
+        }
+      }
+    },
+    {
+      "seed": 14,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 46750929,
+      "effects": {
+        "chilled": {
+          "stackTicks": 6035414,
+          "changedTicks": 6035414
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 18990,
+          "changedTicks": 18990
+        }
+      }
+    },
+    {
+      "seed": 15,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 17357906,
+      "effects": {
+        "chilled": {
+          "stackTicks": 2149573,
+          "changedTicks": 2149573
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        }
+      }
+    },
+    {
+      "seed": 16,
+      "from": 10000,
+      "valid": true,
+      "overflow": null,
+      "calls": {
+        "hunt": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        },
+        "alarm": {
+          "calls": 0,
+          "listens": 0,
+          "repeats": 0,
+          "inRange": 0,
+          "loud": 0,
+          "off": 0,
+          "eligible": 0,
+          "applied": 0,
+          "capped": 0
+        }
+      },
+      "episodes": {
+        "stacks": 0,
+        "arrivals": 0,
+        "gained": 0,
+        "noGain": 0,
+        "died": 0,
+        "replaced": 0,
+        "open": 0,
+        "dropped": 0
+      },
+      "bodyTicks": 26545160,
+      "effects": {
+        "chilled": {
+          "stackTicks": 1593948,
+          "changedTicks": 1593948
+        },
+        "wounded": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "panicked": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "shaken": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "rallied": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "answered": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "hoarse": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "alert": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "huddled": {
+          "stackTicks": 0,
+          "changedTicks": 0
+        },
+        "staggered": {
+          "stackTicks": 11233,
+          "changedTicks": 11233
+        }
+      }
+    }
+  ]
+}

@@ -1,11 +1,9 @@
 # Scene evidence and metric interpretation
 
-**Status:** Proposed - distinguish measured signals, scene evidence and powered comparisons in the scorecard and comparison reports.
-**Validated:** 5146f198 (2026-12-12)
-**Scheduled by:** [fair-chase.md](fair-chase.md) step 3 - audit the reporting path before the next tuning screen.
+**Status:** Implemented - the scorecard and `eval:compare` show detector activity, evidence type, sign counts and exposure apart (Phase 1); no metric, power threshold or verdict changed.
 **Depends on:** [metric-noise.md](metric-noise.md), [metric-trust.md](metric-trust.md)
 
-### Phase 1 - Separate evidence from sensitivity
+### Phase 1 - Separate evidence from sensitivity (built)
 
 **Targets:** none - reporting only. Preserve raw values, registry status, comparison verdicts and keep-rule guards.
 
@@ -106,16 +104,16 @@ pedigree and basin counts. [Status effects](status-effects.md) owns the hearing 
 
 ## Task breakdown
 
-### Phase 1 - Separate evidence from sensitivity
+### Phase 1 - Separate evidence from sensitivity (built)
 
-| #   | Task                                                                                                                                                                                                                  | Nature       | Depends on |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
-| T1  | Start with failing negative refuge, cancelling signs, perfect departure and missing-value display fixtures. Implement separate activity and evidence fields while preserving reading and the existing detector tests. | [judgement]  | -          |
-| T2  | Add the binding table and counterexamples above. Verify coverage of every scene and all four world metrics, including unknown and duplicate keys.                                                                     | [judgement]  | T1         |
-| T3  | Add exposure and sensitivity columns. Pin the inclusive boundary in test/evo/metric-registry/headlines.test.js, pooled denominator imbalance and missing reason labels in test/scene-scorecard.test.js.               | [judgement]  | T2         |
-| T4  | Extend the comparison text and add --evidence-json to scripts/eval-compare.mjs. Test shuffled seeds, rules changes, definition drift, sparse arms and unchanged keep decisions in test/compare-evidence.test.js.      | [judgement]  | T3         |
-| T5  | Regenerate the scorecard and document the labels and CLI. Add a frozen-report integration test in test/scene-evidence.slow.test.js that checks the reference fixtures and unchanged estimates.                        | [mechanical] | T4         |
-| T6  | Fresh conformance review against origin/main alongside scripts/check.sh. Attach the report diff, mark Phase 1 built, move Status to Implemented and regenerate the index.                                             | [judgement]  | T5         |
+| #   | Task                                                                                                                                                                                                                          | Nature       | Depends on |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ---------- |
+| T1  | (built) Start with failing negative refuge, cancelling signs, perfect departure and missing-value display fixtures. Implement separate activity and evidence fields while preserving reading and the existing detector tests. | [judgement]  | -          |
+| T2  | (built) Add the binding table and counterexamples above. Verify coverage of every scene and all four world metrics, including unknown and duplicate keys.                                                                     | [judgement]  | T1         |
+| T3  | (built) Add exposure and sensitivity columns. Pin the inclusive boundary in test/evo/metric-registry/headlines.test.js, pooled denominator imbalance and missing reason labels in test/scene-scorecard.test.js.               | [judgement]  | T2         |
+| T4  | (built) Extend the comparison text and add --evidence-json to scripts/eval-compare.mjs. Test shuffled seeds, rules changes, definition drift, sparse arms and unchanged keep decisions in test/compare-evidence.test.js.      | [judgement]  | T3         |
+| T5  | (built) Regenerate the scorecard and document the labels and CLI. Add a frozen-report integration test in test/scene-evidence.slow.test.js that checks the reference fixtures and unchanged estimates.                        | [mechanical] | T4         |
+| T6  | (built: reviewed by the coordinator 2026-12-12) Fresh conformance review against origin/main alongside scripts/check.sh. Attach the report diff, mark Phase 1 built, move Status to Implemented and regenerate the index.     | [judgement]  | T5         |
 
 ## Verification
 

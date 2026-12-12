@@ -1,0 +1,111 @@
+
+seed 337535: 13 starved lives, 0 lived
+  A3-catch: no data (starved 31 chases, lived 0)
+  A3-exposure refused: starved idle-sighting share 0.19 against world 0.13 (bar: under 0.5 of it)
+  A4-income: no data (no lived ticks to set a rate, or a zero rate)
+  A4-burn: no data (no lived ticks to set a rate, or a zero rate)
+  A4-start: no data (no births read in a group, or a zero lived mean)
+  bite-kick reconstruction check: 69 of 70 single bites recompute the ledger kick within 1% (98.6%); excluded and counted: 1 mismatched, 0 with a non-positive factor or kick, 0 several bites by one hunter in a tick, 0 gains with no bite found
+  A5-small: no data (no age bin has both starved and lived bites)
+  A5-target: no data (no age bin has both starved and lived bites)
+  A5-parent: no data (13 starved births, 0 lived)
+  bite-cost split check: ok: booked 8513.411, split kick 1389.411 + recoil 3280.000 + miss 3844.000 = 8513.411, 0 negative remainders
+  A6-miss: no data (no lived ticks to set a rate, or a zero rate)
+  A6-hold: no data (no lived ticks to set a rate, or a zero rate)
+  A6-explains: no data (no lived ticks to set a rate)
+  A7-inherits: no data (empty-jaw BITE share, child against mother: correlation -, slope -, mother 0.00, child 0.00 over 0 pairs (bar: correlation at least 0.3 on 30 pairs))
+  A7-recoils: no data (recoils per 100 ticks, child against mother: correlation -, slope -, mother 0.00, child 0.00 over 0 pairs (bar: correlation at least 0.3 on 30 pairs))
+  A7-pays: no data (landed bites per 100 ticks against empty-jaw share: correlation 0.17, slope 1.13 over 8 lives (bar: correlation at least 0.2 on 30 lives))
+  A7-reach holds: 2 hunter champions hold BITE on 1.00 of ticks with prey in reach and 1.00 beyond it, gap 0.00 (bar: under 0.25)
+  hunter budget lives: 13 starved, 0 alive, 0 other, 0 censored (other and censored are left out); every band reconciled
+  birth energy: survivors have - more than starved hunters of their source before matching (0 lives); 13 starved left unpaired, mean birth energy 514.9
+  pairs 0, 0.00 of the starved hunters, on 0 distinct survivors, one used at most 0 times (any birth energy: 0, 0): not readable
+  matched on birth energy: no pairs
+  same starved, any birth energy: no pairs
+  spec-flip (12 starved, 0 alive): group, age, ticks, per 100 ticks kill / bite / carcass / plant / standing / move / sprint / landed / recoil / miss / reproduction / calls / impact / sickness / disease / attacked
+    starved  0-250        1980  0.0 / 47.6 / 11.6 / 0.0 / 1.2 / 21.7 / 1.0 / 13.6 / 113.3 / 82.5 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 32.3
+    starved  250-500      1175  17.1 / 106.4 / 15.4 / 0.0 / 1.1 / 16.2 / 0.8 / 49.9 / 3.4 / 76.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 12.4
+    starved  500-750       750  0.0 / 18.0 / 0.0 / 0.0 / 1.1 / 12.6 / 0.2 / 7.0 / 34.7 / 69.1 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    starved  750-1000      750  0.0 / 173.3 / 0.0 / 0.0 / 1.2 / 12.3 / 0.2 / 64.1 / 8.0 / 60.4 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 26.7
+    starved  1000-1250     320  0.0 / 0.0 / 0.0 / 0.0 / 1.2 / 6.7 / 0.0 / 0.0 / 113.0 / 41.6 / 113.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    starved  1250-1500     250  0.0 / 0.0 / 0.0 / 0.0 / 1.1 / 4.6 / 0.0 / 0.0 / 0.0 / 34.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    starved  1500-1750     250  0.0 / 0.0 / 0.0 / 0.0 / 1.1 / 11.9 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    starved  1750-2000     250  0.0 / 0.0 / 0.0 / 0.0 / 1.1 / 13.3 / 0.0 / 0.0 / 0.0 / 2.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    starved  2000-2250     158  0.0 / 0.0 / 0.0 / 0.0 / 1.1 / 10.0 / 0.0 / 0.0 / 0.0 / 71.2 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+  split-hunter-parent (1 starved, 0 alive): group, age, ticks, per 100 ticks kill / bite / carcass / plant / standing / move / sprint / landed / recoil / miss / reproduction / calls / impact / sickness / disease / attacked
+    starved  0-250          23  0.0 / 0.0 / 0.0 / 0.0 / 1.0 / 4.6 / 0.1 / 0.0 / 1565.2 / 13.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+starved: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500         19  0.11 / 0.47 / 0.42  68.00
+  500-1000      11  0.09 / 0.55 / 0.36  65.36
+  1000-2000      0  - / - / -  -
+  2000-juv       1  0.00 / 0.00 / 1.00  48.00
+lived: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500          0  - / - / -  -
+  500-1000       0  - / - / -  -
+  1000-2000      0  - / - / -  -
+  2000-juv       0  - / - / -  -
+starved last 500 ticks: idle sightings 0.19 of 3178 hunter ticks
+world: idle sightings 0.13 of 5906 hunter ticks
+pooled over 1 seeds from tick 10000: 13 starved lives, 0 lived
+A3-catch: no data (starved 31 chases, lived 0)
+A3-exposure refused: starved idle-sighting share 0.19 against world 0.13 (bar: under 0.5 of it)
+energy ledger, lives born at or after tick 10000 (age edges 500, 1000, 2000, 3000; herd meals not in income, no per-slot herd ledger):
+starved ledger (13 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500         3168  6.34 / 69.20 / 12.99  |  1.19 / 19.57 / 0.91 / 189.12
+  500-1000      1500  0.00 / 95.66 / 0.00  |  1.13 / 12.45 / 0.19 / 121.62
+  1000-2000     1068  0.00 / 0.00 / 0.00  |  1.10 / 8.96 / 0.01 / 54.87
+  2000-3000      157  0.00 / 0.00 / 0.00  |  1.08 / 10.05 / 0.00 / 71.34
+  birth energy mean 514.87; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 12, MATE_HUNTER 0, SPLIT_HUNTER 1
+lived ledger (0 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500            0  - / - / -  |  - / - / - / -
+  500-1000         0  - / - / -  |  - / - / - / -
+  1000-2000        0  - / - / -  |  - / - / - / -
+  2000-3000        0  - / - / -  |  - / - / - / -
+  birth energy mean -; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 0, MATE_HUNTER 0, SPLIT_HUNTER 0
+A4-income: no data (no lived ticks to set a rate, or a zero rate)
+A4-burn: no data (no lived ticks to set a rate, or a zero rate)
+A4-start: no data (no births read in a group, or a zero lived mean)
+bite kicks, lives born at or after tick 10000 (factors read just before the feed phase):
+bite-kick reconstruction check: 69 of 70 single bites recompute the ledger kick within 1% (98.6%); excluded and counted: 1 mismatched, 0 with a non-positive factor or kick, 0 several bites by one hunter in a tick, 0 gains with no bite found
+starved: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500         40  21.119 / 54.806  26.692 / 30.261  1.159 / 2.000
+  500-1000      29  18.388 / 49.478  26.939 / 29.243  1.045 / 2.000
+  1000-2000      0  - / -  - / -  - / -
+  2000-juv       0  - / -  - / -  - / -
+lived: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500          0  - / -  - / -  - / -
+  500-1000       0  - / -  - / -  - / -
+  1000-2000      0  - / -  - / -  - / -
+  2000-juv       0  - / -  - / -  - / -
+log-kick gap (starved minus lived): no age bin has both starved and lived bites
+starved births: 13, mother energy before the gift 1028.347, mother childShare 0.501
+lived births: 0, mother energy before the gift -, mother childShare -
+A5-small: no data (no age bin has both starved and lived bites)
+A5-target: no data (no age bin has both starved and lived bites)
+A5-parent: no data (13 starved births, 0 lived)
+bite cost split (landed kicks, recoils and strike misses; lives as in the energy ledger):
+bite-cost split check: ok: booked 8513.411, split kick 1389.411 + recoil 3280.000 + miss 3844.000 = 8513.411, 0 negative remainders
+starved bite cost (13 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500         3181  26.92 / 81.74 / 79.69  |  0.797  |  4.09  |  -122.25
+  500-1000      1500  35.55 / 21.33 / 64.73  |  0.647  |  1.07  |  -39.73
+  1000-2000     1068  0.00 / 33.71 / 21.16  |  0.212  |  1.69  |  -64.94
+  2000-3000      157  0.00 / 0.00 / 71.34  |  0.713  |  0.00  |  -82.46
+lived bite cost (0 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500            0  - / - / -  |  -  |  -  |  -
+  500-1000         0  - / - / -  |  -  |  -  |  -
+  1000-2000        0  - / - / -  |  -  |  -  |  -
+  2000-3000        0  - / - / -  |  -  |  -  |  -
+A6-miss: no data (no lived ticks to set a rate, or a zero rate)
+A6-hold: no data (no lived ticks to set a rate, or a zero rate)
+A6-explains: no data (no lived ticks to set a rate)
+empty-jaw share in fifths of 8 lives: lives, mean share, landed bites per 100 ticks
+  q1      1  0.220  0.00
+  q2      2  0.877  4.31
+  q3      1  0.922  0.25
+  q4      2  0.927  1.18
+  q5      2  0.975  0.39
+A7-inherits: no data (empty-jaw BITE share, child against mother: correlation -, slope -, mother 0.00, child 0.00 over 0 pairs (bar: correlation at least 0.3 on 30 pairs))
+A7-recoils: no data (recoils per 100 ticks, child against mother: correlation -, slope -, mother 0.00, child 0.00 over 0 pairs (bar: correlation at least 0.3 on 30 pairs))
+A7-pays: no data (landed bites per 100 ticks against empty-jaw share: correlation 0.17, slope 1.13 over 8 lives (bar: correlation at least 0.2 on 30 lives))
+A7-reach holds: 2 hunter champions hold BITE on 1.00 of ticks with prey in reach and 1.00 beyond it, gap 0.00 (bar: under 0.25); holds on 1 of 1 seeds with data (bar: 1)
+B1-start: no verdict: 0 of 1 seeds readable (bar: 12; a seed needs 10 pairs, 0.5 of its starved hunters matched and 5 distinct survivors)

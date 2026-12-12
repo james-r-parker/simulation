@@ -1,0 +1,159 @@
+
+seed 446985: 276 starved lives, 62 lived
+  A3-catch refused: starved caught 328 against 416.4 the lived catch share expects, ratio 0.79 (bar: under 0.67)
+  A3-exposure refused: starved idle-sighting share 0.09 against world 0.09 (bar: under 0.5 of it)
+  A4-income refused: starved 391208.6 against 361298.7 the lived rate per tick expects over their ticks, ratio 1.08 (bar: under 0.67)
+  A4-burn holds: starved 392015.6 against 235163.3 the lived rate per tick expects over their ticks, ratio 1.67 (bar: over 1.25)
+  A4-start holds: starved mean birth energy 878.37 against lived 1452.12, ratio 0.60 (bar: under 0.67)
+  bite-kick reconstruction check: 3798 of 4108 single bites recompute the ledger kick within 1% (92.5%); excluded and counted: 310 mismatched, 0 with a non-positive factor or kick, 51 several bites by one hunter in a tick, 11 gains with no bite found
+  A5-small refused: the biter size term carry 25% of the log-kick gap 0.2658 (bar: at least 50%)
+  A5-target holds: the victim terms (size, fullness, kick multiplier) carry 75% of the log-kick gap 0.2658 (bar: at least 50%)
+  A5-parent refused: starved mothers' mean childShare 0.487 against lived 0.489, ratio 1.00 (bar: under 0.8)
+  bite-cost split check: ok: booked 376665.505, split kick 44490.869 + recoil 115000.000 + miss 217174.636 = 376665.505, 0 negative remainders
+  A6-miss holds: starved recoil and strike-miss spend 260330.5 against 148057.5 the lived rate expects over their ticks, ratio 1.76 (bar: over 1.5)
+  A6-hold holds: starved empty-jaw BITE ticks 161865.0 against 107083.8 the lived rate expects over their ticks, ratio 1.51 (bar: over 1.5)
+  A6-explains holds: extra recoil and strike-miss spend 112273.0 against a net-energy gap of 126942.4, share 0.88 (bar: at least 0.5)
+  A7-inherits holds: empty-jaw BITE share, child against mother: correlation 0.48, slope 0.52, mother 0.61, child 0.51 over 343 pairs (bar: correlation at least 0.3 on 30 pairs)
+  A7-recoils holds: recoils per 100 ticks, child against mother: correlation 0.40, slope 0.60, mother 1.97, child 1.81 over 343 pairs (bar: correlation at least 0.3 on 30 pairs)
+  A7-pays holds: landed bites per 100 ticks against empty-jaw share: correlation 0.44, slope 2.06 over 364 lives (bar: correlation at least 0.2 on 30 lives)
+  A7-reach holds: 8 hunter champions hold BITE on 1.00 of ticks with prey in reach and 1.00 beyond it, gap 0.00 (bar: under 0.25)
+  hunter budget lives: 275 starved, 62 alive, 47 other, 0 censored (other and censored are left out); every band reconciled
+  birth energy: survivors have 528.1 more than starved hunters of their source before matching (275 lives); 49 starved left unpaired, mean birth energy 485.2
+  pairs 226, 0.82 of the starved hunters, on 61 distinct survivors, one used at most 15 times (any birth energy: 61, 4): readable
+  matched on birth energy: closing gap 1240.1 = opening 33.7 (0.03) + intake 170.2 (0.14) + standing 2.4 (0.00) + move 132.0 (0.11) + sprint -0.0 (-0.00) + landed 35.3 (0.03) + recoil 214.8 (0.17) + miss 238.0 (0.19) + reproduction 326.7 (0.26) + calls 0.0 (0.00) + impact 53.5 (0.04) + sickness 0.0 (0.00) + disease 1.6 (0.00) + attacked 31.9 (0.03)
+  same starved, any birth energy: closing gap 1538.9 = opening 525.7 (0.34) + intake -18.5 (-0.01) + standing 2.2 (0.00) + move 119.6 (0.08) + sprint -0.1 (-0.00) + landed 52.0 (0.03) + recoil 187.5 (0.12) + miss 216.5 (0.14) + reproduction 364.6 (0.24) + calls 0.0 (0.00) + impact 55.2 (0.04) + sickness 0.0 (0.00) + disease 2.4 (0.00) + attacked 31.9 (0.02)
+  mate-hunter-parent (0 starved, 1 alive): group, age, ticks, per 100 ticks kill / bite / carcass / plant / standing / move / sprint / landed / recoil / miss / reproduction / calls / impact / sickness / disease / attacked
+    alive    0-250         250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 5.9 / 0.8 / 0.0 / 0.0 / 19.6 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    250-500       250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 4.2 / 0.7 / 0.0 / 0.0 / 2.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    500-750       250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 1.5 / 0.6 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    750-1000      250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 0.2 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1000-1250     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 0.3 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1250-1500     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 0.7 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1500-1750     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 1.4 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1750-2000     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 0.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2000-2250     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 1.1 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2250-2500     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 1.4 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2500-2750     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 1.7 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2750-3000     250  0.0 / 0.0 / 0.0 / 0.0 / 1.3 / 0.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+  spec-flip (21 starved, 2 alive): group, age, ticks, per 100 ticks kill / bite / carcass / plant / standing / move / sprint / landed / recoil / miss / reproduction / calls / impact / sickness / disease / attacked
+    starved  0-250        4383  12.7 / 280.0 / 20.1 / 0.0 / 1.3 / 41.5 / 0.6 / 29.6 / 112.2 / 65.2 / 0.0 / 0.0 / 9.3 / 0.0 / 0.0 / 14.6
+    starved  250-500      3049  63.6 / 381.7 / 51.6 / 0.0 / 1.7 / 21.7 / 0.5 / 57.1 / 10.5 / 67.6 / 0.0 / 0.0 / 8.2 / 0.0 / 0.0 / 19.7
+    starved  500-750      2495  38.3 / 210.4 / 22.9 / 0.0 / 1.8 / 23.9 / 0.4 / 24.2 / 82.9 / 74.8 / 466.8 / 0.0 / 0.0 / 0.0 / 0.0 / 4.8
+    starved  750-1000     2032  52.5 / 315.9 / 46.2 / 0.0 / 2.0 / 15.9 / 0.2 / 33.0 / 135.7 / 73.1 / 402.7 / 0.0 / 2.5 / 0.0 / 0.0 / 13.8
+    starved  1000-1250    1567  16.6 / 172.3 / 12.3 / 0.0 / 2.0 / 17.9 / 0.1 / 22.5 / 108.5 / 72.6 / 257.0 / 0.0 / 12.8 / 0.0 / 0.0 / 0.0
+    starved  1250-1500    1192  0.0 / 130.0 / 0.0 / 0.0 / 2.0 / 23.9 / 0.1 / 44.8 / 65.4 / 74.4 / 190.3 / 0.0 / 8.4 / 0.0 / 0.0 / 6.7
+    starved  1500-1750     760  0.0 / 46.1 / 0.0 / 0.0 / 1.8 / 22.8 / 0.0 / 4.9 / 65.8 / 67.1 / 0.0 / 0.0 / 19.7 / 0.0 / 0.0 / 5.3
+    starved  1750-2000     250  0.0 / 0.0 / 0.0 / 0.0 / 1.8 / 2.7 / 0.0 / 0.0 / 0.0 / 100.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    starved  2000-2250     110  0.0 / 0.0 / 0.0 / 0.0 / 1.7 / 0.2 / 0.0 / 0.0 / 0.0 / 98.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    0-250         500  127.3 / 260.0 / 92.7 / 0.0 / 1.1 / 36.3 / 0.6 / 20.3 / 32.0 / 67.4 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 8.0
+    alive    250-500       500  81.9 / 100.0 / 34.9 / 0.0 / 1.3 / 38.4 / 0.8 / 30.8 / 4.0 / 96.2 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    500-750       500  33.0 / 80.0 / 0.0 / 0.0 / 1.5 / 37.5 / 0.4 / 14.9 / 4.0 / 92.6 / 89.8 / 0.0 / 0.0 / 0.0 / 0.0 / 8.0
+    alive    750-1000      500  96.5 / 620.0 / 91.7 / 0.0 / 1.8 / 12.7 / 0.2 / 181.9 / 0.0 / 39.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1000-1250     500  0.0 / 1104.2 / 41.0 / 0.0 / 1.8 / 12.8 / 0.0 / 68.0 / 0.0 / 35.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1250-1500     500  19.9 / 40.0 / 0.0 / 0.0 / 1.9 / 14.8 / 0.0 / 3.3 / 0.0 / 40.4 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 24.0
+    alive    1500-1750     500  0.0 / 20.0 / 0.0 / 0.0 / 1.9 / 9.8 / 0.0 / 1.3 / 0.0 / 1.2 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    1750-2000     500  3.7 / 30.0 / 0.0 / 0.0 / 1.9 / 17.8 / 0.0 / 4.5 / 0.0 / 44.2 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2000-2250     500  0.0 / 70.0 / 0.0 / 0.0 / 1.8 / 11.7 / 0.0 / 9.6 / 4.0 / 33.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 24.0
+    alive    2250-2500     500  44.4 / 20.0 / 41.2 / 0.0 / 1.9 / 11.3 / 0.0 / 3.8 / 0.0 / 38.8 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2500-2750     500  0.0 / 20.0 / 0.0 / 0.0 / 1.9 / 10.4 / 0.0 / 1.2 / 0.0 / 14.2 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2750-3000     500  0.0 / 137.7 / 45.2 / 0.0 / 2.0 / 15.2 / 0.0 / 6.8 / 32.0 / 56.2 / 62.1 / 0.0 / 0.0 / 0.0 / 0.0 / 8.0
+  split-hunter-parent (254 starved, 59 alive): group, age, ticks, per 100 ticks kill / bite / carcass / plant / standing / move / sprint / landed / recoil / miss / reproduction / calls / impact / sickness / disease / attacked
+    starved  0-250       59351  32.7 / 107.3 / 24.9 / 0.0 / 1.4 / 42.2 / 0.7 / 13.3 / 66.1 / 54.3 / 0.0 / 0.0 / 6.2 / 0.0 / 0.1 / 3.1
+    starved  250-500     50166  26.1 / 106.5 / 28.5 / 0.0 / 1.5 / 36.0 / 0.5 / 14.0 / 10.9 / 57.9 / 0.0 / 0.0 / 4.9 / 0.0 / 0.1 / 2.5
+    starved  500-750     41706  20.6 / 89.5 / 20.2 / 0.0 / 1.6 / 29.4 / 0.4 / 11.4 / 23.4 / 53.6 / 131.4 / 0.0 / 8.8 / 0.0 / 0.1 / 1.5
+    starved  750-1000    33188  13.9 / 64.0 / 23.2 / 0.0 / 1.7 / 27.5 / 0.2 / 9.5 / 25.3 / 49.8 / 154.4 / 0.0 / 7.1 / 0.0 / 0.1 / 3.1
+    starved  1000-1250   27349  19.6 / 67.8 / 12.9 / 0.0 / 1.8 / 22.6 / 0.1 / 6.2 / 29.1 / 50.4 / 113.0 / 0.0 / 0.9 / 0.0 / 0.3 / 1.3
+    starved  1250-1500   22967  12.2 / 58.2 / 16.1 / 0.0 / 1.8 / 23.7 / 0.0 / 7.5 / 20.2 / 47.4 / 74.1 / 0.0 / 3.9 / 0.0 / 0.3 / 0.5
+    starved  1500-1750   18721  8.8 / 49.0 / 13.4 / 0.0 / 2.0 / 18.1 / 0.0 / 6.9 / 31.8 / 42.6 / 87.7 / 0.0 / 4.8 / 0.0 / 0.2 / 1.3
+    starved  1750-2000   15091  9.1 / 30.8 / 8.4 / 0.0 / 2.1 / 18.6 / 0.0 / 7.9 / 4.5 / 40.6 / 59.1 / 0.0 / 8.6 / 0.0 / 0.5 / 0.5
+    starved  2000-2250   10264  4.8 / 17.5 / 2.9 / 0.0 / 1.8 / 17.2 / 0.0 / 2.7 / 11.1 / 51.9 / 46.5 / 0.0 / 6.3 / 0.0 / 0.7 / 12.1
+    starved  2250-2500    6818  12.0 / 20.5 / 3.1 / 0.0 / 1.8 / 18.5 / 0.0 / 7.3 / 7.0 / 50.3 / 21.4 / 0.0 / 0.7 / 0.0 / 0.0 / 2.9
+    starved  2500-2750    3626  0.0 / 60.1 / 5.8 / 0.0 / 1.9 / 20.8 / 0.0 / 11.9 / 35.3 / 55.4 / 27.3 / 0.0 / 1.4 / 0.0 / 0.0 / 5.5
+    starved  2750-3000    1509  0.0 / 6.6 / 0.0 / 0.0 / 2.1 / 26.6 / 0.0 / 0.5 / 42.4 / 77.6 / 35.7 / 0.0 / 0.0 / 0.0 / 0.0 / 7.8
+    alive    0-250       14750  34.6 / 127.6 / 31.1 / 0.0 / 1.2 / 32.3 / 0.8 / 10.1 / 36.7 / 45.4 / 0.0 / 0.0 / 0.7 / 0.0 / 0.0 / 0.0
+    alive    250-500     14750  25.9 / 84.9 / 27.1 / 0.0 / 1.3 / 29.5 / 0.7 / 5.7 / 15.1 / 44.4 / 0.0 / 0.0 / 0.3 / 0.0 / 0.0 / 0.0
+    alive    500-750     14750  21.2 / 105.2 / 39.2 / 0.0 / 1.4 / 18.4 / 0.4 / 10.4 / 5.4 / 34.6 / 80.7 / 0.0 / 1.4 / 0.0 / 0.0 / 0.0
+    alive    750-1000    14750  12.4 / 40.4 / 10.4 / 0.0 / 1.5 / 13.0 / 0.1 / 2.4 / 8.1 / 28.4 / 44.1 / 0.0 / 0.7 / 0.0 / 0.0 / 0.0
+    alive    1000-1250   14750  5.7 / 44.4 / 4.3 / 0.0 / 1.5 / 12.0 / 0.0 / 3.6 / 7.6 / 27.6 / 70.3 / 0.0 / 2.6 / 0.0 / 0.0 / 0.0
+    alive    1250-1500   14750  8.5 / 30.4 / 6.2 / 0.0 / 1.6 / 10.4 / 0.0 / 2.9 / 5.4 / 22.1 / 69.0 / 0.0 / 4.8 / 0.0 / 0.0 / 0.0
+    alive    1500-1750   14750  3.4 / 51.8 / 5.1 / 0.0 / 1.7 / 11.7 / 0.0 / 4.0 / 6.6 / 28.1 / 60.2 / 0.0 / 6.4 / 0.0 / 0.5 / 0.0
+    alive    1750-2000   14750  7.2 / 35.4 / 9.8 / 0.0 / 1.8 / 11.4 / 0.0 / 2.2 / 4.7 / 28.3 / 53.2 / 0.0 / 2.4 / 0.0 / 0.5 / 0.0
+    alive    2000-2250   14750  3.3 / 62.8 / 5.5 / 0.0 / 1.9 / 10.2 / 0.0 / 5.1 / 5.8 / 23.4 / 36.0 / 0.0 / 0.0 / 0.0 / 0.2 / 0.0
+    alive    2250-2500   14750  6.8 / 34.0 / 13.7 / 0.0 / 2.1 / 10.0 / 0.0 / 2.7 / 7.5 / 20.7 / 37.0 / 0.0 / 0.0 / 0.0 / 0.0 / 0.0
+    alive    2500-2750   14750  3.4 / 42.8 / 21.9 / 0.0 / 2.3 / 11.1 / 0.0 / 3.3 / 6.9 / 23.9 / 40.0 / 0.0 / 2.8 / 0.0 / 0.0 / 0.0
+    alive    2750-3000   14750  11.7 / 8.2 / 11.1 / 0.0 / 2.5 / 12.5 / 0.0 / 0.6 / 0.5 / 27.6 / 16.5 / 0.0 / 4.7 / 0.0 / 0.0 / 0.0
+starved: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500        706  0.25 / 0.31 / 0.43  51.46
+  500-1000     352  0.22 / 0.32 / 0.46  60.07
+  1000-2000    264  0.25 / 0.24 / 0.51  64.28
+  2000-juv      53  0.11 / 0.32 / 0.57  67.36
+lived: age at opening, chases, catch / escape / give-up share, mean chase ticks
+  0-500        170  0.30 / 0.27 / 0.43  51.08
+  500-1000      94  0.33 / 0.20 / 0.47  60.29
+  1000-2000    103  0.26 / 0.33 / 0.41  73.42
+  2000-juv      96  0.36 / 0.22 / 0.42  64.34
+starved last 500 ticks: idle sightings 0.09 of 117449 hunter ticks
+world: idle sightings 0.09 of 685748 hunter ticks
+pooled over 1 seeds from tick 10000: 276 starved lives, 62 lived
+A3-catch refused: starved caught 328 against 416.4 the lived catch share expects, ratio 0.79 (bar: under 0.67); holds on 0 of 1 seeds (bar: at least three quarters of the seeds, rounded up, so 1)
+A3-exposure refused: starved idle-sighting share 0.09 against world 0.09 (bar: under 0.5 of it)
+energy ledger, lives born at or after tick 10000 (age edges 500, 1000, 2000, 3000; herd meals not in income, no per-slot herd ledger):
+starved ledger (275 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500       116867  29.97 / 120.69 / 26.98  |  1.41 / 39.00 / 0.64 / 114.55
+  500-1000     79354  19.18 / 88.53 / 22.24  |  1.63 / 28.11 / 0.31 / 93.55
+  1000-2000    87825  13.05 / 57.30 / 12.76  |  1.88 / 21.15 / 0.04 / 80.18
+  2000-3000    22273  5.85 / 24.59 / 3.23  |  1.86 / 18.79 / 0.03 / 75.37
+  birth energy mean 878.37; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 21, MATE_HUNTER 0, SPLIT_HUNTER 254
+lived ledger (62 lives): age, ticks, income per 100 ticks kill / bite / carcass, spend per 100 ticks standing / move / sprint / biteCost
+  0-500        31000  32.14 / 106.94 / 29.74  |  1.28 / 30.68 / 0.73 / 79.08
+  500-1000     31000  18.06 / 80.56 / 25.09  |  1.44 / 15.74 / 0.23 / 47.89
+  1000-2000    62000  6.07 / 48.16 / 6.36  |  1.63 / 11.28 / 0.02 / 35.65
+  2000-3000    62000  6.35 / 37.15 / 13.11  |  2.18 / 10.84 / 0.01 / 32.08
+  birth energy mean 1452.12; sources: INITIAL 0, MATE 0, SPLIT 0, FLOOR 0, IMMIGRANT 0, SPEC_FLIP 2, MATE_HUNTER 1, SPLIT_HUNTER 59
+A4-income refused: starved 391208.6 against 361298.7 the lived rate per tick expects over their ticks, ratio 1.08 (bar: under 0.67)
+A4-burn holds: starved 392015.6 against 235163.3 the lived rate per tick expects over their ticks, ratio 1.67 (bar: over 1.25)
+A4-start holds: starved mean birth energy 878.37 against lived 1452.12, ratio 0.60 (bar: under 0.67)
+bite kicks, lives born at or after tick 10000 (factors read just before the feed phase):
+bite-kick reconstruction check: 3798 of 4108 single bites recompute the ledger kick within 1% (92.5%); excluded and counted: 310 mismatched, 0 with a non-positive factor or kick, 51 several bites by one hunter in a tick, 11 gains with no bite found
+starved: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500       1477  10.931 / 108.649  33.362 / 29.649  1.080 / 1.320
+  500-1000     744  11.190 / 106.253  34.668 / 29.611  1.076 / 1.406
+  1000-2000    528  11.898 / 107.846  30.979 / 29.526  1.067 / 1.356
+  2000-juv      66  17.060 / 92.862  27.591 / 30.390  1.174 / 1.576
+lived: age at bite, bites, mean kick / gain, mean biter size / victim size, mean fullness / kick multiplier
+  0-500        280  7.357 / 135.414  35.361 / 29.033  1.012 / 1.057
+  500-1000     263  10.163 / 103.617  35.831 / 29.441  1.053 / 1.376
+  1000-2000    247  7.911 / 117.507  36.106 / 29.592  1.067 / 1.089
+  2000-juv     193  8.400 / 126.027  31.589 / 29.507  1.062 / 1.026
+log-kick gap (starved minus lived, weighted by 2815 starved bites in usable bins) 0.2658 = biteCost 0.0000 + biter size 0.0653 + victim size 0.0127 + fullness 0.0433 + kick multiplier 0.1445 (terms added 0.2658)
+starved births: 275, mother energy before the gift 1808.725, mother childShare 0.487
+lived births: 62, mother energy before the gift 2992.350, mother childShare 0.489
+A5-small refused: the biter size term carry 25% of the log-kick gap 0.2658 (bar: at least 50%)
+A5-target holds: the victim terms (size, fullness, kick multiplier) carry 75% of the log-kick gap 0.2658 (bar: at least 50%)
+A5-parent refused: starved mothers' mean childShare 0.487 against lived 0.489, ratio 1.00 (bar: under 0.8)
+bite cost split (landed kicks, recoils and strike misses; lives as in the energy ledger):
+bite-cost split check: ok: booked 376665.505, split kick 44490.869 + recoil 115000.000 + miss 217174.636 = 376665.505, 0 negative remainders
+starved bite cost (275 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500       117142  15.22 / 42.53 / 56.52  |  0.565  |  2.13  |  22.03
+  500-1000     79354  11.55 / 28.81 / 53.20  |  0.532  |  1.44  |  6.35
+  1000-2000    87825  7.72 / 25.16 / 47.29  |  0.473  |  1.26  |  -20.15
+  2000-3000    22273  5.38 / 15.89 / 54.09  |  0.540  |  0.79  |  -62.37
+lived bite cost (62 lives): age, ticks, per 100 ticks landed kick / recoil / strike miss | empty-jaw BITE share | recoils per 100 ticks | net per 100 ticks
+  0-500        31062  8.27 / 25.18 / 45.48  |  0.454  |  1.26  |  57.06
+  500-1000     31000  9.25 / 6.52 / 32.12  |  0.321  |  0.33  |  58.41
+  1000-2000    62000  3.60 / 5.81 / 26.24  |  0.262  |  0.29  |  12.01
+  2000-3000    62000  2.97 / 5.23 / 23.89  |  0.239  |  0.26  |  11.49
+A6-miss holds: starved recoil and strike-miss spend 260330.5 against 148057.5 the lived rate expects over their ticks, ratio 1.76 (bar: over 1.5)
+A6-hold holds: starved empty-jaw BITE ticks 161865.0 against 107083.8 the lived rate expects over their ticks, ratio 1.51 (bar: over 1.5)
+A6-explains holds: extra recoil and strike-miss spend 112273.0 against a net-energy gap of 126942.4, share 0.88 (bar: at least 0.5)
+empty-jaw share in fifths of 364 lives: lives, mean share, landed bites per 100 ticks
+  q1     72  0.105  0.15
+  q2     73  0.322  0.37
+  q3     73  0.550  0.73
+  q4     73  0.742  1.56
+  q5     73  0.891  2.31
+A7-inherits holds: empty-jaw BITE share, child against mother: correlation 0.48, slope 0.52, mother 0.61, child 0.51 over 343 pairs (bar: correlation at least 0.3 on 30 pairs); holds on 1 of 1 seeds with data (bar: 1)
+A7-recoils holds: recoils per 100 ticks, child against mother: correlation 0.40, slope 0.60, mother 1.97, child 1.81 over 343 pairs (bar: correlation at least 0.3 on 30 pairs); holds on 1 of 1 seeds with data (bar: 1)
+A7-pays holds: landed bites per 100 ticks against empty-jaw share: correlation 0.44, slope 2.06 over 364 lives (bar: correlation at least 0.2 on 30 lives); holds on 1 of 1 seeds with data (bar: 1)
+A7-reach holds: 8 hunter champions hold BITE on 1.00 of ticks with prey in reach and 1.00 beyond it, gap 0.00 (bar: under 0.25); holds on 1 of 1 seeds with data (bar: 1)
+B1-start: no verdict: 1 of 1 seeds readable (bar: 12; a seed needs 10 pairs, 0.5 of its starved hunters matched and 5 distinct survivors)

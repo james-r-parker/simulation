@@ -1,0 +1,20 @@
+{
+  "id": "E314",
+  "plan": "fair-chase.md",
+  "task": "T7m",
+  "date": "2026-12-12",
+  "branch": "batch/2026-12-12-living-world",
+  "hypothesis": "A7 of E313: holding BITE at nothing is inherited and does not pay, so selection should remove it; B1: birth energy explains the starved hunters' closing gap (fair-chase.md T7m to T7p).",
+  "prediction": "Written in fair-chase.md before the run: A7-inherits holds (correlation >= 0.3), A7-recoils refused, A7-pays refused (under 0.2), A7-reach holds (gap under 0.25); B1-start: matching on birth energy takes at least 25% off the median closing gap over 12 readable seeds.",
+  "targets": [],
+  "before": "none (a diagnostic over the E307 control world, 4 seeds x 200000)",
+  "after": "evals/decisions/E314-hunter-start/results.md",
+  "verdicts": {},
+  "effect": "no-difference",
+  "note": "A7-pays holds on 3 of 3 seeds (0.35): empty strikes are the price of landed ones, against the prediction. Champions hold BITE in and beyond reach alike (1.00, 1.00). A7-inherits 0.61 pooled but 2 of 3 seeds, refused; A7-recoils 0.41 holds. B1-start no verdict: 2 of 4 seeds readable; matching took 6% and 19% off the gap. The confirmation needs 24 or more fresh seeds.",
+  "kind": "diagnosis",
+  "outcome": "finding",
+  "beforePolicy": "live",
+  "afterPolicy": "live",
+  "reports": ["evals/decisions/E314-hunter-start/results.md"]
+}
