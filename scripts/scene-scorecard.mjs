@@ -19,13 +19,17 @@ import {
     sceneActivity,
     seedCounts,
 } from '../js/evo/metric-registry/scene-activity.js';
+import { SCENE_BINDINGS, SCENE_GAPS, WORLD_BINDINGS, bindingFor } from '../js/evo/metric-registry/scene-evidence.js';
+import { invalidLine, validateBindings } from '../js/evo/metric-registry/scene-evidence-check.js';
 import { FAILURES, GOALS, PRINCIPLE_SCENES, SCENES } from '../js/evo/metric-registry/scenes.js';
 import { metricStatus } from '../js/evo/metric-registry/status.js';
 import { pooledEstimate } from '../js/evo/report-pooled.js';
 import { rulesHash } from '../js/sim/config.js';
 import { BASELINE_DIR, BASELINE_PREFIX, readReport } from './lib/baseline-report.mjs';
+import { evidenceSections } from './lib/scorecard-evidence.mjs';
 import { renderTable } from './metrics-doc.mjs';
 
+const BINDINGS = Object.freeze({ scenes: SCENE_BINDINGS, gaps: SCENE_GAPS, world: WORLD_BINDINGS });
 const DOC_PATH = fileURLToPath(new URL('../docs/scene-scorecard.md', import.meta.url));
 const BASELINE_PATH = fileURLToPath(new URL(`../${BASELINE_DIR}/`, import.meta.url));
 
@@ -165,12 +169,13 @@ function observedCell(d) {
  * @param {string} name a scene
  * @param {Detector[]} detectors its detectors
  * @param {Readonly<Record<string, import('../js/evo/metric-registry/entry.js').MetricEntry>>} metrics the registry
- * @returns {string[]} the Observed and Headline cells
+ * @returns {string[]} the Evidence, Observed and Headline cells
  */
 function headlineCells(name, detectors, metrics) {
     const headline = headlineOf(metrics, name);
     const picked = detectors.find((d) => d.name === headline);
-    return [observedCell(picked), headline === null ? 'no headline' : `\`${headline}\``];
+    const type = (headline === null ? undefined : bindingFor(name, headline))?.type ?? '-';
+    return [type, observedCell(picked), headline === null ? 'no headline' : `\`${headline}\``];
 }
 
 /**
@@ -193,7 +198,10 @@ function tables(names, byScene, { labels, metrics } = {}) {
             : list.map((d) => [...lead(name), `\`${d.name}\``, d.status, ...d.cells]);
     });
     return [
-        ...renderTable([[...head, 'Detector activity', ...(metrics ? ['Observed', 'Headline'] : [])], ...states]),
+        ...renderTable([
+            [...head, 'Detector activity', ...(metrics ? ['Evidence', 'Observed', 'Headline'] : [])],
+            ...states,
+        ]),
         '',
         ...renderTable([[...head, 'Detector', 'Status', 'Mean', 'Null', 'MDE 64'], ...rows]),
     ];
@@ -206,7 +214,8 @@ function tables(names, byScene, { labels, metrics } = {}) {
  * @returns {string} the Markdown of docs/scene-scorecard.md
  */
 export function renderScorecard(metrics, report, reportPath) {
-    const byScene = detectorsByScene(metrics, withCurrentNames(report, metrics));
+    const named = withCurrentNames(report, metrics);
+    const byScene = detectorsByScene(metrics, named);
     const experiment = reportPath.match(/-(E\d+)\.json$/)?.[1] ?? 'none';
     const out = [
         '# Scene scorecard',
@@ -222,6 +231,8 @@ export function renderScorecard(metrics, report, reportPath) {
         '  `no verified detector` when none is verified (the clip shows the scene, and a PR says so).',
         '- **Observed** reads the headline: for a signed contrast the sign of its estimate and the seeds below, at and above 0; for any',
         '  other measure its value, which is better in neither direction here.',
+        '- **Evidence** is the type of the headline: an `event` counts the thing itself, a `contrast` compares two conditions, a',
+        '  `proxy` stands in for it and alone supports no claim that the scene improved. A detector with no binding is diagnostic.',
         "- **Headline** is the one metric a decision reads for the scene (`headline: 'scene'` in the registry; the pick is",
         '  `pickHeadlines` in `js/evo/metric-registry/headlines.js`): `no headline` when no verified, live detector can see a change smaller than its own value.',
         '- **Mean** and **Null** are over the baseline seeds (Null is the share of seeds with no value). **MDE 64** is the smallest change',
@@ -232,6 +243,8 @@ export function renderScorecard(metrics, report, reportPath) {
         '## Scenes',
         '',
         ...tables(PRINCIPLE_SCENES, byScene, { metrics }),
+        '',
+        ...evidenceSections(named, reading),
         '',
         '## What the user flagged',
         '',
@@ -270,10 +283,14 @@ function finish(args, markdown, path) {
 /**
  * @param {string[]} args the command-line arguments
  * @param {{ path?: string, metrics?: Readonly<Record<string, import('../js/evo/metric-registry/entry.js').MetricEntry>>,
- *   reportPath?: string | null }} [options] the doc's path, the registry and the report's path (default: the newest baseline)
+ *   reportPath?: string | null, bindings?: import('../js/evo/metric-registry/scene-evidence-check.js').Tables }} [options]
+ *   the doc's path, the registry, the report's path (default: the newest baseline) and the binding tables, which are
+ *   checked against the real registry
  * @returns {number} the exit code
  */
-export function main(args, { path = DOC_PATH, metrics = METRICS, reportPath = newestBaselineByName() } = {}) {
+export function main(args, options = {}) {
+    const { path = DOC_PATH, metrics = METRICS, bindings = BINDINGS } = options;
+    const { reportPath = newestBaselineByName() } = options;
     const stray = args.find((arg) => !['--write', '--check'].includes(arg));
     if (stray !== undefined) {
         process.stderr.write(`unknown argument: ${stray} (expected --write or --check)\n`);
@@ -286,6 +303,11 @@ export function main(args, { path = DOC_PATH, metrics = METRICS, reportPath = ne
     const shown = reportPath.startsWith(BASELINE_PATH)
         ? `${BASELINE_DIR}/${reportPath.slice(BASELINE_PATH.length)}`
         : reportPath;
+    const problems = validateBindings(bindings, METRICS);
+    if (problems.length > 0) {
+        process.stderr.write(problems.map((p) => `${invalidLine(p, shown)}\n`).join(''));
+        return 1;
+    }
     return finish(args, renderScorecard(metrics, readReport(reportPath), shown), path);
 }
 

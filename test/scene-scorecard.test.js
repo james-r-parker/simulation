@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { METRICS } from '../js/evo/metric-registry/index.js';
+import { SCENE_BINDINGS, SCENE_GAPS, WORLD_BINDINGS } from '../js/evo/metric-registry/scene-evidence.js';
 import { SCENES } from '../js/evo/metric-registry/scenes.js';
 import { detectorsByScene, main, newestBaselineByName, reading, renderScorecard } from '../scripts/scene-scorecard.mjs';
 
@@ -161,6 +162,22 @@ describe('renderScorecard, observed column', () => {
     });
 });
 
+describe('renderScorecard, evidence', () => {
+    const headline = { headline: /** @type {const} */ ('scene'), headlineScenes: ['Refuge'] };
+    const metrics = { 'eval.refuge_prey_use_under_threat': { ...verified, ...headline, scenes: ['Refuge'] } };
+    const lines = renderScorecard(metrics, { ...REPORT, metrics: {} }, REPORT_PATH).split('\n');
+
+    it('shows the headline evidence type beside its activity', () => {
+        expect(lines.find((l) => l.startsWith('| Refuge '))).toContain('| contrast ');
+    });
+
+    it('prints an absent companion as unavailable with its owning plan', () => {
+        const chase = lines.filter((l) => l.startsWith('| A real chase '));
+        expect(chase.some((l) => l.includes('unavailable (fair-chase.md)'))).toBe(true);
+        expect(chase.some((l) => l.includes('unavailable (not in this report)'))).toBe(true);
+    });
+});
+
 describe('main', () => {
     it('writes the doc and then checks it, and fails a stale one with the fixing command', () => {
         const path = tempDoc();
@@ -181,6 +198,16 @@ describe('main', () => {
         expect(main(['--nope'], { metrics: FAKE, reportPath: REPORT_PATH })).toBe(2);
         expect(main(['--check'], { metrics: FAKE, reportPath: null })).toBe(1);
         expect(err).toHaveBeenCalledWith('no shared baseline report under evals/power/\n');
+    });
+
+    it('exits nonzero and names a malformed binding on stderr', () => {
+        const err = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+        const [first, ...rest] = SCENE_BINDINGS;
+        const bindings = { scenes: [{ ...first, unit: 'ticks' }, ...rest], gaps: SCENE_GAPS, world: WORLD_BINDINGS };
+        expect(main(['--check'], { metrics: FAKE, reportPath: REPORT_PATH, bindings })).toBe(1);
+        expect(err).toHaveBeenCalledWith(
+            expect.stringContaining('evidence.invalid {"report":"evals/power/defaults-floor-on-E210.json"'),
+        );
     });
 
     it('keeps the committed doc in step with the real registry and the newest baseline', () => {
